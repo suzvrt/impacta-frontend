@@ -1,3 +1,5 @@
+import { API_CONFIG } from '../config/api';
+
 export interface ApiResponse<T> {
   data: T;
   success: boolean;
@@ -51,7 +53,7 @@ export interface IndicatorProgress {
   status: 'behind' | 'on_track' | 'achieved' | 'incomplete_data';
 }
 
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const BASE_URL = API_CONFIG.baseURL;
 
 export const successIndicatorsApi = {
   // Create a new success indicator

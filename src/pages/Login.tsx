@@ -32,11 +32,6 @@ export const Login = () => {
         <div className={`sm:mx-auto sm:w-full sm:max-w-md text-center mb-8 transition-all duration-1000 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}>
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-gradient shadow-brand mb-6">
-            <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 2L3 7v11a1 1 0 001 1h12a1 1 0 001-1V7l-7-5zM6 18v-6h8v6H6z" clipRule="evenodd" />
-            </svg>
-          </div>
           <h1 className="text-6xl md:text-8xl font-bold mb-4 bg-brand-gradient text-transparent bg-clip-text">
             É Divino
           </h1>
