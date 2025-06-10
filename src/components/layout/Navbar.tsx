@@ -1,0 +1,506 @@
+import { Link, useNavigate } from "react-router-dom";
+import { messages } from "../../i18n/messages";
+import { useState, useEffect } from "react";
+import { authService, tokenManager } from "../../services/authApi";
+import { ROLE_CONFIGS, type User } from "../../interfaces/Auth";
+import { useModerationStats } from "../../hooks/useModerationStats";
+
+export const Navbar = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const { stats } = useModerationStats();
+
+  // Check authentication status on component mount and window focus
+  useEffect(() => {
+    const checkAuthStatus = () => {
+      const authenticated = authService.isAuthenticated();
+      const userData = tokenManager.getUserData();
+      
+      setIsAuthenticated(authenticated);
+      setUser(userData);
+    };
+
+    checkAuthStatus();
+
+    // Check auth when window regains focus (in case user logged out in another tab)
+    const handleFocus = () => checkAuthStatus();
+    window.addEventListener('focus', handleFocus);
+
+    return () => window.removeEventListener('focus', handleFocus);
+  }, []);
+
+  // Handle scroll effect
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Close menus when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const menu = document.getElementById('mobile-menu');
+      const button = document.getElementById('menu-button');
+      const profileMenu = document.getElementById('profile-menu');
+      const profileButton = document.getElementById('profile-button');
+      
+      if (menu && button && !menu.contains(event.target as Node) && !button.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
+      
+      if (profileMenu && profileButton && !profileMenu.contains(event.target as Node) && !profileButton.contains(event.target as Node)) {
+        setIsProfileMenuOpen(false);
+      }
+    };
+
+    if (isMenuOpen || isProfileMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isMenuOpen, isProfileMenuOpen]);
+
+  // Prevent body scroll when menu is open
+  useEffect(() => {
+    if (isMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+  }, [isMenuOpen]);
+
+  const handleLogout = () => {
+    tokenManager.removeTokens();
+    setIsAuthenticated(false);
+    setUser(null);
+    setIsMenuOpen(false);
+    setIsProfileMenuOpen(false);
+    navigate('/login');
+  };
+
+  const getRoleDisplayName = (role: string) => {
+    return ROLE_CONFIGS[role as keyof typeof ROLE_CONFIGS]?.name || role;
+  };
+
+  const getUserInitials = (name: string) => {
+    return name
+      .split(' ')
+      .map(word => word.charAt(0))
+      .join('')
+      .toUpperCase()
+      .substring(0, 2);
+  };
+
+  const renderModerationBadge = (count: number) => {
+    if (count === 0) return null;
+    return (
+      <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+        {count > 99 ? '99+' : count}
+      </span>
+    );
+  };
+
+  return (
+    <>
+      <nav className={`fixed w-full top-0 z-40 transition-all duration-300 ${
+        isScrolled ? 'bg-white/95 backdrop-blur-lg shadow-sm' : 'bg-transparent'
+      }`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16 items-center">
+            <div className="flex items-center">
+              <Link 
+                to="/" 
+                className="flex items-center gap-1.5 sm:gap-2"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-brand-gradient flex items-center justify-center shadow-brand">
+                  <span className="text-white font-bold text-lg sm:text-xl">#</span>
+                </div>
+                <span className="text-lg sm:text-xl font-bold bg-brand-gradient text-transparent bg-clip-text">
+                  {messages.app.nameWithHash}
+                </span>
+              </Link>
+            </div>
+            
+            {/* Desktop Navigation */}
+            <div className="hidden sm:flex items-center gap-8">
+              <Link
+                to="/projects"
+                className="text-gray-600 hover:text-blue-600 font-medium transition-colors"
+              >
+                {messages.navbar.projects}
+              </Link>
+              
+              <Link
+                to="/companies"
+                className="text-gray-600 hover:text-blue-600 font-medium transition-colors"
+              >
+                Empresas
+              </Link>
+              
+              {isAuthenticated && user ? (
+                <>
+                  {/* Role-specific navigation */}
+                  {user.role === 'company' && (
+                    <Link
+                      to="/beneficiary/dashboard"
+                      className="text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                    >
+                      {messages.navbar.beneficiaryCompany}
+                    </Link>
+                  )}
+                  
+                  {user.role === 'investor_company' && (
+                    <Link
+                      to="/investor/dashboard"
+                      className="text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                    >
+                      {messages.navbar.investorCompany}
+                    </Link>
+                  )}
+                  
+                  {(user.role === 'admin' || user.role === 'super_admin') && (
+                    <>
+                      <Link
+                        to="/admin/dashboard"
+                        className="text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                      >
+                        Admin
+                      </Link>
+                      <Link
+                        to="/moderation"
+                        className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-medium transition-all duration-200 transform hover:scale-105 flex items-center gap-2 relative"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Moderação
+                        {stats && renderModerationBadge(stats.totalInQueue)}
+                      </Link>
+                    </>
+                  )}
+
+                  {/* Create Project Button for companies */}
+                  {user.role === 'company' && (
+                    <Link
+                      to="/projects/new"
+                      className="px-5 py-2.5 bg-brand-gradient text-white rounded-xl font-medium hover:shadow-brand-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                    >
+                      {messages.navbar.startProject}
+                    </Link>
+                  )}
+                  
+                  <div className="h-4 w-px bg-gray-200" />
+                  
+                  {/* User Profile Dropdown */}
+                  <div className="relative">
+                    <button
+                      id="profile-button"
+                      onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
+                      className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                    >
+                      <div className="w-8 h-8 rounded-full bg-brand-gradient flex items-center justify-center text-white font-medium text-sm">
+                        {user.profileImage ? (
+                          <img 
+                            src={user.profileImage} 
+                            alt={user.name}
+                            className="w-8 h-8 rounded-full object-cover"
+                          />
+                        ) : (
+                          getUserInitials(user.name)
+                        )}
+                      </div>
+                      <div className="text-left">
+                        <div className="text-sm font-medium text-gray-900">{user.name}</div>
+                        <div className="text-xs text-gray-500">{getRoleDisplayName(user.role)}</div>
+                      </div>
+                      <svg className="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                      </svg>
+                    </button>
+                    
+                    {/* Profile Dropdown Menu */}
+                    {isProfileMenuOpen && (
+                      <div 
+                        id="profile-menu"
+                        className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 divide-y divide-gray-100 z-50"
+                      >
+                        <div className="px-4 py-3">
+                          <p className="text-sm font-medium text-gray-900">{user.name}</p>
+                          <p className="text-sm text-gray-500">{user.email}</p>
+                          <p className="text-xs text-gray-400 mt-1">{getRoleDisplayName(user.role)}</p>
+                        </div>
+                        <div className="py-1">
+                          <Link
+                            to="/profile"
+                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            onClick={() => setIsProfileMenuOpen(false)}
+                          >
+                            Perfil
+                          </Link>
+                          <Link
+                            to="/settings"
+                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            onClick={() => setIsProfileMenuOpen(false)}
+                          >
+                            Configurações
+                          </Link>
+                          {(user.role === 'admin' || user.role === 'super_admin') && (
+                            <Link
+                              to="/moderation"
+                              className="block px-4 py-2 text-sm text-orange-600 hover:bg-orange-50 font-medium flex items-center gap-2 justify-between"
+                              onClick={() => setIsProfileMenuOpen(false)}
+                            >
+                              <div className="flex items-center gap-2">
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Painel de Moderação
+                              </div>
+                              {stats && stats.totalInQueue > 0 && (
+                                <span className="bg-red-500 text-white text-xs rounded-full px-2 py-1 font-bold">
+                                  {stats.totalInQueue > 99 ? '99+' : stats.totalInQueue}
+                                </span>
+                              )}
+                            </Link>
+                          )}
+                        </div>
+                        <div className="py-1">
+                          <button
+                            onClick={handleLogout}
+                            className="block w-full text-left px-4 py-2 text-sm text-red-700 hover:bg-red-50"
+                          >
+                            Sair
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className="text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                  >
+                    {messages.navbar.login}
+                  </Link>
+                  <div className="h-4 w-px bg-gray-200" />
+                  <Link
+                    to="/projects/new"
+                    className="px-5 py-2.5 bg-brand-gradient text-white rounded-xl font-medium hover:shadow-brand-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                  >
+                    {messages.navbar.startProject}
+                  </Link>
+                </>
+              )}
+            </div>
+
+            {/* Mobile Menu Button */}
+            <button
+              id="menu-button"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="sm:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors relative z-50"
+              aria-label="Toggle menu"
+            >
+              <div className="w-6 h-6 flex items-center justify-center">
+                <div className={`w-5 h-0.5 bg-gray-600 transition-all duration-300 relative ${
+                  isMenuOpen ? 'rotate-45 translate-y-0.5' : ''
+                }`} />
+                <div className={`w-5 h-0.5 bg-gray-600 transition-all duration-300 absolute ${
+                  isMenuOpen ? '-rotate-45' : ''
+                }`} />
+              </div>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobile Menu Overlay */}
+      <div
+        className={`fixed inset-0 bg-gray-800/50 backdrop-blur-sm transition-opacity duration-300 sm:hidden z-50 ${
+          isMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
+        onClick={() => setIsMenuOpen(false)}
+      />
+
+      {/* Mobile Menu */}
+      <div
+        id="mobile-menu"
+        className={`fixed top-0 right-0 bottom-0 w-[80%] max-w-sm bg-white shadow-2xl transition-transform duration-300 ease-in-out transform sm:hidden z-50 ${
+          isMenuOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        <div className="h-full overflow-y-auto">
+          {/* Mobile Menu Header */}
+          <div className="flex items-center justify-between p-6 border-b border-gray-100">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-brand-gradient flex items-center justify-center shadow-brand">
+                <span className="text-white font-bold text-lg">#</span>
+              </div>
+              <span className="text-lg font-bold bg-brand-gradient text-transparent bg-clip-text">
+                {messages.app.nameWithHash}
+              </span>
+            </div>
+            <button
+              onClick={() => setIsMenuOpen(false)}
+              className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              aria-label="Close menu"
+            >
+              <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          
+          <div className="px-6 py-8 space-y-6">
+            {isAuthenticated && user && (
+              <>
+                {/* Mobile User Profile */}
+                <div className="flex items-center gap-3 pb-6 border-b border-gray-100">
+                  <div className="w-10 h-10 rounded-full bg-brand-gradient flex items-center justify-center text-white font-medium">
+                    {user.profileImage ? (
+                      <img 
+                        src={user.profileImage} 
+                        alt={user.name}
+                        className="w-10 h-10 rounded-full object-cover"
+                      />
+                    ) : (
+                      getUserInitials(user.name)
+                    )}
+                  </div>
+                  <div>
+                    <div className="font-medium text-gray-900">{user.name}</div>
+                    <div className="text-sm text-gray-500">{getRoleDisplayName(user.role)}</div>
+                  </div>
+                </div>
+              </>
+            )}
+            
+            <Link
+              to="/projects"
+              className="block text-lg text-gray-600 hover:text-blue-600 font-medium transition-colors"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              {messages.navbar.projects}
+            </Link>
+            
+            {isAuthenticated && user ? (
+              <>
+                {/* Role-specific mobile navigation */}
+                {user.role === 'company' && (
+                  <Link
+                    to="/beneficiary/dashboard"
+                    className="block text-lg text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    {messages.navbar.beneficiaryCompany}
+                  </Link>
+                )}
+                
+                {user.role === 'investor_company' && (
+                  <Link
+                    to="/investor/dashboard"
+                    className="block text-lg text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    {messages.navbar.investorCompany}
+                  </Link>
+                )}
+                
+                {(user.role === 'admin' || user.role === 'super_admin') && (
+                  <>
+                    <Link
+                      to="/admin/dashboard"
+                      className="block text-lg text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      Admin
+                    </Link>
+                    <Link
+                      to="/moderation"
+                      className="block w-full text-center px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-medium transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 mb-4 flex items-center justify-center gap-2 relative"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      Painel de Moderação
+                      {stats && stats.totalInQueue > 0 && (
+                        <span className="ml-2 bg-red-500 text-white text-xs rounded-full px-2 py-1 font-bold">
+                          {stats.totalInQueue > 99 ? '99+' : stats.totalInQueue}
+                        </span>
+                      )}
+                    </Link>
+                  </>
+                )}
+                
+                <Link
+                  to="/profile"
+                  className="block text-lg text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Perfil
+                </Link>
+                
+                <Link
+                  to="/settings"
+                  className="block text-lg text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Configurações
+                </Link>
+                
+                <div className="h-px bg-gray-100 my-6" />
+                
+                {user.role === 'company' && (
+                  <Link
+                    to="/projects/new"
+                    className="block w-full text-center px-6 py-3 bg-brand-gradient text-white rounded-xl font-medium hover:shadow-brand-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 mb-4"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    {messages.navbar.startProject}
+                  </Link>
+                )}
+                
+                <button
+                  onClick={handleLogout}
+                  className="block w-full text-center px-6 py-3 rounded-xl bg-red-50 text-red-700 font-medium 
+                    hover:bg-red-100 transition-all duration-200"
+                >
+                  Sair
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="block text-lg text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {messages.navbar.login}
+                </Link>
+                <div className="h-px bg-gray-100 my-6" />
+                <Link
+                  to="/projects/new"
+                  className="block w-full text-center px-6 py-3 bg-brand-gradient text-white rounded-xl font-medium hover:shadow-brand-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {messages.navbar.startProject}
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}; 

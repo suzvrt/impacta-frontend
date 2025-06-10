@@ -1,0 +1,272 @@
+import { api } from './api';
+
+export interface CreateProjectData {
+  // Project Identification
+  project_name: string;
+  executive_summary: string;
+  general_objective: string;
+  specific_objectives: string[];
+  primary_impact_area: string;
+  
+  // Project Location
+  project_city: string;
+  project_state: string;
+  project_country?: string;
+  project_region?: string;
+  
+  // Project Details
+  full_description: string;
+  target_audience_profile: string;
+  estimated_beneficiaries?: number;
+  methodology: string;
+  timeline_description?: string;
+  success_indicators: string[];
+  
+  // Timeline
+  start_date?: string;
+  end_date?: string;
+  duration_months?: number;
+  
+  // Budget Information
+  total_amount_requested: number;
+  has_other_funding_sources?: boolean;
+  other_funding_description?: string;
+  other_funding_amount?: number;
+  preferred_disbursement_method?: string;
+  disbursement_notes?: string;
+  
+  // Project Milestones
+  milestones?: CreateMilestoneData[];
+  
+  // Project Documents
+  documents?: CreateDocumentData[];
+}
+
+export interface CreateMilestoneData {
+  milestone_name: string;
+  milestone_description?: string;
+  planned_date: string;
+  deliverables?: string[];
+  notes?: string;
+}
+
+export interface CreateDocumentData {
+  document_name: string;
+  document_type: string;
+  description?: string;
+  is_public?: boolean;
+  version?: string;
+}
+
+export interface ProjectResponse {
+  id: number;
+  name: string;
+  executiveSummary: string;
+  generalObjective: string;
+  specificObjectives: string[];
+  primaryImpactArea: string;
+  projectCity: string;
+  projectState: string;
+  projectCountry: string;
+  description: string;
+  targetAudienceProfile: string;
+  estimatedBeneficiaries?: number;
+  methodology: string;
+  successIndicators: string[];
+  startDate?: string;
+  endDate?: string;
+  durationMonths?: number;
+  totalAmountRequested: number;
+  hasOtherFundingSources: boolean;
+  otherFundingDescription?: string;
+  otherFundingAmount?: number;
+  preferredDisbursementMethod: string;
+  disbursementNotes?: string;
+  status: string;
+  beneficiaryCompanyId: number;
+  createdBy?: number;
+  createdAt: string;
+  updatedAt: string;
+  milestones?: MilestoneResponse[];
+  documents?: DocumentResponse[];
+}
+
+export interface MilestoneResponse {
+  id: number;
+  projectId: number;
+  milestoneName: string;
+  milestoneDescription?: string;
+  plannedDate: string;
+  actualDate?: string;
+  completionPercentage: number;
+  status: string;
+  deliverables?: string[];
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DocumentResponse {
+  id: number;
+  projectId: number;
+  documentName: string;
+  documentType: string;
+  documentUrl: string;
+  fileSizeBytes?: number;
+  mimeType?: string;
+  uploadedBy?: number;
+  isPublic: boolean;
+  description?: string;
+  version: string;
+  uploadedAt: string;
+}
+
+export const projectApi = {
+  /**
+   * Create a new project
+   */
+  create: async (projectData: CreateProjectData): Promise<ProjectResponse> => {
+    const response = await api.post<ProjectResponse>('/projects', projectData);
+    return response.data;
+  },
+
+  /**
+   * Get all projects (authenticated)
+   */
+  getAll: async (): Promise<ProjectResponse[]> => {
+    const response = await api.get<ProjectResponse[]>('/projects');
+    return response.data;
+  },
+
+  /**
+   * Get all public projects (no authentication required)
+   */
+  getAllPublic: async (): Promise<ProjectResponse[]> => {
+    const response = await api.get<ProjectResponse[]>('/projects/public');
+    return response.data;
+  },
+
+  /**
+   * Get a specific project by ID
+   */
+  getById: async (id: number): Promise<ProjectResponse> => {
+    const response = await api.get<ProjectResponse>(`/projects/${id}`);
+    return response.data;
+  },
+
+  /**
+   * Update a project
+   */
+  update: async (id: number, projectData: Partial<CreateProjectData>): Promise<ProjectResponse> => {
+    const response = await api.patch<ProjectResponse>(`/projects/${id}`, projectData);
+    return response.data;
+  },
+
+  /**
+   * Delete a project
+   */
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/projects/${id}`);
+  },
+
+  // Draft Management Methods
+  drafts: {
+    /**
+     * Create a new project draft
+     */
+    create: async (projectData: Partial<CreateProjectData>): Promise<ProjectResponse> => {
+      const response = await api.post<ProjectResponse>('/projects/drafts', projectData);
+      return response.data;
+    },
+
+    /**
+     * Get all user drafts
+     */
+    getAll: async (): Promise<ProjectResponse[]> => {
+      const response = await api.get<ProjectResponse[]>('/projects/drafts');
+      return response.data;
+    },
+
+    /**
+     * Update a draft
+     */
+    update: async (id: number, projectData: Partial<CreateProjectData>): Promise<ProjectResponse> => {
+      const response = await api.patch<ProjectResponse>(`/projects/drafts/${id}`, projectData);
+      return response.data;
+    },
+
+    /**
+     * Submit a draft for review
+     */
+    submit: async (id: number): Promise<ProjectResponse> => {
+      const response = await api.post<ProjectResponse>(`/projects/drafts/${id}/submit`);
+      return response.data;
+    },
+
+    /**
+     * Delete a draft
+     */
+    delete: async (id: number): Promise<{ message: string }> => {
+      const response = await api.delete<{ message: string }>(`/projects/drafts/${id}`);
+      return response.data;
+    },
+  },
+
+  // Document-related API calls
+  documents: {
+    /**
+     * Upload a document for a project
+     */
+    upload: async (
+      projectId: number,
+      file: File,
+      documentData: CreateDocumentData
+    ): Promise<DocumentResponse> => {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('document_name', documentData.document_name);
+      formData.append('document_type', documentData.document_type);
+      if (documentData.description) {
+        formData.append('description', documentData.description);
+      }
+      if (documentData.is_public !== undefined) {
+        formData.append('is_public', documentData.is_public.toString());
+      }
+      if (documentData.version) {
+        formData.append('version', documentData.version);
+      }
+
+      const response = await api.post<DocumentResponse>(`/projects/${projectId}/documents/upload`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      return response.data;
+    },
+
+    /**
+     * Get all documents for a project
+     */
+    getAll: async (projectId: number, includePrivate?: boolean): Promise<DocumentResponse[]> => {
+      const params = includePrivate ? { include_private: includePrivate } : {};
+      const response = await api.get<DocumentResponse[]>(`/projects/${projectId}/documents`, { params });
+      return response.data;
+    },
+
+    /**
+     * Get a specific document
+     */
+    getById: async (projectId: number, documentId: number): Promise<DocumentResponse> => {
+      const response = await api.get<DocumentResponse>(`/projects/${projectId}/documents/${documentId}`);
+      return response.data;
+    },
+
+    /**
+     * Delete a document
+     */
+    delete: async (projectId: number, documentId: number): Promise<{ message: string }> => {
+      const response = await api.delete<{ message: string }>(`/projects/${projectId}/documents/${documentId}`);
+      return response.data;
+    },
+  },
+}; 

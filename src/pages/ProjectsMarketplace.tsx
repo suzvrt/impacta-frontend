@@ -1,0 +1,300 @@
+import { useState, useEffect } from 'react';
+import { Layout } from '../components/layout/Layout';
+import { ProjectCard } from '../components/projects/ProjectCard';
+import { SearchBar } from '../components/common/SearchBar';
+import { FilterAccordion } from '../components/common/FilterAccordion';
+import { Card } from '../components/ui/Card';
+import { PageLayout } from '../components/ui/PageLayout';
+import { Button } from '../components/ui/Button';
+import { projectsApi } from '../services/api';
+import { messages } from '../i18n/messages';
+import { designSystem } from '../styles/components';
+import type { ProjectWithLegacy } from '../interfaces/Project';
+import { LoadingSpinner } from '../components/common/LoadingSpinner';
+
+export const ProjectsMarketplace = () => {
+  const [projects, setProjects] = useState<ProjectWithLegacy[]>([]);
+  const [filteredProjects, setFilteredProjects] = useState<ProjectWithLegacy[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Filter states
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedSDGs, setSelectedSDGs] = useState<string[]>([]);
+  const [selectedValueRange, setSelectedValueRange] = useState<{ min: number | null; max: number | null }>({ min: null, max: null });
+  const [selectedStates, setSelectedStates] = useState<string[]>([]);
+  const [selectedCities, setSelectedCities] = useState<string[]>([]);
+  const [selectedStatus, setSelectedStatus] = useState('');
+  const [isFiltersExpanded, setIsFiltersExpanded] = useState(false);
+
+  // Available filter options
+  const [availableCategories, setAvailableCategories] = useState<string[]>([]);
+  const [availableSDGs, setAvailableSDGs] = useState<string[]>([]);
+  const [availableStates, setAvailableStates] = useState<string[]>([]);
+  const [availableCities, setAvailableCities] = useState<string[]>([]);
+  const [availableStatuses, setAvailableStatuses] = useState<string[]>([]);
+
+  // Load projects
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        setLoading(true);
+        const response = await projectsApi.getAll();
+        
+        if (Array.isArray(response)) {
+          setProjects(response);
+          
+          // Extract unique filter options
+          const categories = [...new Set(response.map(p => p.category).filter(Boolean))];
+          const sdgs = [...new Set(response.flatMap(p => p.sdgs || []))].sort((a, b) => parseInt(a) - parseInt(b));
+          const states = [...new Set(response.map(p => p.projectState).filter(Boolean))].sort();
+          const cities = [...new Set(response.map(p => p.projectCity).filter(Boolean))].sort();
+          const statuses = [...new Set(response.map(p => p.status).filter(Boolean))].sort();
+          
+          setAvailableCategories(categories);
+          setAvailableSDGs(sdgs);
+          setAvailableStates(states);
+          setAvailableCities(cities);
+          setAvailableStatuses(statuses);
+        } else {
+          console.error('Unexpected API response format:', response);
+          setError(messages.common.unexpectedDataFormat);
+        }
+      } catch (err) {
+        console.error('Error fetching projects:', err);
+        setError(messages.common.failedToLoad);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProjects();
+  }, []);
+
+  // Apply filters
+  useEffect(() => {
+    let filtered = [...projects];
+
+    // Search filter
+    if (searchTerm.trim()) {
+      const search = searchTerm.toLowerCase();
+      filtered = filtered.filter(project =>
+        project.name.toLowerCase().includes(search) ||
+        project.executiveSummary?.toLowerCase().includes(search) ||
+        project.description?.toLowerCase().includes(search)
+      );
+    }
+
+    // Category filter
+    if (selectedCategory) {
+      filtered = filtered.filter(project => project.category === selectedCategory);
+    }
+
+    // SDG filter
+    if (selectedSDGs.length > 0) {
+      filtered = filtered.filter(project => 
+        project.sdgs && project.sdgs.some(sdg => selectedSDGs.includes(sdg))
+      );
+    }
+
+    // Value range filter
+    if (selectedValueRange.min !== null || selectedValueRange.max !== null) {
+      filtered = filtered.filter(project => {
+        const amount = project.totalAmountRequested || project.targetAmount || 0;
+        const minCheck = selectedValueRange.min === null || amount >= selectedValueRange.min;
+        const maxCheck = selectedValueRange.max === null || amount <= selectedValueRange.max;
+        return minCheck && maxCheck;
+      });
+    }
+
+    // Location filter (states)
+    if (selectedStates.length > 0) {
+      filtered = filtered.filter(project => 
+        project.projectState && selectedStates.includes(project.projectState)
+      );
+    }
+
+    // Location filter (cities)
+    if (selectedCities.length > 0) {
+      filtered = filtered.filter(project => 
+        project.projectCity && selectedCities.includes(project.projectCity)
+      );
+    }
+
+    // Status filter
+    if (selectedStatus) {
+      filtered = filtered.filter(project => project.status === selectedStatus);
+    }
+
+    setFilteredProjects(filtered);
+  }, [projects, searchTerm, selectedCategory, selectedSDGs, selectedValueRange, selectedStates, selectedCities, selectedStatus]);
+
+  const clearAllFilters = () => {
+    setSearchTerm('');
+    setSelectedCategory('');
+    setSelectedSDGs([]);
+    setSelectedValueRange({ min: null, max: null });
+    setSelectedStates([]);
+    setSelectedCities([]);
+    setSelectedStatus('');
+  };
+
+  // Count active filters
+  const getActiveFiltersCount = () => {
+    let count = 0;
+    if (selectedCategory) count++;
+    if (selectedSDGs.length > 0) count++;
+    if (selectedValueRange.min !== null || selectedValueRange.max !== null) count++;
+    if (selectedStates.length > 0) count++;
+    if (selectedCities.length > 0) count++;
+    if (selectedStatus) count++;
+    return count;
+  };
+
+  const activeFiltersCount = getActiveFiltersCount();
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className={designSystem.loading}>
+          <LoadingSpinner />
+        </div>
+      </Layout>
+    );
+  }
+
+  if (error) {
+    return (
+      <Layout>
+        <PageLayout
+          title={messages.marketplace.title}
+          subtitle={messages.marketplace.subtitle}
+        >
+          <div className="text-center py-12">
+            <p className="text-error-600 mb-4">{error}</p>
+            <Button onClick={() => window.location.reload()} variant="primary">
+              {messages.common.tryAgain}
+            </Button>
+          </div>
+        </PageLayout>
+      </Layout>
+    );
+  }
+
+  return (
+    <Layout>
+      <PageLayout
+        title={messages.marketplace.title}
+        subtitle={messages.marketplace.subtitle}
+      >
+        <div className="space-y-6">
+          {/* Search and Filters */}
+          <Card className="space-y-4">
+            {/* Search Bar with Filter Button */}
+            <div className="flex gap-2">
+              <div className="flex-1">
+                <SearchBar
+                  value={searchTerm}
+                  onChange={setSearchTerm}
+                  placeholder={messages.marketplace.searchPlaceholder}
+                />
+              </div>
+              <button
+                onClick={() => setIsFiltersExpanded(!isFiltersExpanded)}
+                className="flex-shrink-0 min-h-[48px] w-12 bg-white/50 backdrop-blur-sm border border-primary-200 rounded-xl hover:bg-primary-50/50 transition-all duration-200 flex items-center justify-center relative"
+              >
+                <svg
+                  className="h-5 w-5 text-primary-900/60"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                  />
+                </svg>
+                {activeFiltersCount > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-primary-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                    {activeFiltersCount}
+                  </span>
+                )}
+              </button>
+            </div>
+            
+            <FilterAccordion
+              categories={availableCategories}
+              sdgs={availableSDGs}
+              states={availableStates}
+              cities={availableCities}
+              statuses={availableStatuses}
+              selectedCategory={selectedCategory}
+              selectedSDGs={selectedSDGs}
+              selectedValueRange={selectedValueRange}
+              selectedStates={selectedStates}
+              selectedCities={selectedCities}
+              selectedStatus={selectedStatus}
+              onCategoryChange={setSelectedCategory}
+              onSDGsChange={setSelectedSDGs}
+              onValueRangeChange={setSelectedValueRange}
+              onStatesChange={setSelectedStates}
+              onCitiesChange={setSelectedCities}
+              onStatusChange={setSelectedStatus}
+              isExpanded={isFiltersExpanded}
+              onToggle={() => setIsFiltersExpanded(!isFiltersExpanded)}
+            />
+          </Card>
+
+          {/* Results Summary */}
+          {(searchTerm || selectedCategory || selectedSDGs.length > 0 || selectedValueRange.min !== null || selectedValueRange.max !== null || selectedStates.length > 0 || selectedCities.length > 0 || selectedStatus) && (
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-primary-900/70">
+                {filteredProjects.length} {filteredProjects.length === 1 ? 'projeto encontrado' : 'projetos encontrados'}
+              </p>
+              {filteredProjects.length !== projects.length && (
+                <button
+                  onClick={clearAllFilters}
+                  className={designSystem.button.ghost}
+                >
+                  Limpar todos os filtros
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Projects Grid */}
+          {filteredProjects.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredProjects.map((project) => (
+                <ProjectCard key={project.id} project={project} />
+              ))}
+            </div>
+          ) : (
+            <Card className="text-center py-12">
+              <div className="text-secondary-500 mb-4">
+                {searchTerm || selectedCategory || selectedSDGs.length > 0 || selectedValueRange.min !== null || selectedValueRange.max !== null || selectedStates.length > 0 || selectedCities.length > 0 || selectedStatus
+                  ? messages.common.noResults
+                  : messages.marketplace.noProjectsFound
+                }
+              </div>
+              {(searchTerm || selectedCategory || selectedSDGs.length > 0 || selectedValueRange.min !== null || selectedValueRange.max !== null || selectedStates.length > 0 || selectedCities.length > 0 || selectedStatus) && (
+                <div className="space-y-2">
+                  <p className="text-sm text-secondary-400">{messages.common.adjustFilters}</p>
+                  <button
+                    onClick={clearAllFilters}
+                    className={designSystem.button.secondary}
+                  >
+                    {messages.common.clearFilters}
+                  </button>
+                </div>
+              )}
+            </Card>
+          )}
+        </div>
+      </PageLayout>
+    </Layout>
+  );
+}; 

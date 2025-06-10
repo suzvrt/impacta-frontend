@@ -1,0 +1,599 @@
+import axios from 'axios';
+import { API_CONFIG } from '../config/api';
+import { authService, tokenManager } from './authApi'; // Import auth services for consistent token handling
+import type { Investment, InvestmentWithDetails } from '../interfaces/Investment';
+import type { ProjectWithStats, ProjectWithLegacy, ProjectStatistics, ProjectImpactMetric } from '../interfaces/Project';
+import type { BeneficiaryCompany, InvestorCompany, CompanyImpactMetric } from '../interfaces/Company';
+
+export const api = axios.create({
+  baseURL: API_CONFIG.baseURL,
+  timeout: 10000, // 10 second timeout
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Request interceptor to add auth token
+api.interceptors.request.use(
+  (config) => {
+    const token = tokenManager.getToken(); // Use consistent token management
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Response interceptor for error handling
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+    
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+      
+      const refreshToken = tokenManager.getRefreshToken();
+      if (refreshToken) {
+        try {
+          // Try to refresh token using the auth service
+          const { accessToken, refreshToken: newRefreshToken } = await authService.refreshToken();
+          tokenManager.setToken(accessToken);
+          tokenManager.setRefreshToken(newRefreshToken);
+          
+          // Retry the original request with new token
+          if (originalRequest.headers) {
+            originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+          }
+          return api(originalRequest);
+        } catch (refreshError) {
+          // Refresh failed, remove tokens and redirect to login
+          tokenManager.removeTokens();
+          window.location.href = '/login';
+          return Promise.reject(refreshError);
+        }
+      } else {
+        // No refresh token, remove tokens and redirect to login
+        tokenManager.removeTokens();
+        window.location.href = '/login';
+      }
+    }
+    
+    return Promise.reject(error);
+  }
+);
+
+export const projectsApi = {
+  getAll: async (): Promise<ProjectWithLegacy[]> => {
+    try {
+      // Try authenticated endpoint first if user is logged in, fallback to public
+      const isAuthenticated = authService.isAuthenticated();
+      let response;
+      
+      if (isAuthenticated) {
+        try {
+          response = await api.get<ProjectWithLegacy[]>(API_CONFIG.endpoints.projects.list);
+        } catch (authError) {
+          console.warn('Authenticated request failed, trying public endpoint:', authError);
+          response = await api.get<ProjectWithLegacy[]>(API_CONFIG.endpoints.projects.listPublic);
+        }
+      } else {
+        response = await api.get<ProjectWithLegacy[]>(API_CONFIG.endpoints.projects.listPublic);
+      }
+      
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching projects:', error);
+      return [];
+    }
+  },
+
+  getById: async (id: number): Promise<{ project: ProjectWithStats; company: BeneficiaryCompany } | null> => {
+    try {
+      // Try authenticated endpoint first if user is logged in, fallback to public
+      const isAuthenticated = authService.isAuthenticated();
+      let projectResponse;
+      
+      if (isAuthenticated) {
+        try {
+          projectResponse = await api.get<ProjectWithLegacy>(API_CONFIG.endpoints.projects.detailsAuth(id));
+        } catch (authError) {
+          console.warn('Authenticated request failed, trying public endpoint:', authError);
+          projectResponse = await api.get<ProjectWithLegacy>(API_CONFIG.endpoints.projects.details(id));
+        }
+      } else {
+        projectResponse = await api.get<ProjectWithLegacy>(API_CONFIG.endpoints.projects.details(id));
+      }
+      
+      const project = projectResponse.data;
+      
+      if (!project.companyId) {
+        return null;
+      }
+      
+      // Fetch company data
+      const companyResponse = await api.get<BeneficiaryCompany>(
+        API_CONFIG.endpoints.companies.details(project.companyId)
+      );
+      const company = companyResponse.data;
+
+      if (company.type !== 'beneficiary') {
+        return null;
+      }
+
+      // Try to fetch statistics and impact metrics separately
+      let statistics = undefined;
+      let impactMetrics = undefined;
+
+      try {
+        const statsResponse = await projectStatisticsApi.getById(id);
+        statistics = statsResponse || undefined;
+      } catch (error) {
+        console.warn('Could not fetch project statistics:', error);
+      }
+
+      try {
+        const metricsResponse = await projectImpactMetricsApi.getAll();
+        impactMetrics = metricsResponse.filter(metric => metric.projectId === id);
+      } catch (error) {
+        console.warn('Could not fetch project impact metrics:', error);
+      }
+
+      // Combine project with statistics and impact metrics
+      const projectWithStats: ProjectWithStats = {
+        ...project,
+        statistics,
+        impactMetrics,
+      };
+
+      return { project: projectWithStats, company };
+    } catch (error) {
+      console.error('Error fetching project details:', error);
+      return null;
+    }
+  },
+};
+
+export const companiesApi = {
+  getAll: async (): Promise<BeneficiaryCompany[]> => {
+    try {
+      const response = await api.get<BeneficiaryCompany[]>(API_CONFIG.endpoints.companies.list);
+      const data = Array.isArray(response.data) ? response.data : [];
+      return data.filter(c => c.type === 'beneficiary');
+    } catch (error) {
+      console.error('Failed to fetch companies from API:', error);
+      throw new Error('Failed to fetch companies');
+    }
+  },
+
+  getById: async (id: number): Promise<BeneficiaryCompany | null> => {
+    try {
+      const response = await api.get<BeneficiaryCompany>(API_CONFIG.endpoints.companies.details(id));
+      const company = response.data;
+      
+      if (company.type !== 'beneficiary') {
+        return null;
+      }
+
+      // Try to fetch company impact metrics separately
+      let impactMetrics: CompanyImpactMetric[] = [];
+      try {
+        const metricsResponse = await companyImpactMetricsApi.getAll();
+        impactMetrics = metricsResponse.filter(metric => metric.companyId === id);
+      } catch (error) {
+        console.warn('Could not fetch company impact metrics:', error);
+      }
+
+      // Combine company with impact metrics
+      const companyWithMetrics: BeneficiaryCompany = {
+        ...company,
+        impactMetrics,
+      };
+
+      return companyWithMetrics;
+    } catch (error) {
+      console.error('Error fetching company details:', error);
+      throw new Error('Failed to fetch company details');
+    }
+  },
+
+  getBeneficiaryPublicProfile: async (id: number): Promise<any | null> => {
+    try {
+      const response = await api.get(API_CONFIG.endpoints.beneficiaryCompanies.profile(id));
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching beneficiary company public profile:', error);
+      return null;
+    }
+  },
+
+  getInvestorPublicProfile: async (id: number): Promise<any | null> => {
+    try {
+      const response = await api.get(API_CONFIG.endpoints.investorCompanies.profile(id));
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching investor company public profile:', error);
+      return null;
+    }
+  },
+
+  getPublicProfile: async (id: number, type: 'beneficiary' | 'investor'): Promise<any | null> => {
+    try {
+      if (type === 'beneficiary') {
+        return await companiesApi.getBeneficiaryPublicProfile(id);
+      } else {
+        return await companiesApi.getInvestorPublicProfile(id);
+      }
+    } catch (error) {
+      console.error('Error fetching company public profile:', error);
+      return null;
+    }
+  },
+};
+
+export const investmentsApi = {
+  getAll: async (): Promise<Investment[]> => {
+    try {
+      const response = await api.get<Investment[]>(API_CONFIG.endpoints.investments.list);
+      return Array.isArray(response.data) ? response.data : [];
+    } catch (error) {
+      console.error('Failed to fetch investments from API:', error);
+      throw new Error('Failed to fetch investments');
+    }
+  },
+
+  getById: async (id: number): Promise<Investment | null> => {
+    try {
+      const response = await api.get<Investment>(API_CONFIG.endpoints.investments.details(id));
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching investment details:', error);
+      throw new Error('Failed to fetch investment details');
+    }
+  },
+
+  // Get investments with project details
+  getAllWithDetails: async (): Promise<InvestmentWithDetails[]> => {
+    try {
+      const [investments, projects, investorCompanies] = await Promise.all([
+        investmentsApi.getAll(),
+        projectsApi.getAll(),
+        investorCompaniesApi.getAll()
+      ]);
+
+      return investments.map((investment: Investment) => {
+        const project = projects.find(p => p.id === investment.projectId);
+        const investorCompany = investorCompanies.find(ic => ic.id === investment.investorId);
+
+        return {
+          ...investment,
+          project: project ? {
+            id: project.id,
+            name: project.name,
+            sdgs: project.sdgs
+          } : {
+            id: investment.projectId,
+            name: 'Projeto não encontrado',
+            sdgs: []
+          },
+          investor: investorCompany ? {
+            id: investorCompany.id,
+            name: investorCompany.name,
+            type: investment.investorType,
+          } : undefined
+        } as InvestmentWithDetails;
+      });
+    } catch (error) {
+      console.error('Failed to fetch investments with details:', error);
+      return [];
+    }
+  },
+};
+
+export const investorCompaniesApi = {
+  getAll: async (): Promise<InvestorCompany[]> => {
+    try {
+      const response = await api.get<InvestorCompany[]>(API_CONFIG.endpoints.investorCompanies.list);
+      return Array.isArray(response.data) ? response.data : [];
+    } catch (error) {
+      console.error('Failed to fetch investor companies from API:', error);
+      throw new Error('Failed to fetch investor companies');
+    }
+  },
+
+  getById: async (id: number): Promise<InvestorCompany | null> => {
+    try {
+      const response = await api.get<InvestorCompany>(API_CONFIG.endpoints.investorCompanies.details(id));
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching investor company details:', error);
+      throw new Error('Failed to fetch investor company details');
+    }
+  },
+
+  getDashboard: async (id: number): Promise<{
+    stats: {
+      totalInvested: number;
+      activeInvestments: number;
+      portfolioPerformance: number;
+      impactMetrics: number;
+    };
+    recentInvestments: Array<{
+      id: number;
+      projectName: string;
+      amount: number;
+      date: string;
+      status: 'active' | 'completed' | 'pending';
+      projectId: number;
+    }>;
+  }> => {
+    try {
+      const response = await api.get<{
+        stats: {
+          totalInvested: number;
+          activeInvestments: number;
+          portfolioPerformance: number;
+          impactMetrics: number;
+        };
+        recentInvestments: Array<{
+          id: number;
+          projectName: string;
+          amount: number;
+          date: string;
+          status: 'active' | 'completed' | 'pending';
+          projectId: number;
+        }>;
+      }>(API_CONFIG.endpoints.investorCompanies.dashboard(id));
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching investor dashboard data:', error);
+      throw new Error('Failed to fetch dashboard data');
+    }
+  },
+
+  getInvestments: async (id: number): Promise<Array<{
+    id: number;
+    projectId: number;
+    projectName: string;
+    investedAmount: number;
+    currentValue: number;
+    returnRate: number;
+    status: string;
+    investedAt: string;
+    durationMonths?: number;
+    expectedReturn?: number;
+    paymentSchedule?: string;
+  }>> => {
+    try {
+      const response = await api.get<Array<{
+        id: number;
+        projectId: number;
+        projectName: string;
+        investedAmount: number;
+        currentValue: number;
+        returnRate: number;
+        status: string;
+        investedAt: string;
+        durationMonths?: number;
+        expectedReturn?: number;
+        paymentSchedule?: string;
+      }>>(API_CONFIG.endpoints.investorCompanies.investments(id));
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching investor investments:', error);
+      throw new Error('Failed to fetch investments');
+    }
+  },
+};
+
+export const projectStatisticsApi = {
+  getAll: async (): Promise<ProjectStatistics[]> => {
+    try {
+      const response = await api.get<ProjectStatistics[]>(API_CONFIG.endpoints.projectStatistics.list);
+      return Array.isArray(response.data) ? response.data : [];
+    } catch (error) {
+      console.error('Failed to fetch project statistics from API:', error);
+      throw new Error('Failed to fetch project statistics');
+    }
+  },
+
+  getById: async (id: number): Promise<ProjectStatistics | null> => {
+    try {
+      const response = await api.get<ProjectStatistics>(API_CONFIG.endpoints.projectStatistics.details(id));
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching project statistics details:', error);
+      throw new Error('Failed to fetch project statistics');
+    }
+  },
+};
+
+export const projectImpactMetricsApi = {
+  getAll: async (): Promise<ProjectImpactMetric[]> => {
+    try {
+      const response = await api.get<ProjectImpactMetric[]>(API_CONFIG.endpoints.projectImpactMetrics.list);
+      return Array.isArray(response.data) ? response.data : [];
+    } catch (error) {
+      console.error('Failed to fetch project impact metrics from API:', error);
+      throw new Error('Failed to fetch project impact metrics');
+    }
+  },
+
+  getById: async (id: number): Promise<ProjectImpactMetric | null> => {
+    try {
+      const response = await api.get<ProjectImpactMetric>(API_CONFIG.endpoints.projectImpactMetrics.details(id));
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching project impact metrics details:', error);
+      throw new Error('Failed to fetch project impact metrics');
+    }
+  },
+};
+
+export const companyImpactMetricsApi = {
+  getAll: async (): Promise<CompanyImpactMetric[]> => {
+    try {
+      const response = await api.get<CompanyImpactMetric[]>(API_CONFIG.endpoints.companyImpactMetrics.list);
+      return Array.isArray(response.data) ? response.data : [];
+    } catch (error) {
+      console.error('Failed to fetch company impact metrics from API:', error);
+      throw new Error('Failed to fetch company impact metrics');
+    }
+  },
+
+  getById: async (id: number): Promise<CompanyImpactMetric | null> => {
+    try {
+      const response = await api.get<CompanyImpactMetric>(API_CONFIG.endpoints.companyImpactMetrics.details(id));
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching company impact metrics details:', error);
+      throw new Error('Failed to fetch company impact metrics');
+    }
+  },
+};
+
+// Legacy API service for backward compatibility
+export const apiService = {
+  getRandomBeneficiaryCompany: async (): Promise<BeneficiaryCompany> => {
+    const companies = await companiesApi.getAll();
+      if (companies.length === 0) {
+        throw new Error('No beneficiary companies found');
+      }
+      const randomIndex = Math.floor(Math.random() * companies.length);
+      return companies[randomIndex];
+  },
+
+  // Updated to use the new investmentsApi
+  getInvestments: async (type?: 'company' | 'individual'): Promise<Investment[]> => {
+    const investments = await investmentsApi.getAll();
+    if (!type) return investments;
+    
+    // Filter by investor type if specified
+    return investments.filter(investment => {
+      if (type === 'individual') {
+        return investment.investorType === 'individual';
+      } else if (type === 'company') {
+        return investment.investorType === 'investor';
+      }
+      return true;
+    });
+  },
+
+  // Get investments with project details
+  getInvestmentsWithDetails: async (type?: 'company' | 'individual'): Promise<InvestmentWithDetails[]> => {
+    const investments = await investmentsApi.getAllWithDetails();
+    if (!type) return investments;
+    
+    // Filter by investor type if specified
+    return investments.filter(investment => {
+      if (type === 'individual') {
+        return investment.investorType === 'individual';
+      } else if (type === 'company') {
+        return investment.investorType === 'investor';
+      }
+      return true;
+    });
+  },
+
+  // Updated to use project statistics API
+  getProjectStats: async (projectId: number) => {
+    return await projectStatisticsApi.getById(projectId);
+  },
+};
+
+
+
+// Registration API
+export const registrationApi = {
+  registerBeneficiaryCompany: async (data: {
+    // Company basic info
+    name: string;
+    cnpj: string;
+    description: string;
+    foundedAt: string;
+    website?: string;
+    
+    // Organization details
+    category: string;
+    region: string;
+    beneficiaries?: string;
+    impactDescription: string;
+    
+    // Impact focus
+    primarySdg: string;
+    secondarySdgs: string[];
+    
+    // Account details
+    email: string;
+    password: string;
+    responsibleName: string;
+  }) => {
+    try {
+      console.log('🚀 Sending registration data:', data);
+      
+      const response = await api.post('/beneficiary-companies/register', data);
+      
+      console.log('✅ Registration successful:', response.data);
+      return response.data;
+    } catch (error) {
+      const axiosError = error as { response?: { data?: unknown } };
+      console.error('❌ Registration failed:', axiosError.response?.data || error);
+      throw error;
+    }
+  },
+
+  registerInvestorCompany: async (data: {
+    // Company basic info
+    name: string;
+    cnpj: string;
+    description: string;
+    foundedAt: string;
+    website?: string;
+    
+    // Institutional details
+    legalStructure: string;
+    sector: string;
+    phone: string;
+    companyEmail: string;
+    zipCode: string;
+    streetAddress: string;
+    city: string;
+    state: string;
+    country?: string;
+    
+    // Investment preferences
+    donationAreas?: string[];
+    preferredRegions?: string[];
+    preferredStates?: string[];
+    preferredSdgs: number[];
+    preferredSectors?: string[];
+    minimumDonationAmount?: number;
+    maximumDonationAmount?: number;
+    annualDonationBudget?: number;
+    donationFrequency?: string;
+    isPublicProfile?: boolean;
+    profileVisibility?: string;
+    
+    // Account details
+    email: string;
+    password: string;
+    responsibleName: string;
+    position?: string;
+    department?: string;
+    responsiblePhone?: string;
+  }) => {
+    try {
+      console.log('🚀 Sending investor registration data:', data);
+      
+      const response = await api.post('/investor-companies/register', data);
+      
+      console.log('✅ Investor registration successful:', response.data);
+      return response.data;
+    } catch (error) {
+      const axiosError = error as { response?: { data?: unknown } };
+      console.error('❌ Investor registration failed:', axiosError.response?.data || error);
+      throw error;
+    }
+  }
+}; 

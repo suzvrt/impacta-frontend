@@ -1,0 +1,369 @@
+import { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { projectsApi } from '../services/api';
+import type { ProjectWithStats } from '../interfaces/Project';
+import type { BeneficiaryCompany } from '../interfaces/Company';
+import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { Layout } from "../components/layout/Layout";
+import { Card } from '../components/ui/Card';
+import { PageLayout } from '../components/ui/PageLayout';
+import { Button } from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
+import { SDGBadge } from '../components/sdg/SDGBadge';
+import { SDGShowcase } from '../components/sdg/SDGShowcase';
+import { SDGInfoModal } from '../components/modals/SDGInfoModal';
+import { ProjectImagePlaceholder } from '../components/projects/ProjectImagePlaceholder';
+import { messages } from '../i18n/messages';
+import { designSystem } from '../styles/components';
+import { formatCurrency, formatNumber } from '../utils/formatters';
+
+export const ProjectDetails = () => {
+  const { id } = useParams<{ id: string }>();
+  const [project, setProject] = useState<ProjectWithStats | null>(null);
+  const [company, setCompany] = useState<BeneficiaryCompany | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedSDG, setSelectedSDG] = useState<number | null>(null);
+
+  useEffect(() => {
+    const fetchProjectDetails = async () => {
+      if (!id) return;
+
+      try {
+        setLoading(true);
+        const response = await projectsApi.getById(parseInt(id, 10));
+        if (response) {
+          setProject(response.project);
+          setCompany(response.company);
+        } else {
+          setError(messages.projectDetails.projectNotFound);
+        }
+      } catch (err) {
+        setError(messages.projectDetails.failedToLoad);
+        console.error('Error fetching project details:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProjectDetails();
+  }, [id]);
+
+  // Helper functions
+  const formatImpactArea = (area: string) => {
+    return messages.projectDetails.impactAreas[area as keyof typeof messages.projectDetails.impactAreas] ||
+           area.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  };
+
+  const formatDisbursementMethod = (method: string) => {
+    return messages.projectDetails.disbursementMethods[method as keyof typeof messages.projectDetails.disbursementMethods] ||
+           method.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'active': return `${designSystem.badge.success}`;
+      case 'draft': return `${designSystem.badge.secondary}`;
+      case 'submitted': return `${designSystem.badge.info}`;
+      case 'under_review': return `${designSystem.badge.warning}`;
+      case 'approved': return `${designSystem.badge.success}`;
+      case 'completed': return `${designSystem.badge.success}`;
+      case 'cancelled': return `${designSystem.badge.error}`;
+      case 'suspended': return `${designSystem.badge.warning}`;
+      default: return `${designSystem.badge.secondary}`;
+    }
+  };
+
+  const getStatusText = (status: string) => {
+    return messages.projectDetails.status[status as keyof typeof messages.projectDetails.status] ||
+           status.replace(/_/g, ' ').toUpperCase();
+  };
+
+  const formatDate = (dateString?: string) => {
+    if (!dateString) return messages.projectDetails.notDefined;
+    return new Date(dateString).toLocaleDateString('pt-BR');
+  };
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className={designSystem.loading}>
+          <LoadingSpinner />
+        </div>
+      </Layout>
+    );
+  }
+
+  if (error || !project) {
+    return (
+      <Layout>
+        <PageLayout
+          title={messages.projectDetails.aboutProject}
+        >
+          <div className="text-center py-12">
+            <p className={designSystem.heading.h3}>{error || messages.projectDetails.projectNotFound}</p>
+          </div>
+        </PageLayout>
+      </Layout>
+    );
+  }
+
+  return (
+    <Layout>
+      <PageLayout
+        title={project.name}
+      >
+        {/* Hero Section */}
+        <div className="relative rounded-xl overflow-hidden mb-8">
+          <ProjectImagePlaceholder
+            src={project.imageUrl}
+            alt={project.name}
+            projectName={project.name}
+            size="lg"
+            variant="hero"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-primary-900/90 to-transparent">
+            <div className="absolute bottom-0 left-0 right-0 p-6">
+              <div className="flex items-center gap-3 mb-2">
+                <Badge variant="primary" size="sm">
+                  {formatImpactArea(project.primaryImpactArea)}
+                </Badge>
+                <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(project.status)}`}>
+                  {getStatusText(project.status)}
+                </span>
+              </div>
+              <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">{project.name}</h1>
+              <p className="text-white/90 text-lg">{project.projectCity}, {project.projectState}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Executive Summary */}
+        <Card className="mb-8">
+          <h2 className={`${designSystem.heading.h2} mb-4`}>{messages.projectDetails.executiveSummary}</h2>
+          <p className={`${designSystem.heading.body} text-lg leading-relaxed`}>
+            {project.executiveSummary}
+          </p>
+        </Card>
+
+        {/* Key Metrics */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <div className="bg-primary-50/50 backdrop-blur-sm rounded-xl p-4 border border-primary-100">
+            <p className="text-sm text-primary-900/70 font-medium mb-1">{messages.projectDetails.investmentTarget}</p>
+            <p className="text-2xl font-bold text-primary-900">
+              {formatCurrency(project.totalAmountRequested)}
+            </p>
+          </div>
+          
+          {project.estimatedBeneficiaries && (
+            <div className="bg-primary-50/50 backdrop-blur-sm rounded-xl p-4 border border-primary-100">
+              <p className="text-sm text-primary-900/70 font-medium mb-1">{messages.projectDetails.estimatedBeneficiaries}</p>
+              <p className="text-2xl font-bold text-primary-500">
+                {formatNumber(project.estimatedBeneficiaries)}
+              </p>
+            </div>
+          )}
+          
+          {project.durationMonths && (
+            <div className="bg-primary-50/50 backdrop-blur-sm rounded-xl p-4 border border-primary-100">
+              <p className="text-sm text-primary-900/70 font-medium mb-1">{messages.projectDetails.duration}</p>
+              <p className="text-2xl font-bold text-primary-500">
+                {project.durationMonths} {messages.projectDetails.months}
+              </p>
+            </div>
+          )}
+          
+          <div className="bg-primary-50/50 backdrop-blur-sm rounded-xl p-4 border border-primary-100">
+            <p className="text-sm text-primary-900/70 font-medium mb-1">{messages.projectDetails.disbursementMethod}</p>
+            <p className="text-2xl font-bold text-primary-500">
+              {formatDisbursementMethod(project.preferredDisbursementMethod)}
+            </p>
+          </div>
+        </div>
+
+        {/* Project Details Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          {/* Objectives */}
+          <Card>
+            <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.objectives}</h3>
+            <div className="space-y-4">
+              <div>
+                <h4 className="font-semibold mb-2">{messages.projectDetails.generalObjective}</h4>
+                <p className={designSystem.heading.body}>{project.generalObjective}</p>
+              </div>
+              {project.specificObjectives && project.specificObjectives.length > 0 && (
+                <div>
+                  <h4 className="font-semibold mb-2">{messages.projectDetails.specificObjectives}</h4>
+                  <ul className="list-disc list-inside space-y-1">
+                    {project.specificObjectives.map((objective, index) => (
+                      <li key={index} className={designSystem.heading.body}>{objective}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </Card>
+
+          {/* Target Audience */}
+          <Card>
+            <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.targetAudience}</h3>
+            <p className={designSystem.heading.body}>{project.targetAudienceProfile}</p>
+          </Card>
+        </div>
+
+        {/* Full Description */}
+        <Card className="mb-8">
+          <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.fullDescription}</h3>
+          <div className={`${designSystem.heading.body} whitespace-pre-line leading-relaxed`}>
+            {project.description}
+          </div>
+        </Card>
+
+        {/* Methodology */}
+        <Card className="mb-8">
+          <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.methodology}</h3>
+          <p className={`${designSystem.heading.body} leading-relaxed`}>
+            {project.methodology}
+          </p>
+        </Card>
+
+        {/* Timeline and Indicators Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          {/* Timeline */}
+          <Card>
+            <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.timeline}</h3>
+            <div className="space-y-3">
+              <div className="flex justify-between">
+                <span className="font-medium">{messages.projectDetails.startDate}:</span>
+                <span>{formatDate(project.startDate)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="font-medium">{messages.projectDetails.endDate}:</span>
+                <span>{formatDate(project.endDate)}</span>
+              </div>
+              {project.timelineDescription && (
+                <div>
+                  <h4 className="font-semibold mb-2">{messages.projectDetails.timelineDescription}</h4>
+                  <p className={designSystem.heading.body}>{project.timelineDescription}</p>
+                </div>
+              )}
+            </div>
+          </Card>
+
+          {/* Success Indicators */}
+          <Card>
+            <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.successIndicators}</h3>
+            {project.successIndicators && project.successIndicators.length > 0 ? (
+              <ul className="list-disc list-inside space-y-1">
+                {project.successIndicators.map((indicator, index) => (
+                  <li key={index} className={designSystem.heading.body}>{indicator}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className={`${designSystem.heading.body} text-secondary-500`}>{messages.projectDetails.indicatorsInDevelopment}</p>
+            )}
+          </Card>
+        </div>
+
+        {/* SDGs */}
+        <Card className="mb-8">
+          <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.sustainableDevelopmentGoals}</h3>
+          {project.sdgs && project.sdgs.length > 0 ? (
+            <div>
+              <div className="flex flex-wrap gap-3 mb-6">
+                {project.sdgs.map((sdg) => (
+                  <SDGBadge 
+                    key={sdg} 
+                    sdg={Number(sdg)} 
+                    variant="combined" 
+                    size="lg" 
+                    onClick={() => setSelectedSDG(Number(sdg))}
+                  />
+                ))}
+              </div>
+              <div className="pt-4 border-t border-primary-100">
+                <p className="text-sm text-primary-600 mb-3">
+                  Este projeto contribui para {project.sdgs.length} {project.sdgs.length === 1 ? 'Objetivo' : 'Objetivos'} de Desenvolvimento Sustentável:
+                </p>
+                <SDGShowcase
+                  variant="compact"
+                  selectedSdgs={project.sdgs.map(Number)}
+                  selectable={true}
+                  onSdgToggle={(sdg) => setSelectedSDG(sdg)}
+                  className="max-w-none"
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <Badge variant="secondary" size="lg">
+                {messages.projectDetails.sdgsInDevelopment}
+              </Badge>
+            </div>
+          )}
+        </Card>
+
+        {/* Funding Information */}
+        {project.hasOtherFundingSources && (
+          <Card className="mb-8">
+            <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.otherFundingSources}</h3>
+            <div className="space-y-3">
+              {project.otherFundingDescription && (
+                <p className={designSystem.heading.body}>{project.otherFundingDescription}</p>
+              )}
+              {project.otherFundingAmount && (
+                <div className="flex justify-between items-center">
+                  <span className="font-medium">{messages.projectDetails.otherFundingAmount}:</span>
+                  <span className="text-lg font-bold text-primary-600">
+                    {formatCurrency(project.otherFundingAmount)}
+                  </span>
+                </div>
+              )}
+            </div>
+          </Card>
+        )}
+
+        {/* Company Information */}
+        {company && (
+          <Card className="mb-8">
+            <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.beneficiaryCompany}</h3>
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="font-semibold text-lg">{company.name}</h4>
+                <p className={`${designSystem.heading.body} text-secondary-600`}>{messages.projectDetails.cnpj}: {company.cnpj}</p>
+                {company.description && (
+                  <p className={`${designSystem.heading.body} mt-2`}>{company.description}</p>
+                )}
+              </div>
+              <Link to={`/companies/beneficiary/${company.id}`}>
+                <Button variant="secondary" size="small">
+                  {messages.projectDetails.viewCompanyProfile}
+                </Button>
+              </Link>
+            </div>
+          </Card>
+        )}
+
+        {/* Action Buttons */}
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Button size="large" className="flex-1 sm:flex-none">
+            {messages.projectDetails.investInProject}
+          </Button>
+          <Button variant="secondary" size="large" className="flex-1 sm:flex-none">
+            {messages.projectDetails.share}
+          </Button>
+        </div>
+
+        {/* SDG Information Modal */}
+        <SDGInfoModal
+          isOpen={selectedSDG !== null}
+          sdg={selectedSDG}
+          onClose={() => setSelectedSDG(null)}
+          onSdgChange={(newSdg) => {
+            setSelectedSDG(newSdg);
+          }}
+        />
+      </PageLayout>
+    </Layout>
+  );
+}; 
