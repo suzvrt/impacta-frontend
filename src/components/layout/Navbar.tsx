@@ -121,10 +121,10 @@ export const Navbar = () => {
                 className="flex items-center gap-1.5 sm:gap-2"
                 onClick={() => setIsMenuOpen(false)}
               >
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-brand-gradient flex items-center justify-center shadow-brand">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-navy flex items-center justify-center shadow-lg">
                   <span className="text-white font-bold text-lg sm:text-xl">#</span>
                 </div>
-                <span className="text-lg sm:text-xl font-bold bg-brand-gradient text-transparent bg-clip-text">
+                <span className="text-lg sm:text-xl font-bold text-navy">
                   {messages.app.nameWithHash}
                 </span>
               </Link>
@@ -134,14 +134,14 @@ export const Navbar = () => {
             <div className="hidden sm:flex items-center gap-8">
               <Link
                 to="/projects"
-                className="text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                className="text-gray-600 hover:text-navy font-medium transition-colors"
               >
                 {messages.navbar.projects}
               </Link>
               
               <Link
                 to="/companies"
-                className="text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                className="text-gray-600 hover:text-navy font-medium transition-colors"
               >
                 Empresas
               </Link>
@@ -152,7 +152,7 @@ export const Navbar = () => {
                   {user.role === 'company' && (
                     <Link
                       to="/beneficiary/dashboard"
-                      className="text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                      className="text-gray-600 hover:text-navy font-medium transition-colors"
                     >
                       {messages.navbar.beneficiaryCompany}
                     </Link>
@@ -161,7 +161,7 @@ export const Navbar = () => {
                   {user.role === 'investor_company' && (
                     <Link
                       to="/investor/dashboard"
-                      className="text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                      className="text-gray-600 hover:text-navy font-medium transition-colors"
                     >
                       {messages.navbar.investorCompany}
                     </Link>
@@ -171,7 +171,7 @@ export const Navbar = () => {
                     <>
                       <Link
                         to="/admin/dashboard"
-                        className="text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                        className="text-gray-600 hover:text-navy font-medium transition-colors"
                       >
                         Admin
                       </Link>
@@ -192,7 +192,7 @@ export const Navbar = () => {
                   {user.role === 'company' && (
                     <Link
                       to="/projects/new"
-                      className="px-5 py-2.5 bg-brand-gradient text-white rounded-xl font-medium hover:shadow-brand-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                      className="px-5 py-2.5 bg-navy text-white rounded-xl font-medium hover:bg-navy-dark hover:shadow-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-navy/50 focus:ring-offset-2"
                     >
                       {messages.navbar.startProject}
                     </Link>
@@ -207,7 +207,7 @@ export const Navbar = () => {
                       onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
                       className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 transition-colors"
                     >
-                      <div className="w-8 h-8 rounded-full bg-brand-gradient flex items-center justify-center text-white font-medium text-sm">
+                      <div className="w-8 h-8 rounded-full bg-navy flex items-center justify-center text-white font-medium text-sm">
                         {user.profileImage ? (
                           <img 
                             src={user.profileImage} 
@@ -289,14 +289,14 @@ export const Navbar = () => {
                 <>
                   <Link
                     to="/login"
-                    className="text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                    className="text-gray-600 hover:text-navy font-medium transition-colors"
                   >
                     {messages.navbar.login}
                   </Link>
                   <div className="h-4 w-px bg-gray-200" />
                   <Link
                     to="/projects/new"
-                    className="px-5 py-2.5 bg-brand-gradient text-white rounded-xl font-medium hover:shadow-brand-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                    className="px-5 py-2.5 bg-navy text-white rounded-xl font-medium hover:bg-navy-dark hover:shadow-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-navy/50 focus:ring-offset-2"
                   >
                     {messages.navbar.startProject}
                   </Link>
@@ -343,10 +343,10 @@ export const Navbar = () => {
           {/* Mobile Menu Header */}
           <div className="flex items-center justify-between p-6 border-b border-gray-100">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-brand-gradient flex items-center justify-center shadow-brand">
+              <div className="w-8 h-8 rounded-xl bg-navy flex items-center justify-center shadow-lg">
                 <span className="text-white font-bold text-lg">#</span>
               </div>
-              <span className="text-lg font-bold bg-brand-gradient text-transparent bg-clip-text">
+              <span className="text-lg font-bold text-navy">
                 {messages.app.nameWithHash}
               </span>
             </div>
@@ -366,7 +366,7 @@ export const Navbar = () => {
               <>
                 {/* Mobile User Profile */}
                 <div className="flex items-center gap-3 pb-6 border-b border-gray-100">
-                  <div className="w-10 h-10 rounded-full bg-brand-gradient flex items-center justify-center text-white font-medium">
+                  <div className="w-10 h-10 rounded-full bg-navy flex items-center justify-center text-white font-medium">
                     {user.profileImage ? (
                       <img 
                         src={user.profileImage} 
@@ -387,7 +387,7 @@ export const Navbar = () => {
             
             <Link
               to="/projects"
-              className="block text-lg text-gray-600 hover:text-blue-600 font-medium transition-colors"
+              className="block text-lg text-gray-600 hover:text-navy font-medium transition-colors"
               onClick={() => setIsMenuOpen(false)}
             >
               {messages.navbar.projects}
@@ -399,7 +399,7 @@ export const Navbar = () => {
                 {user.role === 'company' && (
                   <Link
                     to="/beneficiary/dashboard"
-                    className="block text-lg text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                    className="block text-lg text-gray-600 hover:text-navy font-medium transition-colors"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {messages.navbar.beneficiaryCompany}
@@ -409,7 +409,7 @@ export const Navbar = () => {
                 {user.role === 'investor_company' && (
                   <Link
                     to="/investor/dashboard"
-                    className="block text-lg text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                    className="block text-lg text-gray-600 hover:text-navy font-medium transition-colors"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {messages.navbar.investorCompany}
@@ -420,7 +420,7 @@ export const Navbar = () => {
                   <>
                     <Link
                       to="/admin/dashboard"
-                      className="block text-lg text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                      className="block text-lg text-gray-600 hover:text-navy font-medium transition-colors"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       Admin
@@ -445,7 +445,7 @@ export const Navbar = () => {
                 
                 <Link
                   to="/profile"
-                  className="block text-lg text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                  className="block text-lg text-gray-600 hover:text-navy font-medium transition-colors"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Perfil
@@ -453,7 +453,7 @@ export const Navbar = () => {
                 
                 <Link
                   to="/settings"
-                  className="block text-lg text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                  className="block text-lg text-gray-600 hover:text-navy font-medium transition-colors"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Configurações

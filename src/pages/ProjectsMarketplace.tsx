@@ -26,7 +26,6 @@ export const ProjectsMarketplace = () => {
   const [selectedStates, setSelectedStates] = useState<string[]>([]);
   const [selectedCities, setSelectedCities] = useState<string[]>([]);
   const [selectedStatus, setSelectedStatus] = useState('');
-  const [isFiltersExpanded, setIsFiltersExpanded] = useState(false);
 
   // Available filter options
   const [availableCategories, setAvailableCategories] = useState<string[]>([]);
@@ -34,6 +33,32 @@ export const ProjectsMarketplace = () => {
   const [availableStates, setAvailableStates] = useState<string[]>([]);
   const [availableCities, setAvailableCities] = useState<string[]>([]);
   const [availableStatuses, setAvailableStatuses] = useState<string[]>([]);
+
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isFiltersExpanded, setIsFiltersExpanded] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 640);
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    if (isMobileFilterOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    
+    // Cleanup on unmount
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobileFilterOpen]);
 
   // Load projects
   useEffect(() => {
@@ -191,7 +216,6 @@ export const ProjectsMarketplace = () => {
         <div className="space-y-6">
           {/* Search and Filters */}
           <Card className="space-y-4">
-            {/* Search Bar with Filter Button */}
             <div className="flex gap-2">
               <div className="flex-1">
                 <SearchBar
@@ -200,53 +224,141 @@ export const ProjectsMarketplace = () => {
                   placeholder={messages.marketplace.searchPlaceholder}
                 />
               </div>
-              <button
-                onClick={() => setIsFiltersExpanded(!isFiltersExpanded)}
-                className="flex-shrink-0 min-h-[48px] w-12 bg-white/50 backdrop-blur-sm border border-primary-200 rounded-xl hover:bg-primary-50/50 transition-all duration-200 flex items-center justify-center relative"
-              >
-                <svg
-                  className="h-5 w-5 text-primary-900/60"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
+              {/* Mobile Filter Button */}
+              {isMobile ? (
+                <button
+                  className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg font-medium shadow-md sm:hidden"
+                  onClick={() => setIsMobileFilterOpen(true)}
+                  aria-label="Abrir filtros"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                  />
-                </svg>
-                {activeFiltersCount > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-primary-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
-                    {activeFiltersCount}
-                  </span>
-                )}
-              </button>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707l-6.414 6.414A1 1 0 0013 14.414V19a1 1 0 01-1.447.894l-4-2A1 1 0 017 17v-2.586a1 1 0 00-.293-.707L3.293 6.707A1 1 0 013 6V4z" />
+                  </svg>
+                  Filtrar{activeFiltersCount > 0 && (
+                    <span className="ml-1 bg-white text-primary-600 rounded-full px-2 py-0.5 text-xs font-bold">{activeFiltersCount}</span>
+                  )}
+                </button>
+              ) : (
+                /* Desktop Filter Toggle Button */
+                <button
+                  onClick={() => setIsFiltersExpanded(!isFiltersExpanded)}
+                  className="flex-shrink-0 min-h-[48px] w-12 bg-white/50 backdrop-blur-sm border border-primary-200 rounded-xl hover:bg-primary-50/50 transition-all duration-200 flex items-center justify-center relative"
+                >
+                  <svg
+                    className="h-5 w-5 text-primary-900/60"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                    />
+                  </svg>
+                  {activeFiltersCount > 0 && (
+                    <span className="absolute -top-2 -right-2 bg-primary-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                      {activeFiltersCount}
+                    </span>
+                  )}
+                </button>
+              )}
             </div>
-            
-            <FilterAccordion
-              categories={availableCategories}
-              sdgs={availableSDGs}
-              states={availableStates}
-              cities={availableCities}
-              statuses={availableStatuses}
-              selectedCategory={selectedCategory}
-              selectedSDGs={selectedSDGs}
-              selectedValueRange={selectedValueRange}
-              selectedStates={selectedStates}
-              selectedCities={selectedCities}
-              selectedStatus={selectedStatus}
-              onCategoryChange={setSelectedCategory}
-              onSDGsChange={setSelectedSDGs}
-              onValueRangeChange={setSelectedValueRange}
-              onStatesChange={setSelectedStates}
-              onCitiesChange={setSelectedCities}
-              onStatusChange={setSelectedStatus}
-              isExpanded={isFiltersExpanded}
-              onToggle={() => setIsFiltersExpanded(!isFiltersExpanded)}
-            />
+            {/* Desktop Filters */}
+            {!isMobile && (
+              <FilterAccordion
+                categories={availableCategories}
+                sdgs={availableSDGs}
+                states={availableStates}
+                cities={availableCities}
+                statuses={availableStatuses}
+                selectedCategory={selectedCategory}
+                selectedSDGs={selectedSDGs}
+                selectedValueRange={selectedValueRange}
+                selectedStates={selectedStates}
+                selectedCities={selectedCities}
+                selectedStatus={selectedStatus}
+                onCategoryChange={setSelectedCategory}
+                onSDGsChange={setSelectedSDGs}
+                onValueRangeChange={setSelectedValueRange}
+                onStatesChange={setSelectedStates}
+                onCitiesChange={setSelectedCities}
+                onStatusChange={setSelectedStatus}
+                isExpanded={isFiltersExpanded}
+                onToggle={() => setIsFiltersExpanded(!isFiltersExpanded)}
+              />
+            )}
           </Card>
+
+          {/* Mobile Filter Sidebar */}
+          {isMobile && isMobileFilterOpen && (
+            <>
+              {/* Overlay */}
+              <div
+                className="fixed inset-0 bg-black bg-opacity-40 z-50 transition-opacity duration-300"
+                onClick={() => setIsMobileFilterOpen(false)}
+                aria-label="Fechar filtros"
+              />
+              {/* Sidebar from bottom with animation */}
+              <div className="fixed inset-0 z-50 flex items-end sm:hidden">
+                <div className="w-full bg-white rounded-t-2xl shadow-2xl max-h-[90vh] overflow-hidden transition-transform duration-300 ease-in-out transform relative flex flex-col">
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-primary-100 flex-shrink-0">
+                    <span className="text-lg font-semibold text-primary-900">Filtros</span>
+                    <button
+                      className="p-2 rounded-full hover:bg-primary-50"
+                      onClick={() => setIsMobileFilterOpen(false)}
+                      aria-label="Fechar filtros"
+                    >
+                      <svg className="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div className="flex-1 overflow-y-auto">
+                    <div className="p-4 pb-6">
+                      <FilterAccordion
+                        categories={availableCategories}
+                        sdgs={availableSDGs}
+                        states={availableStates}
+                        cities={availableCities}
+                        statuses={availableStatuses}
+                        selectedCategory={selectedCategory}
+                        selectedSDGs={selectedSDGs}
+                        selectedValueRange={selectedValueRange}
+                        selectedStates={selectedStates}
+                        selectedCities={selectedCities}
+                        selectedStatus={selectedStatus}
+                        onCategoryChange={setSelectedCategory}
+                        onSDGsChange={setSelectedSDGs}
+                        onValueRangeChange={setSelectedValueRange}
+                        onStatesChange={setSelectedStates}
+                        onCitiesChange={setSelectedCities}
+                        onStatusChange={setSelectedStatus}
+                        isExpanded={true}
+                        onToggle={() => {}}
+                      />
+                    </div>
+                  </div>
+                  {/* Sticky bottom actions */}
+                  <div className="flex-shrink-0 bg-white border-t border-primary-100 px-4 py-3 flex gap-2">
+                    <button
+                      className="flex-1 py-3 rounded-lg bg-gray-100 text-primary-900 font-medium"
+                      onClick={clearAllFilters}
+                    >
+                      Limpar
+                    </button>
+                    <button
+                      className="flex-1 py-3 rounded-lg bg-primary-600 text-white font-semibold shadow-md"
+                      onClick={() => setIsMobileFilterOpen(false)}
+                    >
+                      Aplicar filtros
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
 
           {/* Results Summary */}
           {(searchTerm || selectedCategory || selectedSDGs.length > 0 || selectedValueRange.min !== null || selectedValueRange.max !== null || selectedStates.length > 0 || selectedCities.length > 0 || selectedStatus) && (

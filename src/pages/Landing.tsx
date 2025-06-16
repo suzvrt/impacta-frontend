@@ -44,13 +44,13 @@ export const Landing = () => {
             <div className={`mb-12 transition-all duration-1000 delay-400 ${
               isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
             }`}>
-              <p className={`${designSystem.heading.bodyLarge} text-primary-900/70 mb-4`}>
+              <p className={`${designSystem.heading.bodyLarge} text-navy/70 mb-4`}>
                 Já possui uma conta?
               </p>
               <Button
                 onClick={() => navigate('/login')}
                 variant="accent"
-                className="group relative px-8 sm:px-10 py-4 shadow-brand-lg hover:shadow-brand-lg hover:scale-105 transform-gpu"
+                className="group relative px-8 sm:px-10 py-4 shadow-lg hover:shadow-lg hover:scale-105 transform-gpu"
               >
                 <span className="relative z-10 flex items-center gap-2">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -70,20 +70,19 @@ export const Landing = () => {
                 isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
               }`} size="lg">
               <div className="text-center mb-8">
-                <div className="inline-flex items-center gap-2 bg-gradient-to-r from-primary-500/10 to-accent-500/10 px-4 py-2 rounded-full mb-4">
-                  <svg className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="inline-flex items-center gap-2 bg-navy/10 px-4 py-2 rounded-full mb-4">
+                  <svg className="w-5 h-5 text-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
-                  <span className="text-primary-700 font-medium text-sm">Descubra Oportunidades de Impacto</span>
+                  <span className="text-navy font-medium text-sm">Descubra Oportunidades de Impacto</span>
                 </div>
                 <h2 className={`${designSystem.heading.h1} mb-6 leading-tight`}>
-                  <span className="bg-gradient-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent">
+                  <span className="text-navy">
                     Explore Projetos Transformadores
                   </span>
                 </h2>
                 <p className={`${designSystem.heading.subtitle} mb-8 max-w-3xl mx-auto`}>
-                  Conheça iniciativas verificadas que estão gerando impacto real na sociedade. 
-                  Cada projeto passa por nossa rigorosa curadoria para garantir transparência e efetividade.
+                  Conectamos investidores a projetos que geram impacto positivo real na sociedade e no meio ambiente.
                 </p>
               </div>
 
@@ -105,7 +104,7 @@ export const Landing = () => {
                         </svg>
                       </div>
                       <div className={designSystem.categories.card.content}>
-                        <h3 className={`${designSystem.heading.h5} ${designSystem.categories.card.title} ${designSystem.categories.social.title}`}>Assistência Social</h3>
+                        <h3 className={`${designSystem.heading.h5} ${designSystem.categories.card.title} ${designSystem.categories.social.title}`}>Desenvolvimento Social</h3>
                         <p className={`${designSystem.heading.caption} ${designSystem.categories.social.count}`}>45 projetos ativos</p>
                       </div>
                     </div>
@@ -185,7 +184,7 @@ export const Landing = () => {
                 <Button
                   onClick={() => navigate('/projects')}
                   variant="primary"
-                  className="group relative px-8 sm:px-12 py-4 sm:py-5 font-semibold shadow-2xl hover:shadow-brand-lg hover:scale-105 transform-gpu bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-base sm:text-lg"
+                  className="group relative px-8 sm:px-12 py-4 sm:py-5 font-semibold shadow-2xl hover:shadow-lg hover:scale-105 transform-gpu text-base sm:text-lg"
                 >
                   <span className="relative z-10 flex items-center gap-3">
                     <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -201,7 +200,7 @@ export const Landing = () => {
                 <Button
                   onClick={() => navigate('/projects?filter=featured')}
                   variant="outline"
-                  className="group relative px-6 sm:px-8 py-4 sm:py-5 border-2 border-primary-300 hover:border-primary-500 hover:bg-primary-50 transition-all duration-300 text-sm sm:text-base"
+                  className="group relative px-6 sm:px-8 py-4 sm:py-5 text-sm sm:text-base"
                 >
                   <span className="flex items-center gap-2">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -213,23 +212,23 @@ export const Landing = () => {
               </div>
 
               {/* Quick Stats */}
-              <div className="mt-8 pt-8 border-t border-primary-200">
+              <div className="mt-8 pt-8 border-t border-navy/20">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
                   <div>
-                    <div className={`${designSystem.heading.h3} text-primary-600 mb-1`}>150+</div>
-                    <div className={`${designSystem.heading.caption} text-primary-700`}>Projetos Ativos</div>
+                    <div className={`${designSystem.heading.h3} text-navy mb-1`}>150+</div>
+                    <div className={`${designSystem.heading.caption} text-navy/80`}>Projetos Ativos</div>
                   </div>
                   <div>
-                    <div className={`${designSystem.heading.h3} text-primary-600 mb-1`}>95%</div>
-                    <div className={`${designSystem.heading.caption} text-primary-700`}>Taxa de Sucesso</div>
+                    <div className={`${designSystem.heading.h3} text-navy mb-1`}>95%</div>
+                    <div className={`${designSystem.heading.caption} text-navy/80`}>Taxa de Sucesso</div>
                   </div>
                   <div>
-                    <div className={`${designSystem.heading.h3} text-primary-600 mb-1`}>R$ 2.5M</div>
-                    <div className={`${designSystem.heading.caption} text-primary-700`}>Já Investidos</div>
+                    <div className={`${designSystem.heading.h3} text-navy mb-1`}>R$ 2.5M</div>
+                    <div className={`${designSystem.heading.caption} text-navy/80`}>Já Investidos</div>
                   </div>
                   <div>
-                    <div className={`${designSystem.heading.h3} text-primary-600 mb-1`}>50K+</div>
-                    <div className={`${designSystem.heading.caption} text-primary-700`}>Vidas Impactadas</div>
+                    <div className={`${designSystem.heading.h3} text-navy mb-1`}>50K+</div>
+                    <div className={`${designSystem.heading.caption} text-navy/80`}>Vidas Impactadas</div>
                   </div>
                 </div>
               </div>
@@ -265,7 +264,7 @@ export const Landing = () => {
                       </div>
                       <div className="text-left">
                         <h3 className={`${designSystem.heading.h4} mb-2`}>Empresa Beneficiária</h3>
-                        <p className={`${designSystem.heading.body} text-primary-900/70`}>Para organizações que executam projetos sociais</p>
+                        <p className={`${designSystem.heading.body} text-primary-900/70`}>Para organizações que executam projetos de impacto</p>
                       </div>
                     </div>
 
@@ -331,7 +330,7 @@ export const Landing = () => {
                       </div>
                       <div className="text-left">
                         <h3 className={`${designSystem.heading.h4} mb-2`}>Empresa Investidora</h3>
-                        <p className={`${designSystem.heading.body} text-primary-900/70`}>Para organizações que investem em impacto social</p>
+                        <p className={`${designSystem.heading.body} text-primary-900/70`}>Para organizações que investem em projetos de impacto</p>
                       </div>
                     </div>
 
@@ -366,7 +365,7 @@ export const Landing = () => {
                     {/* Mobile-friendly button */}
                     <Button
                       variant="secondary"
-                      className="w-full py-4 font-semibold rounded-xl shadow-lg transition-all duration-300 border-2 border-primary-600 hover:bg-primary-600 hover:text-white"
+                      className="w-full py-4 font-semibold rounded-xl shadow-lg transition-all duration-300"
                       onClick={(e) => {
                         e.stopPropagation();
                         navigate('/register/investor-company');

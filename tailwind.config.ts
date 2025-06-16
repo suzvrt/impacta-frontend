@@ -22,8 +22,12 @@ export default {
     ],
     theme: {
         extend: {
+            fontFamily: {
+                sans: ['Poppins', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans', 'sans-serif'],
+                poppins: ['Poppins', 'sans-serif'],
+            },
             colors: {
-                // Brand colors - Updated blue palette
+                // Brand colors - Updated blue palette with exact navy #03244d
                 primary: {
                     50: '#f0f8ff',
                     100: '#e0f2fe',
@@ -34,7 +38,14 @@ export default {
                     600: '#005fa3',
                     700: '#004d87',
                     800: '#003b6b',
-                    900: '#02244b', // Dark brand blue
+                    900: '#03244d', // Exact navy blue as specified
+                },
+                // Custom navy blue for direct usage
+                navy: {
+                    DEFAULT: '#03244d',
+                    light: '#03244d80', // 50% opacity
+                    lighter: '#03244d33', // 20% opacity
+                    dark: '#032340', // Slightly darker for hover states
                 },
                 secondary: {
                     50: '#f8fafc',
@@ -130,14 +141,14 @@ export default {
             },
             backgroundImage: {
                 'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-                'brand-gradient': 'linear-gradient(135deg, #02244b 0%, #0070be 100%)',
-                'brand-gradient-reverse': 'linear-gradient(135deg, #0070be 0%, #02244b 100%)',
+                'brand-gradient': 'linear-gradient(135deg, #03244d 0%, #0070be 100%)',
+                'brand-gradient-reverse': 'linear-gradient(135deg, #0070be 0%, #03244d 100%)',
                 'brand-gradient-light': 'linear-gradient(135deg, #f0f8ff 0%, #e0f2fe 100%)',
             },
             boxShadow: {
-                'brand': '0 10px 25px -3px rgba(2, 36, 75, 0.1), 0 4px 6px -2px rgba(2, 36, 75, 0.05)',
-                'brand-lg': '0 20px 25px -5px rgba(2, 36, 75, 0.1), 0 10px 10px -5px rgba(2, 36, 75, 0.04)',
-                'brand-xl': '0 25px 50px -12px rgba(2, 36, 75, 0.25)',
+                'brand': '0 10px 25px -3px rgba(3, 36, 77, 0.1), 0 4px 6px -2px rgba(3, 36, 77, 0.05)',
+                'brand-lg': '0 20px 25px -5px rgba(3, 36, 77, 0.1), 0 10px 10px -5px rgba(3, 36, 77, 0.04)',
+                'brand-xl': '0 25px 50px -12px rgba(3, 36, 77, 0.25)',
                 'accent': '0 10px 25px -3px rgba(0, 112, 190, 0.1), 0 4px 6px -2px rgba(0, 112, 190, 0.05)',
             }
         },

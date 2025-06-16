@@ -1,7 +1,6 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { designSystem } from '../../styles/components';
 import { messages } from '../../i18n/messages';
-import { Portal } from './Portal';
 
 interface SDGMultiSelectProps {
   label: string;
@@ -12,8 +11,6 @@ interface SDGMultiSelectProps {
 
 export const SDGMultiSelect = ({ label, selectedSDGs, onChange, availableSDGs }: SDGMultiSelectProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
-  const buttonRef = useRef<HTMLButtonElement>(null);
 
   // Sort SDGs in ascending numerical order
   const sortedSDGs = [...availableSDGs].sort((a, b) => {
@@ -38,36 +35,6 @@ export const SDGMultiSelect = ({ label, selectedSDGs, onChange, availableSDGs }:
     onChange([...sortedSDGs]);
   };
 
-  // Calculate dropdown position when expanded
-  useEffect(() => {
-    if (isExpanded && buttonRef.current) {
-      const rect = buttonRef.current.getBoundingClientRect();
-      setDropdownPosition({
-        top: rect.bottom + window.scrollY + 8, // 8px spacing
-        left: rect.left + window.scrollX,
-        width: rect.width
-      });
-    }
-  }, [isExpanded]);
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (buttonRef.current && !buttonRef.current.contains(event.target as Node)) {
-        // Check if click is inside the dropdown portal
-        const dropdownElement = document.querySelector('[data-sdg-dropdown]');
-        if (!dropdownElement || !dropdownElement.contains(event.target as Node)) {
-          setIsExpanded(false);
-        }
-      }
-    };
-
-    if (isExpanded) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [isExpanded]);
-
   const getSDGLabel = (sdgNumber: string) => {
     const fullLabel = messages.auth.register.sdgs[parseInt(sdgNumber) as keyof typeof messages.auth.register.sdgs];
     if (fullLabel) {
@@ -84,9 +51,9 @@ export const SDGMultiSelect = ({ label, selectedSDGs, onChange, availableSDGs }:
         <label className={`${designSystem.heading.caption} font-semibold text-primary-900`}>{label}</label>
       )}
       
-      <div className="relative">
+      <div className="space-y-3">
+        {/* Accordion Header */}
         <button
-          ref={buttonRef}
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
           className={`${designSystem.select.base} text-sm py-2 px-3 bg-white border border-primary-200 rounded focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20 transition-all duration-200 flex items-center justify-between w-full text-left min-h-[36px] touch-manipulation`}
@@ -109,19 +76,10 @@ export const SDGMultiSelect = ({ label, selectedSDGs, onChange, availableSDGs }:
           </svg>
         </button>
 
+        {/* Accordion Content */}
         {isExpanded && (
-          <Portal>
-            <div 
-              data-sdg-dropdown
-              className="fixed z-50 bg-white border border-primary-200 rounded-lg shadow-lg overflow-hidden"
-              style={{
-                top: dropdownPosition.top,
-                left: dropdownPosition.left,
-                width: dropdownPosition.width,
-                minWidth: '280px'
-              }}
-            >
-            {/* Mobile-Optimized Header */}
+          <div className="bg-white border border-primary-200 rounded-lg shadow-sm overflow-hidden">
+            {/* Header with bulk actions */}
             <div className="px-3 py-2 border-b border-primary-100 bg-primary-50/50">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-primary-900/70 font-medium">
@@ -147,63 +105,62 @@ export const SDGMultiSelect = ({ label, selectedSDGs, onChange, availableSDGs }:
               </div>
             </div>
 
-            {/* Mobile-Optimized SDG Grid */}
-            <div className="p-2 overflow-y-auto max-h-48">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+            {/* SDG Grid */}
+            <div className="max-h-48 overflow-y-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 p-2">
                 {sortedSDGs.map((sdg) => (
-                                      <label
-                      key={sdg}
-                      className="flex items-center gap-2 p-2 hover:bg-primary-50 rounded cursor-pointer transition-colors text-sm border border-transparent hover:border-primary-200 min-h-[44px] touch-manipulation"
-                    >
+                  <label
+                    key={sdg}
+                    className="flex items-center gap-2 p-2 hover:bg-primary-50 rounded cursor-pointer transition-colors text-sm border border-transparent hover:border-primary-200 min-h-[44px] touch-manipulation"
+                  >
                     <input
                       type="checkbox"
                       checked={selectedSDGs.includes(sdg)}
                       onChange={() => toggleSDG(sdg)}
                       className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-primary-300 rounded flex-shrink-0"
                     />
-                                          <div className="flex items-center gap-2 min-w-0 flex-1">
-                        <span className="bg-primary-100 text-primary-900 text-xs font-bold px-2 py-1 rounded flex-shrink-0 min-w-[32px] text-center">
-                          {sdg}
-                        </span>
-                        <span className="text-xs text-primary-900 leading-tight break-words">
-                          {getSDGLabel(sdg)}
-                        </span>
-                      </div>
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      <span className="bg-primary-100 text-primary-900 text-xs font-bold px-2 py-1 rounded flex-shrink-0 min-w-[32px] text-center">
+                        {sdg}
+                      </span>
+                      <span className="text-xs text-primary-900 leading-tight break-words">
+                        {getSDGLabel(sdg)}
+                      </span>
+                    </div>
                   </label>
                 ))}
               </div>
             </div>
-            </div>
-          </Portal>
+          </div>
+        )}
+
+        {/* Selected SDGs Display */}
+        {selectedSDGs.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {selectedSDGs.sort((a, b) => parseInt(a) - parseInt(b)).slice(0, 6).map((sdg) => (
+              <span
+                key={sdg}
+                className="inline-flex items-center gap-1 bg-primary-100 text-primary-900 text-xs px-2 py-1 rounded min-h-[28px]"
+              >
+                <span className="font-bold">{sdg}</span>
+                <button
+                  type="button"
+                  onClick={() => toggleSDG(sdg)}
+                  className="text-primary-600 hover:text-primary-800 text-sm leading-none w-4 h-4 flex items-center justify-center rounded-full hover:bg-primary-200 transition-colors touch-manipulation"
+                  title={`Remover ODS ${sdg}`}
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+            {selectedSDGs.length > 6 && (
+              <span className="text-xs text-primary-600 py-1 px-1 flex items-center">
+                +{selectedSDGs.length - 6}
+              </span>
+            )}
+          </div>
         )}
       </div>
-
-      {/* Mobile-Optimized Selected SDGs Display */}
-      {selectedSDGs.length > 0 && (
-        <div className="flex flex-wrap gap-1">
-          {selectedSDGs.sort((a, b) => parseInt(a) - parseInt(b)).slice(0, 6).map((sdg) => (
-            <span
-              key={sdg}
-              className="inline-flex items-center gap-1 bg-primary-100 text-primary-900 text-xs px-2 py-1 rounded min-h-[28px]"
-            >
-              <span className="font-bold">{sdg}</span>
-              <button
-                type="button"
-                onClick={() => toggleSDG(sdg)}
-                className="text-primary-600 hover:text-primary-800 text-sm leading-none w-4 h-4 flex items-center justify-center rounded-full hover:bg-primary-200 transition-colors touch-manipulation"
-                title={`Remover ODS ${sdg}`}
-              >
-                ×
-              </button>
-            </span>
-          ))}
-          {selectedSDGs.length > 6 && (
-            <span className="text-xs text-primary-600 py-1 px-1 flex items-center">
-              +{selectedSDGs.length - 6}
-            </span>
-          )}
-        </div>
-      )}
     </div>
   );
 }; 

@@ -29,7 +29,7 @@ export const messages = {
   landing: {
     hero: {
       title: 'É Divino',
-      subtitle: 'Conectando investidores a projetos transformadores que mudam o mundo',
+      subtitle: 'Conectamos sonhos para transformar realidades',
       description: 'É Divino é uma plataforma que une o poder do investimento social com impacto mensurável. Facilitamos o encontro entre investidores e projetos transformadores, criando um ecossistema onde o retorno financeiro caminha junto com o impacto social positivo.',
       exploreProjects: 'Explorar Projetos',
       registerProject: 'Cadastrar Projeto',
@@ -39,16 +39,16 @@ export const messages = {
     },
     features: {
       verifiedProjects: {
-        title: 'Projetos Verificados',
-        description: 'Todos os projetos passam por rigoroso processo de verificação'
+        title: 'Projetos Verificados e Estruturados',
+        description: 'Todos os projetos passam por rigoroso processo de verificação e estruturação'
       },
       measurableImpact: {
         title: 'Impacto Mensurável',
-        description: 'Acompanhe o impacto real dos seus investimentos em tempo real'
+        description: 'Acompanhe o impacto dos seus investimentos em tempo real'
       },
       sustainableReturn: {
-        title: 'Retorno Sustentável',
-        description: 'Investimentos que geram retorno financeiro e social'
+        title: 'Investimento Sustentável',
+        description: 'Investimentos que geram retorno positivo para a sociedade e meio ambiente'
       }
     },
     stats: {

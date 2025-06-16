@@ -3,7 +3,7 @@ import { designSystem } from '../../styles/components';
 
 interface CardProps {
   children: ReactNode;
-  variant?: 'default' | 'solid' | 'gradient' | 'accent' | 'elevated';
+  variant?: 'default' | 'accent' | 'subtle' | 'navy' | 'elevated';
   interactive?: boolean;
   size?: 'sm' | 'md' | 'lg';
   className?: string;

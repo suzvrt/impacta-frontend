@@ -1,6 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { designSystem } from '../../styles/components';
-import { Portal } from './Portal';
 import { messages } from '../../i18n/messages';
 
 interface LocationFilterProps {
@@ -24,8 +23,6 @@ export const LocationFilter = ({
 }: LocationFilterProps) => {
   const [activeTab, setActiveTab] = useState<'states' | 'cities'>('states');
   const [isExpanded, setIsExpanded] = useState(false);
-  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
-  const buttonRef = useRef<HTMLButtonElement>(null);
 
   const toggleState = (state: string) => {
     if (selectedStates.includes(state)) {
@@ -79,36 +76,6 @@ export const LocationFilter = ({
   };
 
   // Sort states and cities alphabetically
-  // Calculate dropdown position when expanded
-  useEffect(() => {
-    if (isExpanded && buttonRef.current) {
-      const rect = buttonRef.current.getBoundingClientRect();
-      setDropdownPosition({
-        top: rect.bottom + window.scrollY + 8, // 8px spacing
-        left: rect.left + window.scrollX,
-        width: rect.width
-      });
-    }
-  }, [isExpanded]);
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (buttonRef.current && !buttonRef.current.contains(event.target as Node)) {
-        // Check if click is inside the dropdown portal
-        const dropdownElement = document.querySelector('[data-location-dropdown]');
-        if (!dropdownElement || !dropdownElement.contains(event.target as Node)) {
-          setIsExpanded(false);
-        }
-      }
-    };
-
-    if (isExpanded) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [isExpanded]);
-
   const sortedStates = [...availableStates].sort();
   const sortedCities = [...availableCities].sort();
 
@@ -116,9 +83,9 @@ export const LocationFilter = ({
     <div className="flex flex-col gap-1">
       <label className={`${designSystem.heading.caption} font-medium text-xs`}>{label}</label>
       
-      <div className="relative">
+      <div className="space-y-3">
+        {/* Accordion Header */}
         <button
-          ref={buttonRef}
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
           className={`${designSystem.select.base} text-sm flex items-center justify-between w-full text-left min-h-[36px] py-2 px-3 touch-manipulation`}
@@ -138,19 +105,10 @@ export const LocationFilter = ({
           </svg>
         </button>
 
+        {/* Accordion Content */}
         {isExpanded && (
-          <Portal>
-            <div
-              data-location-dropdown
-              className="fixed z-50 bg-white border border-primary-200 rounded-lg shadow-lg"
-              style={{
-                top: dropdownPosition.top,
-                left: dropdownPosition.left,
-                width: dropdownPosition.width,
-                minWidth: '320px'
-              }}
-            >
-            {/* Mobile-Optimized Tabs */}
+          <div className="bg-white border border-primary-200 rounded-lg shadow-sm">
+            {/* Tabs */}
             <div className="flex border-b border-primary-200">
               <button
                 type="button"
@@ -179,7 +137,7 @@ export const LocationFilter = ({
             {/* States Tab */}
             {activeTab === 'states' && (
               <div className="max-h-64 overflow-y-auto">
-                {/* Header with bulk actions - Mobile Optimized */}
+                {/* Header with bulk actions */}
                 <div className="p-3 border-b border-primary-100 bg-primary-50/50">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-primary-900/70 font-medium">
@@ -205,7 +163,7 @@ export const LocationFilter = ({
                   </div>
                 </div>
 
-                {/* States List - Mobile Optimized */}
+                {/* States List */}
                 <div className="p-3">
                   {sortedStates.map((state) => (
                     <label
@@ -228,7 +186,7 @@ export const LocationFilter = ({
             {/* Cities Tab */}
             {activeTab === 'cities' && (
               <div className="max-h-64 overflow-y-auto">
-                {/* Header with bulk actions - Mobile Optimized */}
+                {/* Header with bulk actions */}
                 <div className="p-3 border-b border-primary-100 bg-primary-50/50">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-primary-900/70 font-medium">
@@ -254,7 +212,7 @@ export const LocationFilter = ({
                   </div>
                 </div>
 
-                {/* Cities List - Mobile Optimized */}
+                {/* Cities List */}
                 <div className="p-3">
                   {sortedCities.map((city) => (
                     <label
@@ -273,59 +231,58 @@ export const LocationFilter = ({
                 </div>
               </div>
             )}
-            </div>
-          </Portal>
+          </div>
+        )}
+
+        {/* Selected Locations Display */}
+        {getTotalSelected() > 0 && (
+          <div className="space-y-3">
+            {selectedStates.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                <span className="text-sm text-primary-700 font-medium py-1">Estados:</span>
+                {selectedStates.map((state) => (
+                  <span
+                    key={state}
+                    className="inline-flex items-center gap-2 bg-blue-100 text-blue-900 text-xs px-2 py-1 rounded-lg min-h-[32px]"
+                  >
+                    {state}
+                    <button
+                      type="button"
+                      onClick={() => toggleState(state)}
+                      className="text-blue-600 hover:text-blue-800 text-lg leading-none w-5 h-5 flex items-center justify-center rounded-full hover:bg-blue-200 transition-colors touch-manipulation"
+                      title={`Remover ${state}`}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+            
+            {selectedCities.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                <span className="text-sm text-primary-700 font-medium py-1">Cidades:</span>
+                {selectedCities.map((city) => (
+                  <span
+                    key={city}
+                    className="inline-flex items-center gap-2 bg-green-100 text-green-900 text-xs px-2 py-1 rounded-lg min-h-[32px]"
+                  >
+                    {city}
+                    <button
+                      type="button"
+                      onClick={() => toggleCity(city)}
+                      className="text-green-600 hover:text-green-800 text-lg leading-none w-5 h-5 flex items-center justify-center rounded-full hover:bg-green-200 transition-colors touch-manipulation"
+                      title={`Remover ${city}`}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
         )}
       </div>
-
-      {/* Selected Locations Display - Mobile Optimized */}
-      {getTotalSelected() > 0 && (
-        <div className="space-y-3">
-          {selectedStates.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              <span className="text-sm text-primary-700 font-medium py-1">Estados:</span>
-              {selectedStates.map((state) => (
-                <span
-                  key={state}
-                  className="inline-flex items-center gap-2 bg-blue-100 text-blue-900 text-xs px-2 py-1 rounded-lg min-h-[32px]"
-                >
-                  {state}
-                  <button
-                    type="button"
-                    onClick={() => toggleState(state)}
-                    className="text-blue-600 hover:text-blue-800 text-lg leading-none w-5 h-5 flex items-center justify-center rounded-full hover:bg-blue-200 transition-colors touch-manipulation"
-                    title={`Remover ${state}`}
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
-          
-          {selectedCities.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              <span className="text-sm text-primary-700 font-medium py-1">Cidades:</span>
-              {selectedCities.map((city) => (
-                <span
-                  key={city}
-                  className="inline-flex items-center gap-2 bg-green-100 text-green-900 text-xs px-2 py-1 rounded-lg min-h-[32px]"
-                >
-                  {city}
-                  <button
-                    type="button"
-                    onClick={() => toggleCity(city)}
-                    className="text-green-600 hover:text-green-800 text-lg leading-none w-5 h-5 flex items-center justify-center rounded-full hover:bg-green-200 transition-colors touch-manipulation"
-                    title={`Remover ${city}`}
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }; 
