@@ -146,10 +146,10 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
     <>
       <Card variant="elevated" size="lg" className="w-full max-w-md mx-auto">
         <div className="text-center mb-8">
-          <h1 className="text-2xl md:text-3xl font-semibold text-primary-900 mb-2">
+          <h1 className="text-2xl md:text-3xl font-semibold text-navy mb-2 text-clip-safe">
             {messages.auth.login.title}
           </h1>
-          <p className="text-primary-700 leading-relaxed">
+          <p className="text-navy/70 leading-relaxed text-clip-safe">
             {messages.auth.login.subtitle}
           </p>
         </div>
@@ -163,7 +163,7 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Email Field */}
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-primary-900 mb-2">
+            <label htmlFor="email" className="block text-sm font-medium text-navy mb-2 text-clip-safe">
               {messages.auth.login.email}
             </label>
             <Input
@@ -189,7 +189,7 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
 
           {/* Password Field */}
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-primary-900 mb-2">
+            <label htmlFor="password" className="block text-sm font-medium text-navy mb-2 text-clip-safe">
               {messages.auth.login.password}
             </label>
             <Input
@@ -240,13 +240,13 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
                 onChange={handleInputChange('rememberMe')}
                 className="rounded border-primary-300 text-primary-600 focus:ring-primary-500 focus:ring-offset-0"
               />
-              <span className="ml-2 text-sm text-primary-700">
+              <span className="ml-2 text-sm text-navy/70 text-clip-safe">
                 {messages.auth.login.rememberMe}
               </span>
             </label>
             <button
               type="button"
-              className="text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors"
+              className="text-sm text-navy hover:text-navy/80 font-medium transition-colors text-clip-safe"
             >
               {messages.auth.login.forgotPassword}
             </button>
@@ -273,9 +273,9 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
 
         {/* Additional Links */}
         <div className="mt-8 text-center">
-          <p className="text-secondary-600">
+          <p className="text-gray-600 text-clip-safe">
             {messages.auth.login.noAccount}{' '}
-            <button className="text-primary-600 hover:text-primary-700 font-medium transition-colors">
+            <button className="text-navy hover:text-navy/80 font-medium transition-colors text-clip-safe">
               {messages.auth.login.createAccount}
             </button>
           </p>

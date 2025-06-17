@@ -41,17 +41,17 @@ export const SDGBadge = ({
   
   const sizeClasses = {
     sm: {
-      container: 'h-6 px-2 text-xs gap-1',
+      container: 'min-h-[32px] px-2 py-0.5 text-xs gap-1', // Match Badge component sizing
       icon: 'xs' as const,
       text: 'text-xs'
     },
     md: {
-      container: 'h-8 px-3 text-sm gap-2',
+      container: 'min-h-[36px] px-3 py-1 text-sm gap-2', // Consistent with Badge
       icon: 'sm' as const,
       text: 'text-sm'
     },
     lg: {
-      container: 'h-10 px-4 text-base gap-2',
+      container: 'min-h-[40px] px-4 py-1.5 text-base gap-2', // Consistent with Badge
       icon: 'md' as const,
       text: 'text-base'
     },

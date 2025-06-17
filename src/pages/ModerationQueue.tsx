@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { PageLayout } from '../components/ui/PageLayout';
 import { Button } from '../components/ui/Button';
 import { Select } from '../components/ui/Select';
@@ -14,6 +14,13 @@ import {
   RejectProjectData,
   AssignModeratorData
 } from '../services/moderationApi';
+
+// Home Icon Component
+const HomeIcon = () => (
+  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+  </svg>
+);
 
 // Status Badge Component
 const StatusBadge = ({ status }: { status: string }) => {
@@ -336,12 +343,12 @@ const ProjectRow = ({
                             {project.isOverdue && <div className="text-xs">{messages.moderation.fields.overdue}</div>}
           </div>
         ) : (
-          <span className="text-secondary-400">-</span>
+          <span className="text-gray-400">-</span>
         )}
       </td>
       <td className={designSystem.table.cell}>
         {project.assignedModeratorName || (
-                        <span className="text-secondary-400">{messages.moderation.fields.unassigned}</span>
+                        <span className="text-gray-400">{messages.moderation.fields.unassigned}</span>
         )}
       </td>
       <td className={designSystem.table.cell}>
@@ -357,27 +364,27 @@ const ProjectRow = ({
             <Button variant="ghost" size="small">
               •••
             </Button>
-            <div className="absolute right-0 top-full mt-1 bg-white rounded-lg shadow-lg border border-primary-200 py-2 min-w-40 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+            <div className="absolute right-0 top-full mt-1 bg-white rounded-lg shadow-lg border border-navy/20 py-2 min-w-40 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
               <button 
-                className={`${designSystem.moderation.actionButton} w-full text-left hover:bg-primary-50`}
+                className={`${designSystem.moderation.actionButton} w-full text-left hover:bg-navy/5`}
                 onClick={() => onAction(project.id, 'approve')}
               >
                 {messages.moderation.queue.actions.approve}
               </button>
               <button 
-                className={`${designSystem.moderation.actionButton} w-full text-left hover:bg-primary-50`}
+                className={`${designSystem.moderation.actionButton} w-full text-left hover:bg-navy/5`}
                 onClick={() => onAction(project.id, 'reject')}
               >
                 {messages.moderation.queue.actions.reject}
               </button>
               <button 
-                className={`${designSystem.moderation.actionButton} w-full text-left hover:bg-primary-50`}
+                className={`${designSystem.moderation.actionButton} w-full text-left hover:bg-navy/5`}
                 onClick={() => onAction(project.id, 'assign')}
               >
                 {messages.moderation.queue.actions.assign}
               </button>
               <button 
-                className={`${designSystem.moderation.actionButton} w-full text-left hover:bg-primary-50`}
+                className={`${designSystem.moderation.actionButton} w-full text-left hover:bg-navy/5`}
                 onClick={() => onAction(project.id, 'priority')}
               >
                 {messages.moderation.queue.actions.changePriority}
@@ -487,8 +494,8 @@ export const ModerationQueue = () => {
     return (
       <PageLayout title={messages.moderation.queue.title}>
         <div className={designSystem.loading}>
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
-          <p className="mt-4 text-primary-700">{messages.common.loading}</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-navy"></div>
+          <p className="mt-4 text-navy">{messages.common.loading}</p>
         </div>
       </PageLayout>
     );
@@ -500,9 +507,25 @@ export const ModerationQueue = () => {
       subtitle={messages.moderation.queue.subtitle}
     >
       <div className="space-y-6">
-        {/* Header */}
+        {/* Header with Navigation */}
         <div className="flex justify-between items-start">
-          <div></div>
+          <div className="flex items-center space-x-4">
+            {/* Home Button */}
+            <Button
+              variant="outline"
+              onClick={() => navigate('/')}
+              className="flex items-center space-x-2"
+            >
+              <HomeIcon />
+              <span>Página Inicial</span>
+            </Button>
+            {/* Dashboard Button */}
+            <Link to="/moderation">
+              <Button variant="ghost">
+                Dashboard
+              </Button>
+            </Link>
+          </div>
           <div className="flex space-x-4">
             <Button variant="outline" onClick={loadProjects}>
               Atualizar
@@ -515,12 +538,12 @@ export const ModerationQueue = () => {
 
         {/* Filters */}
         <div className={designSystem.moderation.filterPanel}>
-          <h3 className="font-semibold text-primary-900 mb-4">
+          <h3 className="font-semibold text-navy mb-4">
             {messages.moderation.queue.filters.title}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-              <label className="block text-sm font-medium text-primary-700 mb-2">
+              <label className="block text-sm font-medium text-navy mb-2">
                 {messages.moderation.queue.filters.status}
               </label>
               <Select
@@ -538,7 +561,7 @@ export const ModerationQueue = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary-700 mb-2">
+              <label className="block text-sm font-medium text-navy mb-2">
                 {messages.moderation.queue.filters.priority}
               </label>
               <Select
@@ -555,7 +578,7 @@ export const ModerationQueue = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary-700 mb-2">
+              <label className="block text-sm font-medium text-navy mb-2">
                 Ordenar por
               </label>
               <Select
@@ -571,7 +594,7 @@ export const ModerationQueue = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary-700 mb-2">
+              <label className="block text-sm font-medium text-navy mb-2">
                 Ordem
               </label>
               <Select
@@ -592,7 +615,7 @@ export const ModerationQueue = () => {
             >
               {messages.moderation.queue.filters.clear}
             </Button>
-            <div className="text-sm text-secondary-600">
+            <div className="text-sm text-gray-600">
               {totalProjects} projetos encontrados
             </div>
           </div>
@@ -608,10 +631,10 @@ export const ModerationQueue = () => {
         {/* Empty State */}
         {!loading && projects.length === 0 && !error && (
           <div className={designSystem.empty}>
-            <h3 className="text-lg font-semibold text-primary-900 mb-2">
+            <h3 className="text-lg font-semibold text-navy mb-2">
               {messages.moderation.queue.empty}
             </h3>
-            <p className="text-secondary-600">
+            <p className="text-gray-600">
               {messages.moderation.queue.emptyDescription}
             </p>
           </div>
@@ -674,7 +697,7 @@ export const ModerationQueue = () => {
               >
                 Anterior
               </Button>
-              <span className="px-4 py-2 text-sm text-secondary-600">
+              <span className="px-4 py-2 text-sm text-gray-600">
                 Página {filters.page || 1} de {Math.ceil(totalProjects / (filters.limit || 20))}
               </span>
               <Button

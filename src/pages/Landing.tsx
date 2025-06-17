@@ -3,19 +3,19 @@ import { useState, useEffect } from 'react';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Layout } from '../components/layout/Layout';
+import { SDGIcon } from '../components/sdg/SDGIcon';
+import { SDGGuideModal } from '../components/modals/SDGGuideModal';
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
 
 export const Landing = () => {
   const navigate = useNavigate();
   const [isVisible, setIsVisible] = useState(false);
-
+  const [isSDGGuideModalOpen, setIsSDGGuideModalOpen] = useState(false);
 
   useEffect(() => {
     setIsVisible(true);
   }, []);
-
-
 
   return (
     <Layout>
@@ -70,7 +70,7 @@ export const Landing = () => {
                 isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
               }`} size="lg">
               <div className="text-center mb-8">
-                <div className="inline-flex items-center gap-2 bg-navy/10 px-4 py-2 rounded-full mb-4">
+                <div className="inline-flex items-center gap-2 bg-gradient-to-r from-navy/10 to-impact-50/30 px-4 py-2 rounded-full mb-4 border border-impact-200/20">
                   <svg className="w-5 h-5 text-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
@@ -104,7 +104,7 @@ export const Landing = () => {
                         </svg>
                       </div>
                       <div className={designSystem.categories.card.content}>
-                        <h3 className={`${designSystem.heading.h5} ${designSystem.categories.card.title} ${designSystem.categories.social.title}`}>Desenvolvimento Social</h3>
+                        <h3 className={`${designSystem.categories.card.title} ${designSystem.categories.social.title}`}>Desenvolvimento Social</h3>
                         <p className={`${designSystem.heading.caption} ${designSystem.categories.social.count}`}>45 projetos ativos</p>
                       </div>
                     </div>
@@ -134,7 +134,7 @@ export const Landing = () => {
                         </svg>
                       </div>
                       <div className={designSystem.categories.card.content}>
-                        <h3 className={`${designSystem.heading.h5} ${designSystem.categories.card.title} ${designSystem.categories.education.title}`}>Educação</h3>
+                        <h3 className={`${designSystem.categories.card.title} ${designSystem.categories.education.title}`}>Educação</h3>
                         <p className={`${designSystem.heading.caption} ${designSystem.categories.education.count}`}>38 projetos ativos</p>
                       </div>
                     </div>
@@ -164,7 +164,7 @@ export const Landing = () => {
                         </svg>
                       </div>
                       <div className={designSystem.categories.card.content}>
-                        <h3 className={`${designSystem.heading.h5} ${designSystem.categories.card.title} ${designSystem.categories.environment.title}`}>Meio Ambiente</h3>
+                        <h3 className={`${designSystem.categories.card.title} ${designSystem.categories.environment.title}`}>Meio Ambiente</h3>
                         <p className={`${designSystem.heading.caption} ${designSystem.categories.environment.count}`}>29 projetos ativos</p>
                       </div>
                     </div>
@@ -184,7 +184,7 @@ export const Landing = () => {
                 <Button
                   onClick={() => navigate('/projects')}
                   variant="primary"
-                  className="group relative px-8 sm:px-12 py-4 sm:py-5 font-semibold shadow-2xl hover:shadow-lg hover:scale-105 transform-gpu text-base sm:text-lg"
+                  className="group relative px-8 sm:px-12 py-4 sm:py-5 font-semibold shadow-2xl hover:shadow-lg hover:scale-105 transform-gpu text-base sm:text-lg hover:shadow-impact-500/20 border-b-2 border-impact-500/20"
                 >
                   <span className="relative z-10 flex items-center gap-3">
                     <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -219,7 +219,7 @@ export const Landing = () => {
                     <div className={`${designSystem.heading.caption} text-navy/80`}>Projetos Ativos</div>
                   </div>
                   <div>
-                    <div className={`${designSystem.heading.h3} text-navy mb-1`}>95%</div>
+                    <div className={`${designSystem.heading.h3} text-impact-600 mb-1`}>95%</div>
                     <div className={`${designSystem.heading.caption} text-navy/80`}>Taxa de Sucesso</div>
                   </div>
                   <div>
@@ -227,13 +227,110 @@ export const Landing = () => {
                     <div className={`${designSystem.heading.caption} text-navy/80`}>Já Investidos</div>
                   </div>
                   <div>
-                    <div className={`${designSystem.heading.h3} text-navy mb-1`}>50K+</div>
+                    <div className={`${designSystem.heading.h3} text-impact-600 mb-1`}>50K+</div>
                     <div className={`${designSystem.heading.caption} text-navy/80`}>Vidas Impactadas</div>
                   </div>
                 </div>
               </div>
             </Card>
             </div>
+
+            {/* SDG Section - New */}
+            <Card className={`max-w-6xl mx-auto mb-16 transition-all duration-1000 delay-475 ${
+              isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+            }`} size="lg">
+              <div className="text-center mb-8">
+                <div className="inline-flex items-center gap-2 bg-navy/10 px-4 py-2 rounded-full mb-4">
+                  <svg className="w-5 h-5 text-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span className="text-navy font-medium text-sm">Alinhados com os Objetivos Globais</span>
+                </div>
+                <h2 className={`${designSystem.heading.h1} mb-6 leading-tight`}>
+                  <span className="text-navy">
+                    Impacto Baseado nos ODSs
+                  </span>
+                </h2>
+                <p className={`${designSystem.heading.subtitle} mb-8 max-w-4xl mx-auto`}>
+                  Todos os projetos na plataforma É Divino são alinhados aos <strong>Objetivos de Desenvolvimento Sustentável (ODSs)</strong> da ONU, 
+                  garantindo que seus investimentos contribuam para um futuro mais justo e sustentável.
+                </p>
+              </div>
+
+              {/* Key SDG Stats */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+                <div className="text-center p-4 bg-navy/5 rounded-xl">
+                  <div className={`${designSystem.heading.h3} text-navy mb-1`}>17</div>
+                  <div className={`${designSystem.heading.caption} text-navy/80`}>Objetivos Globais</div>
+                </div>
+                <div className="text-center p-4 bg-navy/5 rounded-xl">
+                  <div className={`${designSystem.heading.h3} text-navy mb-1`}>169</div>
+                  <div className={`${designSystem.heading.caption} text-navy/80`}>Metas Específicas</div>
+                </div>
+                <div className="text-center p-4 bg-navy/5 rounded-xl">
+                  <div className={`${designSystem.heading.h3} text-navy mb-1`}>2030</div>
+                  <div className={`${designSystem.heading.caption} text-navy/80`}>Prazo Global</div>
+                </div>
+                <div className="text-center p-4 bg-impact-50/30 rounded-xl border border-impact-200/30">
+                  <div className={`${designSystem.heading.h3} text-impact-600 mb-1`}>100%</div>
+                  <div className={`${designSystem.heading.caption} text-navy/80`}>Projetos Alinhados</div>
+                </div>
+              </div>
+
+              {/* Featured SDGs Grid */}
+              <div className="mb-8">
+                <h3 className={`${designSystem.heading.h3} mb-6 text-center`}>
+                  ODSs Mais Apoiados na Plataforma
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+                  {/* Top 6 SDGs based on project focus */}
+                  {[1, 4, 8, 10, 11, 13].map((sdg) => (
+                    <div
+                      key={sdg}
+                      className="group flex flex-col items-center p-4 bg-white border border-navy/20 rounded-xl hover:border-navy/40 hover:shadow-lg hover:scale-105 transition-all duration-300 cursor-pointer"
+                      onClick={() => setIsSDGGuideModalOpen(true)}
+                    >
+                      <SDGIcon sdg={sdg} size="lg" className="mb-3" />
+                      <div className="text-center">
+                        <p className={`${designSystem.heading.caption} font-semibold text-navy mb-1`}>
+                          ODS {sdg}
+                        </p>
+                        <p className={`${designSystem.heading.small} text-navy/70 leading-tight`}>
+                          {sdg === 1 && 'Erradicação da Pobreza'}
+                          {sdg === 4 && 'Educação de Qualidade'}
+                          {sdg === 8 && 'Trabalho Decente'}
+                          {sdg === 10 && 'Redução das Desigualdades'}
+                          {sdg === 11 && 'Cidades Sustentáveis'}
+                          {sdg === 13 && 'Ação Contra a Mudança do Clima'}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Call to Action */}
+              <div className="text-center pt-6 border-t border-navy/20">
+                <Button
+                  onClick={() => setIsSDGGuideModalOpen(true)}
+                  variant="outline"
+                  className="group relative px-6 sm:px-8 py-4 text-sm sm:text-base mb-4"
+                >
+                  <span className="flex items-center gap-2">
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Conhecer Todos os 17 ODSs
+                    <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </span>
+                </Button>
+                <p className={`${designSystem.heading.small} text-navy/70 max-w-2xl mx-auto`}>
+                  Entenda como cada projeto na plataforma contribui para os Objetivos de Desenvolvimento Sustentável da ONU
+                </p>
+              </div>
+            </Card>
 
             {/* Enhanced Registration Flow - Mobile-First Optimized */}
             <Card className={`max-w-6xl mx-auto mb-16 transition-all duration-1000 delay-500 ${
@@ -638,6 +735,12 @@ export const Landing = () => {
           </div>
         </div>
       </div>
+
+      {/* SDG Guide Modal */}
+      <SDGGuideModal
+        isOpen={isSDGGuideModalOpen}
+        onClose={() => setIsSDGGuideModalOpen(false)}
+      />
     </Layout>
   );
 }; 

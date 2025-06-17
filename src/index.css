@@ -147,9 +147,45 @@
   font-display: swap;
 }
 
-/* Apply Poppins font to body */
+/* Apply Poppins font to body with improved rendering for accented characters */
 body {
   font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  /* Improve text rendering for accented characters */
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "kern" 1, "liga" 1;
+  /* Ensure proper line height for accented characters */
+  line-height: 1.5;
+}
+
+/* Specific improvements for Portuguese text with accents */
+h1, h2, h3, h4, h5, h6 {
+  /* Ensure headings have enough line height for accents */
+  line-height: 1.2;
+  /* Improve kerning for accented characters */
+  font-feature-settings: "kern" 1, "liga" 1;
+  /* Prevent text clipping with accents */
+  padding-top: 0.1em;
+  padding-bottom: 0.1em;
+}
+
+/* Prevent text cutoff in specific scenarios */
+.text-clip-safe {
+  /* Add slight padding to prevent accent clipping */
+  padding-top: 0.15em;
+  padding-bottom: 0.15em;
+  line-height: 1.3;
+}
+
+/* Improve rendering for gradient text with accents */
+.bg-clip-text {
+  /* Ensure accents are not clipped when using text gradients */
+  -webkit-background-clip: text;
+  background-clip: text;
+  line-height: 1.1;
+  padding-top: 0.1em;
+  padding-bottom: 0.1em;
 }
 
 /* Mobile-First Performance Optimizations */

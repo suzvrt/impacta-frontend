@@ -62,15 +62,15 @@ export const ProjectDetails = () => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return `${designSystem.badge.success}`;
-      case 'draft': return `${designSystem.badge.secondary}`;
-      case 'submitted': return `${designSystem.badge.info}`;
-      case 'under_review': return `${designSystem.badge.warning}`;
-      case 'approved': return `${designSystem.badge.success}`;
-      case 'completed': return `${designSystem.badge.success}`;
-      case 'cancelled': return `${designSystem.badge.error}`;
-      case 'suspended': return `${designSystem.badge.warning}`;
-      default: return `${designSystem.badge.secondary}`;
+      case 'active': return 'bg-impact-100 text-impact-800 border border-impact-200';
+      case 'draft': return 'bg-gray-200 text-gray-800 border border-gray-300';
+      case 'submitted': return 'bg-blue-100 text-blue-800 border border-blue-200';
+      case 'under_review': return 'bg-amber-100 text-amber-800 border border-amber-200';
+      case 'approved': return 'bg-impact-100 text-impact-800 border border-impact-200';
+      case 'completed': return 'bg-impact-100 text-impact-800 border border-impact-200';
+      case 'cancelled': return 'bg-red-100 text-red-800 border border-red-200';
+      case 'suspended': return 'bg-amber-100 text-amber-800 border border-amber-200';
+      default: return 'bg-gray-200 text-gray-800 border border-gray-300';
     }
   };
 
@@ -125,9 +125,9 @@ export const ProjectDetails = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-primary-900/90 to-transparent">
             <div className="absolute bottom-0 left-0 right-0 p-6">
               <div className="flex items-center gap-3 mb-2">
-                <Badge variant="primary" size="sm">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/90 text-navy border border-white/40 shadow-sm">
                   {formatImpactArea(project.primaryImpactArea)}
-                </Badge>
+                </span>
                 <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(project.status)}`}>
                   {getStatusText(project.status)}
                 </span>
@@ -148,34 +148,34 @@ export const ProjectDetails = () => {
 
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-primary-50/50 backdrop-blur-sm rounded-xl p-4 border border-primary-100">
-            <p className="text-sm text-primary-900/70 font-medium mb-1">{messages.projectDetails.investmentTarget}</p>
-            <p className="text-2xl font-bold text-primary-900">
+          <div className="bg-white rounded-xl p-4 border-2 border-navy/10 shadow-sm">
+            <p className="text-sm text-navy/80 font-medium mb-1">{messages.projectDetails.investmentTarget}</p>
+            <p className="text-2xl font-bold text-navy">
               {formatCurrency(project.totalAmountRequested)}
             </p>
           </div>
           
           {project.estimatedBeneficiaries && (
-            <div className="bg-primary-50/50 backdrop-blur-sm rounded-xl p-4 border border-primary-100">
-              <p className="text-sm text-primary-900/70 font-medium mb-1">{messages.projectDetails.estimatedBeneficiaries}</p>
-              <p className="text-2xl font-bold text-primary-500">
+            <div className="bg-white rounded-xl p-4 border-2 border-impact-200/50 shadow-sm">
+              <p className="text-sm text-navy/80 font-medium mb-1">{messages.projectDetails.estimatedBeneficiaries}</p>
+              <p className="text-2xl font-bold text-impact-600">
                 {formatNumber(project.estimatedBeneficiaries)}
               </p>
             </div>
           )}
           
           {project.durationMonths && (
-            <div className="bg-primary-50/50 backdrop-blur-sm rounded-xl p-4 border border-primary-100">
-              <p className="text-sm text-primary-900/70 font-medium mb-1">{messages.projectDetails.duration}</p>
-              <p className="text-2xl font-bold text-primary-500">
+            <div className="bg-white rounded-xl p-4 border-2 border-navy/10 shadow-sm">
+              <p className="text-sm text-navy/80 font-medium mb-1">{messages.projectDetails.duration}</p>
+              <p className="text-2xl font-bold text-blue-600">
                 {project.durationMonths} {messages.projectDetails.months}
               </p>
             </div>
           )}
           
-          <div className="bg-primary-50/50 backdrop-blur-sm rounded-xl p-4 border border-primary-100">
-            <p className="text-sm text-primary-900/70 font-medium mb-1">{messages.projectDetails.disbursementMethod}</p>
-            <p className="text-2xl font-bold text-primary-500">
+          <div className="bg-white rounded-xl p-4 border-2 border-navy/10 shadow-sm">
+            <p className="text-sm text-navy/80 font-medium mb-1">{messages.projectDetails.disbursementMethod}</p>
+            <p className="text-2xl font-bold text-blue-600">
               {formatDisbursementMethod(project.preferredDisbursementMethod)}
             </p>
           </div>

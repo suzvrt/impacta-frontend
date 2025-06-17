@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { PageLayout } from '../components/ui/PageLayout';
 import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
@@ -13,6 +13,13 @@ import {
   RequestChangesData,
   UpdatePriorityData
 } from '../services/moderationApi';
+
+// Home Icon Component
+const HomeIcon = () => (
+  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+  </svg>
+);
 
 // Modal Components
 const ApprovalModal = ({ 
@@ -413,8 +420,8 @@ export const ProjectReview = () => {
       <PageLayout title="Carregando...">
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto mb-4"></div>
-            <p className="text-secondary-600">Carregando dados do projeto...</p>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-navy mx-auto mb-4"></div>
+            <p className="text-gray-600">Carregando dados do projeto...</p>
           </div>
         </div>
       </PageLayout>
@@ -488,16 +495,31 @@ export const ProjectReview = () => {
   return (
     <PageLayout title="Revisão do Projeto" subtitle={project.projectName}>
       <div className="max-w-6xl mx-auto">
-        {/* Header */}
+        {/* Header with Navigation */}
         <div className="flex items-center justify-between mb-6">
-          <div>
+          <div className="flex items-center space-x-4">
+            {/* Home Button */}
+            <Button
+              variant="outline"
+              onClick={() => navigate('/')}
+              className="flex items-center space-x-2"
+            >
+              <HomeIcon />
+              <span>Página Inicial</span>
+            </Button>
+            {/* Back to Queue */}
             <Button 
-              onClick={() => navigate('/moderation')} 
-              variant="ghost" 
-              className="mb-2"
+              onClick={() => navigate('/moderation/queue')} 
+              variant="ghost"
             >
               ← Voltar para Fila
             </Button>
+            {/* Dashboard */}
+            <Link to="/moderation">
+              <Button variant="ghost">
+                Dashboard
+              </Button>
+            </Link>
           </div>
           <div className="flex space-x-3">
             <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(project.status)}`}>
@@ -551,13 +573,13 @@ export const ProjectReview = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <h3 className="text-sm font-medium text-secondary-600 mb-1">{messages.moderation.fields.submissionDate}</h3>
-                  <p className="text-primary-900">{formatDate(project.submittedAt)}</p>
+                  <h3 className="text-sm font-medium text-gray-600 mb-1">{messages.moderation.fields.submissionDate}</h3>
+                  <p className="text-navy">{formatDate(project.submittedAt)}</p>
                 </div>
                 {project.reviewDeadline && (
                   <div>
-                    <h3 className="text-sm font-medium text-secondary-600 mb-1">{messages.moderation.fields.reviewDeadline}</h3>
-                    <p className={`${project.isOverdue ? 'text-red-600 font-semibold' : 'text-primary-900'}`}>
+                    <h3 className="text-sm font-medium text-gray-600 mb-1">{messages.moderation.fields.reviewDeadline}</h3>
+                    <p className={`${project.isOverdue ? 'text-red-600 font-semibold' : 'text-navy'}`}>
                       {formatDate(project.reviewDeadline)}
                       {project.isOverdue && ' (VENCIDO)'}
                     </p>
@@ -568,7 +590,7 @@ export const ProjectReview = () => {
 
             {/* Action Buttons */}
             <div className="bg-white rounded-lg shadow p-6">
-              <h3 className="text-lg font-semibold text-primary-900 mb-4">
+              <h3 className="text-lg font-semibold text-navy mb-4">
                 {messages.moderation.fields.quickActions}
               </h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -609,33 +631,33 @@ export const ProjectReview = () => {
 
             {/* Moderation History */}
             <div className="bg-white rounded-lg shadow p-6">
-              <h3 className="text-lg font-semibold text-primary-900 mb-4">
+              <h3 className="text-lg font-semibold text-navy mb-4">
                 {messages.moderation.history.title}
               </h3>
               {history.length > 0 ? (
                 <div className="space-y-4">
                   {history.map((log) => (
-                    <div key={log.id} className="border-l-4 border-primary-200 pl-4 py-2">
+                    <div key={log.id} className="border-l-4 border-navy/20 pl-4 py-2">
                       <div className="flex items-center justify-between">
-                        <span className="font-medium text-primary-900">
+                        <span className="font-medium text-navy">
                           {messages.moderation.history.actions[log.action as keyof typeof messages.moderation.history.actions] || log.action.replace('_', ' ').toUpperCase()}
                         </span>
-                        <span className="text-sm text-secondary-500">
+                        <span className="text-sm text-gray-500">
                           {formatDate(log.createdAt)}
                         </span>
                       </div>
                       {log.moderatorName && (
-                        <p className="text-sm text-secondary-600">
+                        <p className="text-sm text-gray-600">
                           por {log.moderatorName}
                         </p>
                       )}
                       {log.notes && (
-                        <p className="text-sm text-secondary-700 mt-1">
+                        <p className="text-sm text-gray-700 mt-1">
                           {log.notes}
                         </p>
                       )}
                       {log.reason && (
-                        <p className="text-sm text-secondary-700 mt-1">
+                        <p className="text-sm text-gray-700 mt-1">
                           <strong>Motivo:</strong> {log.reason}
                         </p>
                       )}
@@ -643,7 +665,7 @@ export const ProjectReview = () => {
                   ))}
                 </div>
               ) : (
-                <p className="text-secondary-500">Nenhum histórico de moderação disponível.</p>
+                <p className="text-gray-500">Nenhum histórico de moderação disponível.</p>
               )}
             </div>
           </div>
@@ -652,23 +674,23 @@ export const ProjectReview = () => {
           <div className="space-y-6">
             {/* Assignment Info */}
             <div className="bg-white rounded-lg shadow p-6">
-              <h3 className="text-lg font-semibold text-primary-900 mb-4">
+              <h3 className="text-lg font-semibold text-navy mb-4">
                 Atribuição
               </h3>
               <div className="space-y-3">
                 <div>
-                  <h4 className="text-sm font-medium text-secondary-600 mb-1">
+                  <h4 className="text-sm font-medium text-gray-600 mb-1">
                     Moderador Responsável
                   </h4>
-                  <p className="text-primary-900">
+                  <p className="text-navy">
                     {project.assignedModeratorName || messages.moderation.fields.unassigned}
                   </p>
                 </div>
                 <div>
-                  <h4 className="text-sm font-medium text-secondary-600 mb-1">
+                  <h4 className="text-sm font-medium text-gray-600 mb-1">
                     Tempo desde Submissão
                   </h4>
-                  <p className="text-primary-900">
+                  <p className="text-navy">
                     {project.hoursSinceSubmission < 24 
                       ? `${Math.round(project.hoursSinceSubmission)} horas`
                       : `${Math.round(project.hoursSinceSubmission / 24)} dias`
@@ -680,18 +702,18 @@ export const ProjectReview = () => {
 
             {/* Quick Stats */}
             <div className="bg-white rounded-lg shadow p-6">
-              <h3 className="text-lg font-semibold text-primary-900 mb-4">
+              <h3 className="text-lg font-semibold text-navy mb-4">
                 Estatísticas
               </h3>
               <div className="space-y-3">
                 <div className="flex justify-between">
-                  <span className="text-secondary-600">Ações de Moderação:</span>
-                  <span className="font-medium">{project.totalModerationActions}</span>
+                  <span className="text-gray-600">Ações de Moderação:</span>
+                  <span className="font-medium text-navy">{project.totalModerationActions}</span>
                 </div>
                 {project.latestAction && (
                   <div>
-                    <span className="text-secondary-600">Última Ação:</span>
-                    <p className="text-sm text-primary-900">
+                    <span className="text-gray-600">Última Ação:</span>
+                    <p className="text-sm text-navy">
                       {project.latestAction} - {project.latestActionAt && formatDate(project.latestActionAt)}
                     </p>
                   </div>

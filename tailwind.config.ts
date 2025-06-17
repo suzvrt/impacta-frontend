@@ -19,6 +19,17 @@ export default {
         'text-primary-700',
         'border-primary-300',
         'border-primary-500',
+        // Impact color variants
+        'bg-impact-50',
+        'bg-impact-100',
+        'bg-impact-200',
+        'bg-impact-500',
+        'bg-impact-600',
+        'text-impact-600',
+        'text-impact-700',
+        'text-impact-800',
+        'border-impact-200',
+        'border-impact-300',
     ],
     theme: {
         extend: {
@@ -108,7 +119,20 @@ export default {
                     700: '#b91c1c',
                     800: '#991b1b',
                     900: '#7f1d1d',
-                }
+                },
+                // Impact green for sustainability, growth, and positive impact indicators
+                impact: {
+                    50: '#f0fdf4',
+                    100: '#dcfce7',
+                    200: '#bbf7d0',
+                    300: '#86efac',
+                    400: '#4ade80',
+                    500: '#00b050', // Primary impact green
+                    600: '#009a44',
+                    700: '#008a3a',
+                    800: '#007a30',
+                    900: '#006a26',
+                },
             },
             animation: {
                 blob: "blob 7s infinite",
