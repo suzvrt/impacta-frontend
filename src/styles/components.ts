@@ -31,7 +31,7 @@ export const designSystem = {
       outline: 'min-h-[44px] px-6 py-3 border-2 border-navy/30 text-navy bg-transparent rounded-xl font-medium hover:bg-navy/5 hover:border-navy/50 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-navy/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base',
       accent: 'min-h-[44px] px-6 py-3 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 touch-manipulation text-sm sm:text-base',
       impact: 'min-h-[44px] px-6 py-3 bg-impact-500 text-white rounded-xl font-medium hover:bg-impact-600 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-impact-400 focus:ring-offset-2 touch-manipulation text-sm sm:text-base',
-      success: 'min-h-[44px] px-6 py-3 bg-impact-500 text-white rounded-xl font-medium hover:bg-impact-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-impact-400 focus:ring-offset-2 touch-manipulation text-sm sm:text-base',
+      success: 'min-h-[44px] px-6 py-3 bg-green-600 text-white rounded-xl font-medium hover:bg-green-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 touch-manipulation text-sm sm:text-base',
       warning: 'min-h-[44px] px-6 py-3 bg-amber-500 text-white rounded-xl font-medium hover:bg-amber-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 touch-manipulation text-sm sm:text-base',
       danger: 'min-h-[44px] px-6 py-3 bg-red-600 text-white rounded-xl font-medium hover:bg-red-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 touch-manipulation text-sm sm:text-base',
       large: 'min-h-[52px] px-8 py-4 text-base sm:text-lg font-semibold',
@@ -75,7 +75,7 @@ export const designSystem = {
     // Status badges - Updated for better contrast and readability
     badge: {
       base: 'inline-flex items-center px-3 py-2 rounded-full text-sm font-medium min-h-[32px]',
-      success: 'bg-impact-100 text-impact-800 border border-impact-200', // Better contrast with border
+      success: 'bg-green-100 text-green-800 border border-green-200', // Better contrast with border
       warning: 'bg-amber-100 text-amber-800 border border-amber-200',
       error: 'bg-red-100 text-red-800 border border-red-200',
       info: 'bg-blue-100 text-blue-800 border border-blue-200',
@@ -84,19 +84,19 @@ export const designSystem = {
       impact: 'bg-impact-100 text-impact-800 border border-impact-200' // New impact badge
     },
     
-    // Investment status with impact green accents
+    // Investment status with standard green accents
     investmentStatus: {
-      active: 'bg-impact-100 text-impact-800 border border-impact-200 px-3 py-2 rounded-full text-sm min-h-[32px] flex items-center',
+      active: 'bg-green-100 text-green-800 border border-green-200 px-3 py-2 rounded-full text-sm min-h-[32px] flex items-center',
       completed: 'bg-blue-100 text-blue-800 border border-blue-200 px-3 py-2 rounded-full text-sm min-h-[32px] flex items-center',
       pending: 'bg-amber-100 text-amber-800 border border-amber-200 px-3 py-2 rounded-full text-sm min-h-[32px] flex items-center',
       cancelled: 'bg-red-100 text-red-800 border border-red-200 px-3 py-2 rounded-full text-sm min-h-[32px] flex items-center'
     },
     
-    // Moderation status with impact green for approvals
+    // Moderation status with standard green for approvals
     moderationStatus: {
       submitted: 'bg-blue-100 text-blue-800 border border-blue-200 px-3 py-2 rounded-full text-sm min-h-[32px] flex items-center',
       under_review: 'bg-amber-100 text-amber-800 border border-amber-200 px-3 py-2 rounded-full text-sm min-h-[32px] flex items-center',
-      approved: 'bg-impact-100 text-impact-800 border border-impact-200 px-3 py-2 rounded-full text-sm min-h-[32px] flex items-center',
+      approved: 'bg-green-100 text-green-800 border border-green-200 px-3 py-2 rounded-full text-sm min-h-[32px] flex items-center',
       rejected: 'bg-red-100 text-red-800 border border-red-200 px-3 py-2 rounded-full text-sm min-h-[32px] flex items-center',
       changes_requested: 'bg-orange-100 text-orange-800 border border-orange-200 px-3 py-2 rounded-full text-sm min-h-[32px] flex items-center'
     },
@@ -109,11 +109,11 @@ export const designSystem = {
       urgent: 'bg-red-100 text-red-700 border border-red-200 px-3 py-2 rounded-full text-sm min-h-[32px] flex items-center'
     },
     
-    // Progress indicators - Custom Navy with impact accent
+    // Progress indicators - Custom Navy system
     progress: {
       bar: 'w-full h-3 bg-navy/10 rounded-full overflow-hidden',
       fill: 'h-full bg-navy rounded-full transition-all duration-300',
-      fillImpact: 'h-full bg-impact-500 rounded-full transition-all duration-300', // Green for impact progress
+      fillImpact: 'h-full bg-impact-500 rounded-full transition-all duration-300', // Green for impact progress (available but not used by default)
       text: 'text-sm font-medium text-navy'
     },
     
@@ -189,8 +189,8 @@ export const designSystem = {
         border: 'border border-navy/20 hover:border-navy/30',
         icon: 'bg-navy',
         title: 'text-navy',
-        count: 'text-navy/70',
-        text: 'text-navy/70'
+        count: 'text-navy/80',
+        text: 'text-navy/80'
       },
       education: {
         background: 'bg-gradient-to-br from-navy/10 to-navy/15 hover:from-navy/15 hover:to-navy/20',
@@ -201,12 +201,12 @@ export const designSystem = {
         text: 'text-navy/80'
       },
       environment: {
-        background: 'bg-gradient-to-br from-impact-50/50 to-impact-100/50 hover:from-impact-50 hover:to-impact-100',
-        border: 'border border-impact-200/50 hover:border-impact-200',
-        icon: 'bg-impact-500/90',
-        title: 'text-impact-700/90',
-        count: 'text-impact-600/80',
-        text: 'text-impact-600/80'
+        background: 'bg-gradient-to-br from-navy/15 to-navy/20 hover:from-navy/20 hover:to-navy/25',
+        border: 'border border-navy/30 hover:border-navy/40',
+        icon: 'bg-navy',
+        title: 'text-navy',
+        count: 'text-navy/80',
+        text: 'text-navy/80'
       },
       health: {
         background: 'bg-gradient-to-br from-navy/20 to-navy/25 hover:from-navy/25 hover:to-navy/30',

@@ -70,7 +70,7 @@ export const Landing = () => {
                 isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
               }`} size="lg">
               <div className="text-center mb-8">
-                <div className="inline-flex items-center gap-2 bg-gradient-to-r from-navy/10 to-impact-50/30 px-4 py-2 rounded-full mb-4 border border-impact-200/20">
+                <div className="inline-flex items-center gap-2 bg-navy/10 px-4 py-2 rounded-full mb-4">
                   <svg className="w-5 h-5 text-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
@@ -184,7 +184,7 @@ export const Landing = () => {
                 <Button
                   onClick={() => navigate('/projects')}
                   variant="primary"
-                  className="group relative px-8 sm:px-12 py-4 sm:py-5 font-semibold shadow-2xl hover:shadow-lg hover:scale-105 transform-gpu text-base sm:text-lg hover:shadow-impact-500/20 border-b-2 border-impact-500/20"
+                  className="group relative px-8 sm:px-12 py-4 sm:py-5 font-semibold shadow-2xl hover:shadow-lg hover:scale-105 transform-gpu text-base sm:text-lg"
                 >
                   <span className="relative z-10 flex items-center gap-3">
                     <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -219,7 +219,7 @@ export const Landing = () => {
                     <div className={`${designSystem.heading.caption} text-navy/80`}>Projetos Ativos</div>
                   </div>
                   <div>
-                    <div className={`${designSystem.heading.h3} text-impact-600 mb-1`}>95%</div>
+                    <div className={`${designSystem.heading.h3} text-navy mb-1`}>95%</div>
                     <div className={`${designSystem.heading.caption} text-navy/80`}>Taxa de Sucesso</div>
                   </div>
                   <div>
@@ -227,7 +227,7 @@ export const Landing = () => {
                     <div className={`${designSystem.heading.caption} text-navy/80`}>Já Investidos</div>
                   </div>
                   <div>
-                    <div className={`${designSystem.heading.h3} text-impact-600 mb-1`}>50K+</div>
+                    <div className={`${designSystem.heading.h3} text-navy mb-1`}>50K+</div>
                     <div className={`${designSystem.heading.caption} text-navy/80`}>Vidas Impactadas</div>
                   </div>
                 </div>
@@ -271,8 +271,8 @@ export const Landing = () => {
                   <div className={`${designSystem.heading.h3} text-navy mb-1`}>2030</div>
                   <div className={`${designSystem.heading.caption} text-navy/80`}>Prazo Global</div>
                 </div>
-                <div className="text-center p-4 bg-impact-50/30 rounded-xl border border-impact-200/30">
-                  <div className={`${designSystem.heading.h3} text-impact-600 mb-1`}>100%</div>
+                <div className="text-center p-4 bg-navy/5 rounded-xl">
+                  <div className={`${designSystem.heading.h3} text-navy mb-1`}>100%</div>
                   <div className={`${designSystem.heading.caption} text-navy/80`}>Projetos Alinhados</div>
                 </div>
               </div>
@@ -499,53 +499,7 @@ export const Landing = () => {
               </div>
             </Card>
 
-            {/* Platform Features Info Card */}
-            <Card className={`max-w-6xl mx-auto mb-16 transition-all duration-1000 delay-600 ${
-              isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-            }`} size="lg">
-              <p className={`${designSystem.heading.bodyLarge} text-primary-900/80 mb-8`}>
-                {messages.landing.hero.description}
-              </p>
-              
-              {/* Interactive Feature Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="group p-6 rounded-2xl bg-gradient-to-br from-primary-900/5 to-primary-900/10 hover:from-primary-900/10 hover:to-primary-900/20 transition-all duration-300 cursor-pointer">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-12 h-12 bg-primary-900 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                      <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </div>
-                    <span className="text-primary-900 font-semibold">{messages.landing.features.verifiedProjects.title}</span>
-                  </div>
-                  <p className="text-primary-900/70 text-sm">{messages.landing.features.verifiedProjects.description}</p>
-                </div>
-                
-                <div className="group p-6 rounded-2xl bg-gradient-to-br from-primary-500/5 to-primary-500/10 hover:from-primary-500/10 hover:to-primary-500/20 transition-all duration-300 cursor-pointer">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-12 h-12 bg-primary-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                      <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                      </svg>
-                    </div>
-                    <span className="text-primary-900 font-semibold">{messages.landing.features.measurableImpact.title}</span>
-                  </div>
-                  <p className="text-primary-900/70 text-sm">{messages.landing.features.measurableImpact.description}</p>
-                </div>
-                
-                <div className="group p-6 rounded-2xl bg-gradient-to-br from-primary-500/5 to-primary-500/10 hover:from-primary-500/10 hover:to-primary-500/20 transition-all duration-300 cursor-pointer">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-12 h-12 bg-primary-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                      <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </div>
-                    <span className="text-primary-900 font-semibold">{messages.landing.features.sustainableReturn.title}</span>
-                  </div>
-                  <p className="text-primary-900/70 text-sm">{messages.landing.features.sustainableReturn.description}</p>
-                </div>
-              </div>
-            </Card>
+            
 
             {/* Trust Signals Section - Testimonials & Partners */}
             <div className={`mb-20 transition-all duration-1000 delay-650 ${

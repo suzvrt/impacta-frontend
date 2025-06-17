@@ -62,12 +62,12 @@ export const ProjectDetails = () => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-impact-100 text-impact-800 border border-impact-200';
+      case 'active': return 'bg-green-100 text-green-800 border border-green-200';
       case 'draft': return 'bg-gray-200 text-gray-800 border border-gray-300';
       case 'submitted': return 'bg-blue-100 text-blue-800 border border-blue-200';
       case 'under_review': return 'bg-amber-100 text-amber-800 border border-amber-200';
-      case 'approved': return 'bg-impact-100 text-impact-800 border border-impact-200';
-      case 'completed': return 'bg-impact-100 text-impact-800 border border-impact-200';
+      case 'approved': return 'bg-green-100 text-green-800 border border-green-200';
+      case 'completed': return 'bg-green-100 text-green-800 border border-green-200';
       case 'cancelled': return 'bg-red-100 text-red-800 border border-red-200';
       case 'suspended': return 'bg-amber-100 text-amber-800 border border-amber-200';
       default: return 'bg-gray-200 text-gray-800 border border-gray-300';
@@ -156,9 +156,9 @@ export const ProjectDetails = () => {
           </div>
           
           {project.estimatedBeneficiaries && (
-            <div className="bg-white rounded-xl p-4 border-2 border-impact-200/50 shadow-sm">
+            <div className="bg-white rounded-xl p-4 border-2 border-navy/10 shadow-sm">
               <p className="text-sm text-navy/80 font-medium mb-1">{messages.projectDetails.estimatedBeneficiaries}</p>
-              <p className="text-2xl font-bold text-impact-600">
+              <p className="text-2xl font-bold text-blue-600">
                 {formatNumber(project.estimatedBeneficiaries)}
               </p>
             </div>
