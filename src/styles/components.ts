@@ -1,6 +1,16 @@
 // É Divino Design System - Custom Navy Blue (#03244d)
 // Mobile-First Optimized with specific brand navy color
 
+// Mobile touch utilities for inline styles
+export const mobileStyles = {
+  // Remove webkit tap highlight and improve touch experience
+  noTapHighlight: {
+    WebkitTapHighlightColor: 'transparent',
+    outline: 'none',
+    userSelect: 'none' as const
+  }
+};
+
 export const designSystem = {
     // Cards - Clean design with custom navy borders
     card: {
@@ -130,6 +140,16 @@ export const designSystem = {
       lg: 'w-6 h-6',
       xl: 'w-8 h-8',
       touch: 'w-6 h-6 min-w-[24px] min-h-[24px]'
+    },
+
+    // Mobile Touch & Interaction Utilities
+    touch: {
+      // Remove mobile tap highlights and improve touch experience
+      noHighlight: 'select-none outline-none',
+      // Base interactive element with proper touch sizing
+      interactive: 'min-h-[44px] touch-manipulation select-none outline-none',
+      // Mobile menu button specifically
+      menuButton: 'p-2 rounded-lg hover:bg-gray-100 transition-colors relative z-50 select-none outline-none touch-manipulation'
     },
     
     // Layout

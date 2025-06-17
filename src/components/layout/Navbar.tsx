@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { authService, tokenManager } from "../../services/authApi";
 import { ROLE_CONFIGS, type User } from "../../interfaces/Auth";
 import { useModerationStats } from "../../hooks/useModerationStats";
+import { designSystem, mobileStyles } from "../../styles/components";
 
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -308,7 +309,8 @@ export const Navbar = () => {
             <button
               id="menu-button"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="sm:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors relative z-50"
+              className={`sm:hidden ${designSystem.touch.menuButton}`}
+              style={mobileStyles.noTapHighlight}
               aria-label="Toggle menu"
             >
               <div className="w-6 h-6 relative flex items-center justify-center">
@@ -344,15 +346,11 @@ export const Navbar = () => {
         onClick={() => setIsMenuOpen(false)}
       />
 
-      {/* Mobile Menu */}
+            {/* Mobile Menu */}
       <div
-        id="mobile-menu"
-        className={`fixed top-0 right-0 bottom-0 w-[80%] max-w-sm bg-white shadow-2xl transition-all duration-500 ease-out transform sm:hidden z-50 ${
-          isMenuOpen ? "translate-x-0" : "translate-x-full"
+        className={`fixed inset-y-0 right-0 w-80 max-w-[80vw] bg-white shadow-xl sm:hidden z-50 transform transition-transform duration-300 ease-in-out ${
+          isMenuOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
-        style={{
-          boxShadow: isMenuOpen ? '-10px 0 25px -3px rgba(0, 0, 0, 0.1), -4px 0 10px -2px rgba(0, 0, 0, 0.05)' : 'none'
-        }}
       >
         <div className="h-full overflow-y-auto">
           {/* Mobile Menu Header */}
