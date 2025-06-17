@@ -26,8 +26,13 @@ export const Landing = () => {
             isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
           }`}>
             
-            {/* Animated Title */}
+            {/* Animated Title with Brand Logo */}
             <div className="mb-8">
+              <div className="flex items-center justify-center gap-4 mb-6">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-navy flex items-center justify-center shadow-lg">
+                  <span className="text-white font-bold text-2xl sm:text-3xl">#</span>
+                </div>
+              </div>
               <h1 className={`${designSystem.heading.hero} mb-4 animate-gradient-x`}>
                 {messages.landing.hero.title}
               </h1>
@@ -40,33 +45,69 @@ export const Landing = () => {
               {messages.landing.hero.subtitle}
             </p>
 
-            {/* Prominent Login Section for Existing Users */}
+            {/* PROMINENT PROJECT MARKETPLACE SECTION - Now First */}
             <div className={`mb-12 transition-all duration-1000 delay-400 ${
               isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
             }`}>
-              <p className={`${designSystem.heading.bodyLarge} text-navy/70 mb-4`}>
-                Já possui uma conta?
+              <p className={`${designSystem.heading.bodyLarge} text-navy/70 mb-6`}>
+                Descubra projetos que transformam vidas e comunidades
               </p>
+              
+              {/* Enhanced Marketplace Button */}
               <Button
-                onClick={() => navigate('/login')}
-                variant="accent"
-                className="group relative px-8 sm:px-10 py-4 shadow-lg hover:shadow-lg hover:scale-105 transform-gpu"
+                onClick={() => navigate('/projects')}
+                variant="primary"
+                className="group relative px-12 sm:px-16 py-5 sm:py-6 text-lg sm:text-xl font-bold shadow-lg hover:shadow-xl hover:scale-105 transform-gpu transition-all duration-300"
               >
-                <span className="relative z-10 flex items-center gap-2">
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                <span className="flex items-center gap-3">
+                  <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
-                  Fazer Login
-                  <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  {messages.landing.hero.exploreProjects}
+                  <svg className="w-7 h-7 group-hover:translate-x-2 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>
                 </span>
               </Button>
+
+              {/* Quick marketplace highlights */}
+              <div className="mt-6 flex flex-wrap justify-center gap-4 text-sm">
+                <div className="flex items-center gap-2 bg-navy/5 px-3 py-2 rounded-full">
+                  <span className="text-navy font-medium">150 Projetos Ativos</span>
+                </div>
+                <div className="flex items-center gap-2 bg-navy/5 px-3 py-2 rounded-full">
+                  <span className="text-navy font-medium">Todos Verificados</span>
+                </div>
+                <div className="flex items-center gap-2 bg-navy/5 px-3 py-2 rounded-full">
+                  <span className="text-navy font-medium">Impacto Real</span>
+                </div>
+              </div>
             </div>
 
-            {/* Enhanced Project Exploration Section */}
-            <div>
-              <Card className={`max-w-6xl mx-auto mb-16 transition-all duration-1000 delay-450 ${
+            {/* Login Section - Now Secondary */}
+            <div className={`mb-12 transition-all duration-1000 delay-450 ${
+              isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+            }`}>
+              <p className={`${designSystem.heading.body} text-navy/60 mb-4`}>
+                Já possui uma conta?
+              </p>
+              <Button
+                onClick={() => navigate('/login')}
+                variant="ghost"
+                className="group relative px-6 sm:px-8 py-3 text-sm sm:text-base"
+              >
+                <span className="relative z-10 flex items-center gap-2">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                  </svg>
+                  Fazer Login
+                </span>
+              </Button>
+            </div>
+
+                          {/* Enhanced Project Exploration Section */}
+              <div>
+              <Card className={`max-w-6xl mx-auto mb-16 transition-all duration-1000 delay-475 ${
                 isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
               }`} size="lg">
               <div className="text-center mb-8">
@@ -89,12 +130,16 @@ export const Landing = () => {
               {/* Featured Project Categories */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
                 {/* Social Assistance Category */}
-                <Card
-                  variant="default"
-                  interactive={true}
-                  size="md"
-                  className={`${designSystem.categories.card.base} ${designSystem.categories.social.background} ${designSystem.categories.social.border}`}
+                <div 
+                  className="cursor-pointer"
+                  onClick={() => navigate('/projects?category=social')}
                 >
+                  <Card
+                    variant="default"
+                    interactive={true}
+                    size="md"
+                    className={`${designSystem.categories.card.base} ${designSystem.categories.social.background} ${designSystem.categories.social.border}`}
+                  >
                   <div className={designSystem.categories.card.base}>
                     {/* Header section with fixed height */}
                     <div className={designSystem.categories.card.header}>
@@ -117,14 +162,19 @@ export const Landing = () => {
                     </div>
                   </div>
                 </Card>
+                </div>
 
                 {/* Education Category */}
-                <Card
-                  variant="default"
-                  interactive={true}
-                  size="md"
-                  className={`${designSystem.categories.card.base} ${designSystem.categories.education.background} ${designSystem.categories.education.border}`}
+                <div 
+                  className="cursor-pointer"
+                  onClick={() => navigate('/projects?category=education')}
                 >
+                  <Card
+                    variant="default"
+                    interactive={true}
+                    size="md"
+                    className={`${designSystem.categories.card.base} ${designSystem.categories.education.background} ${designSystem.categories.education.border}`}
+                  >
                   <div className={designSystem.categories.card.base}>
                     {/* Header section with fixed height */}
                     <div className={designSystem.categories.card.header}>
@@ -147,14 +197,19 @@ export const Landing = () => {
                     </div>
                   </div>
                 </Card>
+                </div>
 
                 {/* Environment Category */}
-                <Card
-                  variant="default"
-                  interactive={true}
-                  size="md"
-                  className={`${designSystem.categories.card.base} ${designSystem.categories.environment.background} ${designSystem.categories.environment.border}`}
+                <div 
+                  className="cursor-pointer"
+                  onClick={() => navigate('/projects?category=environment')}
                 >
+                  <Card
+                    variant="default"
+                    interactive={true}
+                    size="md"
+                    className={`${designSystem.categories.card.base} ${designSystem.categories.environment.background} ${designSystem.categories.environment.border}`}
+                  >
                   <div className={designSystem.categories.card.base}>
                     {/* Header section with fixed height */}
                     <div className={designSystem.categories.card.header}>
@@ -177,6 +232,7 @@ export const Landing = () => {
                     </div>
                   </div>
                 </Card>
+                </div>
               </div>
 
               {/* Call to Action Buttons */}
@@ -190,7 +246,7 @@ export const Landing = () => {
                     <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
-                    {messages.landing.hero.exploreProjects}
+                    Ver Todos os Projetos
                     <svg className="w-6 h-6 group-hover:translate-x-2 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                     </svg>
