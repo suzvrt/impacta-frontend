@@ -311,13 +311,25 @@ export const Navbar = () => {
               className="sm:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors relative z-50"
               aria-label="Toggle menu"
             >
-              <div className="w-6 h-6 flex items-center justify-center">
-                <div className={`w-5 h-0.5 bg-gray-600 transition-all duration-300 relative ${
-                  isMenuOpen ? 'rotate-45 translate-y-0.5' : ''
-                }`} />
-                <div className={`w-5 h-0.5 bg-gray-600 transition-all duration-300 absolute ${
-                  isMenuOpen ? '-rotate-45' : ''
-                }`} />
+              <div className="w-6 h-6 relative flex items-center justify-center">
+                {/* Top line */}
+                <div 
+                  className={`absolute w-5 h-0.5 bg-navy transition-all duration-300 ease-in-out transform ${
+                    isMenuOpen ? 'rotate-45 translate-y-0' : '-translate-y-1.5'
+                  }`} 
+                />
+                {/* Middle line */}
+                <div 
+                  className={`absolute w-5 h-0.5 bg-navy transition-all duration-300 ease-in-out ${
+                    isMenuOpen ? 'opacity-0 scale-0' : 'opacity-100 scale-100'
+                  }`} 
+                />
+                {/* Bottom line */}
+                <div 
+                  className={`absolute w-5 h-0.5 bg-navy transition-all duration-300 ease-in-out transform ${
+                    isMenuOpen ? '-rotate-45 translate-y-0' : 'translate-y-1.5'
+                  }`} 
+                />
               </div>
             </button>
           </div>
@@ -326,7 +338,7 @@ export const Navbar = () => {
 
       {/* Mobile Menu Overlay */}
       <div
-        className={`fixed inset-0 bg-gray-800/50 backdrop-blur-sm transition-opacity duration-300 sm:hidden z-50 ${
+        className={`fixed inset-0 bg-gray-800/50 backdrop-blur-sm transition-opacity duration-500 ease-out sm:hidden z-50 ${
           isMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
         onClick={() => setIsMenuOpen(false)}
@@ -335,9 +347,12 @@ export const Navbar = () => {
       {/* Mobile Menu */}
       <div
         id="mobile-menu"
-        className={`fixed top-0 right-0 bottom-0 w-[80%] max-w-sm bg-white shadow-2xl transition-transform duration-300 ease-in-out transform sm:hidden z-50 ${
+        className={`fixed top-0 right-0 bottom-0 w-[80%] max-w-sm bg-white shadow-2xl transition-all duration-500 ease-out transform sm:hidden z-50 ${
           isMenuOpen ? "translate-x-0" : "translate-x-full"
         }`}
+        style={{
+          boxShadow: isMenuOpen ? '-10px 0 25px -3px rgba(0, 0, 0, 0.1), -4px 0 10px -2px rgba(0, 0, 0, 0.05)' : 'none'
+        }}
       >
         <div className="h-full overflow-y-auto">
           {/* Mobile Menu Header */}
