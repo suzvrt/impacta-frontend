@@ -92,6 +92,9 @@ export interface Project {
   approvedAt?: string; // ISO datetime string
   submittedAt?: string; // ISO datetime string
   
+  // Impact Metrics
+  impactScore?: number; // 0-100 calculated impact score
+  
   // SDGs (from project_sdgs table)
   sdgs: string[]; // Array of SDG numbers as strings
   

@@ -123,8 +123,63 @@ export const designSystem = {
     progress: {
       bar: 'w-full h-3 bg-navy/10 rounded-full overflow-hidden',
       fill: 'h-full bg-navy rounded-full transition-all duration-300',
-      fillImpact: 'h-full bg-impact-500 rounded-full transition-all duration-300', // Green for impact progress (available but not used by default)
+      fillPrimary: 'h-full bg-navy-600 rounded-full transition-all duration-300',
+      fillSuccess: 'h-full bg-green-500 rounded-full transition-all duration-300',
+      fillImpact: 'h-full bg-impact-500 rounded-full transition-all duration-300',
       text: 'text-sm font-medium text-navy'
+    },
+    
+    // Impact Score Bar - Complete progress bar system
+    impactScore: {
+      // Container styles for different sizes
+      container: {
+        sm: 'h-2',
+        md: 'h-3', 
+        lg: 'h-4'
+      },
+      
+      // Background track - shows full 0-100 range
+      track: 'flex-1 bg-gray-200 rounded-full overflow-hidden relative',
+      
+      // Progress bar background (full width background)
+      bar: {
+        sm: 'w-full h-2 bg-gray-200 rounded-full overflow-hidden relative',
+        md: 'w-full h-3 bg-gray-200 rounded-full overflow-hidden relative',
+        lg: 'w-full h-4 bg-gray-200 rounded-full overflow-hidden relative'
+      },
+      
+      // Score-based fill colors (overlays on track)
+      fill: {
+        excellent: 'h-full bg-impact-500 rounded-full transition-all duration-300', // 81-100: Vibrant impact green
+        good: 'h-full bg-green-500 rounded-full transition-all duration-300',       // 61-80: Standard green
+        medium: 'h-full bg-amber-500 rounded-full transition-all duration-300',     // 31-60: Amber/orange
+        low: 'h-full bg-red-500 rounded-full transition-all duration-300'           // 0-30: Red
+      },
+      
+      // Score-based text colors  
+      text: {
+        excellent: 'text-impact-700',
+        good: 'text-green-700',
+        medium: 'text-amber-700',
+        low: 'text-red-700'
+      },
+      
+      // Text sizing
+      textSize: {
+        sm: 'text-xs',
+        md: 'text-sm',
+        lg: 'text-base'
+      },
+      
+      // Label styling
+      label: 'font-medium text-navy-700',
+      
+      // Layout spacing
+      spacing: {
+        sm: 'gap-2',
+        md: 'gap-3',
+        lg: 'gap-4'
+      }
     },
     
     // Dividers

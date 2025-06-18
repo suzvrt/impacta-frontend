@@ -961,7 +961,17 @@ export const messages = {
       economic_development: 'Desenvolvimento Econômico',
       infrastructure: 'Infraestrutura',
       capacity_building: 'Capacitação'
-    }
+    },
+    // Impact Score specific messages
+    impactScore: 'Pontuação de Impacto',
+    impactScoreLabel: 'Impacto',
+    impactScoreDescription: 'Esta pontuação reflete o potencial de impacto social e ambiental do projeto baseado em múltiplos fatores incluindo número de beneficiários, alinhamento aos ODS, e eficiência do investimento.',
+    impactScoreExcellent: 'Excelente',
+    impactScoreGood: 'Bom',
+    impactScoreMedium: 'Médio', 
+    impactScoreLow: 'Baixo',
+    impactScoreCalculating: 'Calculando impacto...',
+    impactScoreNotAvailable: 'Pontuação não disponível',
   },
   company: {
     foundedAt: 'Fundação',

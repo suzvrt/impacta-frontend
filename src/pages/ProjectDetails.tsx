@@ -9,6 +9,8 @@ import { Card } from '../components/ui/Card';
 import { PageLayout } from '../components/ui/PageLayout';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
+import { ImpactScoreBar } from '../components/ui/ImpactScoreBar';
+import { ImpactScoreInfoModal } from '../components/modals/ImpactScoreInfoModal';
 import { SDGBadge } from '../components/sdg/SDGBadge';
 import { SDGShowcase } from '../components/sdg/SDGShowcase';
 import { SDGInfoModal } from '../components/modals/SDGInfoModal';
@@ -16,6 +18,7 @@ import { ProjectImagePlaceholder } from '../components/projects/ProjectImagePlac
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
 import { formatCurrency, formatNumber } from '../utils/formatters';
+import { calculateTemporaryImpactScore, getImpactScoreLabel } from '../utils/impactScore';
 
 export const ProjectDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -24,6 +27,10 @@ export const ProjectDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedSDG, setSelectedSDG] = useState<number | null>(null);
+  const [showImpactInfo, setShowImpactInfo] = useState(false);
+
+  // Calculate temporary impact score for testing
+  const impactScore = project ? calculateTemporaryImpactScore(project) : 0;
 
   useEffect(() => {
     const fetchProjectDetails = async () => {
@@ -180,6 +187,40 @@ export const ProjectDetails = () => {
             </p>
           </div>
         </div>
+
+        {/* Impact Score Section */}
+        <Card className="mb-8">
+          <h3 className={`${designSystem.heading.h3} mb-6`}>{messages.projectDetails.impactScore}</h3>
+          <div className="space-y-4">
+            <ImpactScoreBar 
+              score={impactScore}
+              size="lg"
+              showText={true}
+              showLabel={false}
+              showInfoIcon={true}
+              className="mb-4"
+              onInfoClick={() => setShowImpactInfo(true)}
+            />
+            <div className="flex items-center justify-between">
+              <span className="text-lg font-semibold text-navy-700">
+                Pontuação Total: {Math.round(impactScore)}/100
+              </span>
+              <Badge 
+                variant={
+                  impactScore >= 81 ? 'success' : 
+                  impactScore >= 61 ? 'secondary' : 
+                  impactScore >= 31 ? 'warning' : 'error'
+                }
+                size="lg"
+              >
+                {getImpactScoreLabel(impactScore)}
+              </Badge>
+            </div>
+            <p className={`${designSystem.heading.body} text-navy-600`}>
+              {messages.projectDetails.impactScoreDescription}
+            </p>
+          </div>
+        </Card>
 
         {/* Project Details Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
@@ -362,6 +403,12 @@ export const ProjectDetails = () => {
           onSdgChange={(newSdg) => {
             setSelectedSDG(newSdg);
           }}
+        />
+
+        {/* Impact Score Info Modal */}
+        <ImpactScoreInfoModal 
+          isOpen={showImpactInfo}
+          onClose={() => setShowImpactInfo(false)}
         />
       </PageLayout>
     </Layout>
