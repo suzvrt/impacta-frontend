@@ -40,6 +40,12 @@ export interface CreateProjectData {
   
   // Project Documents
   documents?: CreateDocumentData[];
+  
+  // Promotional Video
+  promotional_video_url?: string;
+  promotional_video_platform?: string;
+  promotional_video_embed_id?: string;
+  promotional_video_description?: string;
 }
 
 export interface CreateMilestoneData {
@@ -89,6 +95,12 @@ export interface ProjectResponse {
   updatedAt: string;
   milestones?: MilestoneResponse[];
   documents?: DocumentResponse[];
+  
+  // Promotional Video
+  promotionalVideoUrl?: string;
+  promotionalVideoPlatform?: string;
+  promotionalVideoEmbedId?: string;
+  promotionalVideoDescription?: string;
 }
 
 export interface MilestoneResponse {

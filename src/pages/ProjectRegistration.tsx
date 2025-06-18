@@ -13,6 +13,7 @@ import {
   BudgetStep,
   MilestoneStep,
   DocumentStep,
+  VideoStep,
   type ProjectFormData,
   type MilestoneFormData,
   type DocumentFormData
@@ -53,7 +54,11 @@ const ProjectRegistration = () => {
     preferred_disbursement_method: 'by_phases',
     disbursement_notes: '',
     milestones: [],
-    documents: []
+    documents: [],
+    promotional_video_url: '',
+    promotional_video_platform: '',
+    promotional_video_embed_id: '',
+    promotional_video_description: ''
   });
 
   // UI state
@@ -62,7 +67,7 @@ const ProjectRegistration = () => {
   const [isSavingDraft, setIsSavingDraft] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const totalSteps = 6;
+  const totalSteps = 7;
 
   // Performance optimization: Convert formData to API format for auto-save
   const apiFormData = useMemo(() => ({
@@ -135,7 +140,11 @@ const ProjectRegistration = () => {
             description: d.description || '',
             is_public: d.isPublic,
             version: d.version
-          })) || []
+          })) || [],
+          promotional_video_url: draft.promotionalVideoUrl || '',
+          promotional_video_platform: draft.promotionalVideoPlatform || '',
+          promotional_video_embed_id: draft.promotionalVideoEmbedId || '',
+          promotional_video_description: draft.promotionalVideoDescription || ''
         });
       }
     } catch (error) {
@@ -653,7 +662,8 @@ const ProjectRegistration = () => {
       'Público-Alvo',
       'Orçamento',
       'Marcos',
-      'Documentos'
+      'Documentos',
+      'Vídeo Promocional'
     ];
 
     return (
@@ -751,6 +761,12 @@ const ProjectRegistration = () => {
             onDocumentChange={handleDocumentChange}
             onAddDocument={addDocument}
             onRemoveDocument={removeDocument}
+          />
+        );
+      case 7:
+        return (
+          <VideoStep
+            {...commonProps}
           />
         );
       default:

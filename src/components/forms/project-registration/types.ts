@@ -39,6 +39,12 @@ export interface ProjectFormData {
   
   // Document Upload
   documents: DocumentFormData[];
+  
+  // Promotional Video
+  promotional_video_url: string;
+  promotional_video_platform: string;
+  promotional_video_embed_id: string;
+  promotional_video_description: string;
 }
 
 export interface MilestoneFormData {
@@ -152,4 +158,9 @@ export const DOCUMENT_TYPES = [
   { value: 'sustainability_plan', label: 'Plano de Sustentabilidade' },
   { value: 'monitoring_plan', label: 'Plano de Monitoramento' },
   { value: 'other', label: 'Outro' },
+];
+
+export const VIDEO_PLATFORMS = [
+  { value: 'youtube', label: 'YouTube' },
+  { value: 'tiktok', label: 'TikTok' }
 ]; 

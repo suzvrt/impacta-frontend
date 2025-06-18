@@ -307,5 +307,51 @@ export const designSystem = {
         count: 'text-navy',
         text: 'text-navy'
       }
+    },
+
+    // Video components - New video card system following design guidelines
+    video: {
+      // Video card container
+      card: {
+        base: 'bg-white rounded-2xl shadow-md border border-navy/20',
+        interactive: 'hover:shadow-lg hover:border-navy/30 transition-all duration-200'
+      },
+      
+      // Video embed containers
+      embed: {
+        youtube: 'aspect-video rounded-lg overflow-hidden bg-gray-100 shadow-sm',
+        tiktok: 'aspect-[9/16] max-w-sm mx-auto rounded-lg overflow-hidden bg-gray-100 shadow-sm',
+        fallback: 'aspect-video rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center shadow-sm'
+      },
+      
+      // Platform badges
+      platform: {
+        youtube: 'bg-navy/15 text-navy border border-navy/20',
+        tiktok: 'bg-gray-200 text-gray-800 border border-gray-300',
+        default: 'bg-gray-200 text-gray-800 border border-gray-300'
+      },
+      
+      // Video titles and metadata
+      title: 'text-lg sm:text-xl md:text-2xl font-semibold text-navy/90 flex items-center gap-2',
+      description: 'text-gray-600 leading-relaxed text-sm sm:text-base',
+      metadata: {
+        label: 'font-semibold mb-2 text-navy-700',
+        link: 'inline-flex items-center gap-2 text-sm text-navy-600 hover:text-navy-800 transition-colors duration-200'
+      },
+      
+      // Video icons and emojis
+      icons: {
+        youtube: '📺',
+        tiktok: '🎵',
+        default: '🎥',
+        external: '🔗'
+      },
+      
+      // Responsive breakpoints for video embeds
+      responsive: {
+        mobile: 'w-full max-w-full',
+        tablet: 'max-w-md mx-auto',
+        desktop: 'max-w-lg mx-auto'
+      }
     }
 }; 

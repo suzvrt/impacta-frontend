@@ -44,6 +44,11 @@ export enum DisbursementMethod {
   OTHER = 'other',
 }
 
+export enum VideoPlatform {
+  YOUTUBE = 'youtube',
+  TIKTOK = 'tiktok',
+}
+
 // Core Project interface matching new backend entity
 export interface Project {
   id: number;
@@ -94,6 +99,12 @@ export interface Project {
   
   // Impact Metrics
   impactScore?: number; // 0-100 calculated impact score
+  
+  // Promotional Video
+  promotionalVideoUrl?: string;
+  promotionalVideoPlatform?: VideoPlatform;
+  promotionalVideoEmbedId?: string;
+  promotionalVideoDescription?: string;
   
   // SDGs (from project_sdgs table)
   sdgs: string[]; // Array of SDG numbers as strings

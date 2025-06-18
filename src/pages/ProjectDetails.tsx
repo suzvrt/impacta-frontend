@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { projectsApi } from '../services/api';
-import type { ProjectWithStats } from '../interfaces/Project';
+import type { ProjectWithStats, VideoPlatform } from '../interfaces/Project';
 import type { BeneficiaryCompany } from '../interfaces/Company';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { Layout } from "../components/layout/Layout";
@@ -15,6 +15,7 @@ import { SDGBadge } from '../components/sdg/SDGBadge';
 import { SDGShowcase } from '../components/sdg/SDGShowcase';
 import { SDGInfoModal } from '../components/modals/SDGInfoModal';
 import { ProjectImagePlaceholder } from '../components/projects/ProjectImagePlaceholder';
+import { VideoCard } from '../components/projects/VideoCard';
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
 import { formatCurrency, formatNumber } from '../utils/formatters';
@@ -152,6 +153,17 @@ export const ProjectDetails = () => {
             {project.executiveSummary}
           </p>
         </Card>
+
+        {/* Video Card - Only show if video exists */}
+        {project.promotionalVideoUrl && project.promotionalVideoPlatform && project.promotionalVideoEmbedId && (
+          <VideoCard
+            videoUrl={project.promotionalVideoUrl}
+            platform={project.promotionalVideoPlatform as VideoPlatform}
+            embedId={project.promotionalVideoEmbedId}
+            description={project.promotionalVideoDescription}
+            className="mb-8"
+          />
+        )}
 
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
