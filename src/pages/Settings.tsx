@@ -11,6 +11,7 @@ import { ProfileSettings } from '../components/profile/ProfileSettings';
 import { designSystem } from '../styles/components';
 import { tokenManager } from '../services/authApi';
 import type { User } from '../interfaces/Auth';
+import { NavigationHeader } from '../components/common/NavigationHeader';
 
 interface SettingsTab {
   id: string;
@@ -30,7 +31,7 @@ export const Settings = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('profile');
+  const [activeTab, setActiveTab] = useState<string>('general');
   const [error] = useState<string | null>(null);
 
   useEffect(() => {
@@ -544,12 +545,27 @@ export const Settings = () => {
     );
   }
 
+  // Navigation actions for the header
+  const navigationActions = [
+    {
+      label: 'Meu Perfil',
+      onClick: () => navigate('/profile'),
+      variant: 'outline' as const,
+    },
+  ];
+
   return (
     <Layout>
       <PageLayout
         title="Configurações"
         subtitle="Gerencie suas preferências e configurações da conta"
       >
+        {/* Navigation Header */}
+        <NavigationHeader
+          showBack={true}
+          actions={navigationActions}
+        />
+
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Settings Navigation */}
           <div className="lg:w-64 flex-shrink-0">

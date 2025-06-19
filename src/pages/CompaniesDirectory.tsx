@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
 import { Card } from '../components/ui/Card';
 import { PageLayout } from '../components/ui/PageLayout';
@@ -8,12 +8,14 @@ import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { SearchBar } from '../components/common/SearchBar';
 import { companiesApi, investorCompaniesApi } from '../services/api';
 import { designSystem } from '../styles/components';
+import { messages } from '../i18n/messages';
 import { 
   BuildingOfficeIcon, 
   GlobeAltIcon, 
   MapPinIcon,
   CalendarIcon
 } from '@heroicons/react/24/outline';
+import { NavigationHeader } from '../components/common/NavigationHeader';
 
 interface CompanyListing {
   id: number;
@@ -34,6 +36,7 @@ interface CompanyListing {
 }
 
 export const CompaniesDirectory = () => {
+  const navigate = useNavigate();
   const [companies, setCompanies] = useState<CompanyListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -108,6 +111,16 @@ export const CompaniesDirectory = () => {
     return new Date(dateString).toLocaleDateString('pt-BR');
   };
 
+  // Helper function to translate company category to Portuguese
+  const getCategoryText = (category: string) => {
+    return messages.company.category[category as keyof typeof messages.company.category] || category;
+  };
+
+  // Helper function to translate company sector to Portuguese
+  const getSectorText = (sector: string) => {
+    return messages.company.sector[sector as keyof typeof messages.company.sector] || sector;
+  };
+
   const getVerificationBadge = (status?: string) => {
     switch (status) {
       case 'verified':
@@ -152,13 +165,28 @@ export const CompaniesDirectory = () => {
     );
   }
 
+  // Navigation actions for the header
+  const navigationActions = [
+    {
+      label: 'Ver Projetos',
+      onClick: () => navigate('/projects'),
+      variant: 'outline' as const,
+    },
+  ];
+
   return (
     <Layout>
-      <PageLayout 
+      <PageLayout
         title="Diretório de Empresas"
-        subtitle="Conheça as organizações beneficiárias e empresas investidoras da nossa plataforma"
+        subtitle="Descubra organizações beneficiárias e empresas investidoras em nossa plataforma"
       >
-        {/* Filters */}
+        {/* Navigation Header */}
+        <NavigationHeader
+          showBack={true}
+          actions={navigationActions}
+        />
+
+        {/* Search and Filter Header */}
         <div className="mb-8">
           <Card>
             <div className="space-y-4">
@@ -234,10 +262,10 @@ export const CompaniesDirectory = () => {
                       getComplianceBadge(company.complianceStatus)
                     }
                     {company.sector && (
-                      <Badge variant="secondary" size="sm">{company.sector}</Badge>
+                      <Badge variant="secondary" size="sm">{getSectorText(company.sector)}</Badge>
                     )}
                     {company.category && (
-                      <Badge variant="secondary" size="sm">{company.category}</Badge>
+                      <Badge variant="secondary" size="sm">{getCategoryText(company.category)}</Badge>
                     )}
                   </div>
 

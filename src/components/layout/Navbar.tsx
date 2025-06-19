@@ -235,8 +235,8 @@ export const Navbar = () => {
                         className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 divide-y divide-gray-100 z-50"
                       >
                         <div className="px-4 py-3">
-                          <p className="text-sm font-medium text-gray-900">{user.name}</p>
-                          <p className="text-sm text-gray-500">{user.email}</p>
+                          <p className="text-sm font-medium text-gray-900 truncate">{user.name}</p>
+                          <p className="text-sm text-gray-500 truncate break-all">{user.email}</p>
                           <p className="text-xs text-gray-400 mt-1">{getRoleDisplayName(user.role)}</p>
                         </div>
                         <div className="py-1">

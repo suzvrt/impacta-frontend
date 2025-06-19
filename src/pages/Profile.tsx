@@ -8,6 +8,7 @@ import { Badge } from '../components/ui/Badge';
 import { Input } from '../components/ui/Input';
 import { Textarea } from '../components/ui/Textarea';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { NavigationHeader } from '../components/common/NavigationHeader';
 import { Alert } from '../components/ui/Alert';
 import { designSystem } from '../styles/components';
 import { tokenManager } from '../services/authApi';
@@ -166,12 +167,42 @@ export const Profile = () => {
 
   const { user, company } = profileData;
 
+  // Navigation actions for the header
+  const navigationActions = [
+    {
+      label: 'Configurações',
+      onClick: () => navigate('/settings'),
+      variant: 'outline' as const,
+    },
+  ];
+
+  // Add dashboard action based on user role
+  if (user.role === 'company') {
+    navigationActions.push({
+      label: 'Dashboard',
+      onClick: () => navigate('/beneficiary/dashboard'),
+      variant: 'outline' as const,
+    });
+  } else if (user.role === 'investor_company') {
+    navigationActions.push({
+      label: 'Dashboard',
+      onClick: () => navigate('/investor/dashboard'),
+      variant: 'outline' as const,
+    });
+  }
+
   return (
     <Layout>
       <PageLayout
         title="Meu Perfil"
         subtitle="Gerencie suas informações pessoais e da empresa"
       >
+        {/* Navigation Header */}
+        <NavigationHeader
+          showBack={true}
+          actions={navigationActions}
+        />
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* User Information Card */}
           <div className="lg:col-span-1">

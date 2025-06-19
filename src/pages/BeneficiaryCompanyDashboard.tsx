@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { NavigationHeader } from '../components/common/NavigationHeader';
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
 import { authService, tokenManager } from '../services/authApi';
@@ -36,6 +37,7 @@ interface ProjectSummary {
 }
 
 export const BeneficiaryCompanyDashboard = () => {
+  const navigate = useNavigate();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [recentInvestments, setRecentInvestments] = useState<RecentInvestment[]>([]);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
@@ -120,8 +122,28 @@ export const BeneficiaryCompanyDashboard = () => {
     );
   }
 
+  // Navigation actions for the header
+  const navigationActions = [
+    {
+      label: 'Criar Projeto',
+      onClick: () => navigate('/projects/new'),
+      variant: 'primary' as const,
+    },
+    {
+      label: 'Meus Rascunhos',
+      onClick: () => navigate('/projects/drafts'),
+      variant: 'outline' as const,
+    },
+  ];
+
   return (
     <div className={designSystem.container}>
+      {/* Navigation Header */}
+      <NavigationHeader
+        showBack={true}
+        actions={navigationActions}
+      />
+
       {/* Header */}
       <div className={designSystem.section}>
         <div className="flex justify-between items-start">

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
 import { ProjectCard } from '../components/projects/ProjectCard';
 import { SearchBar } from '../components/common/SearchBar';
@@ -11,8 +12,10 @@ import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
 import type { ProjectWithLegacy } from '../interfaces/Project';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { NavigationHeader } from '../components/common/NavigationHeader';
 
 export const ProjectsMarketplace = () => {
+  const navigate = useNavigate();
   const [projects, setProjects] = useState<ProjectWithLegacy[]>([]);
   const [filteredProjects, setFilteredProjects] = useState<ProjectWithLegacy[]>([]);
   const [loading, setLoading] = useState(true);
@@ -207,12 +210,27 @@ export const ProjectsMarketplace = () => {
     );
   }
 
+  // Navigation actions for the header
+  const navigationActions = [
+    {
+      label: 'Ver Empresas',
+      onClick: () => navigate('/companies'),
+      variant: 'outline' as const,
+    },
+  ];
+
   return (
     <Layout>
       <PageLayout
         title={messages.marketplace.title}
         subtitle={messages.marketplace.subtitle}
       >
+        {/* Navigation Header */}
+        <NavigationHeader
+          showBack={true}
+          actions={navigationActions}
+        />
+
         <div className="space-y-6">
           {/* Search and Filters */}
           <Card className="space-y-4">

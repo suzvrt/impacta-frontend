@@ -580,6 +580,14 @@ export const messages = {
         cooperative: 'Cooperativa',
         other: 'Outro'
       },
+      sectors: {
+        'Impact Investing': 'Investimento de Impacto',
+        'Environmental NGO': 'ONG Ambiental',
+        'Sustainable Agriculture': 'Agricultura Sustentável',
+        'Social Inclusion': 'Inclusão Social',
+        'Special Education and Social Inclusion': 'Educação Especial e Inclusão Social',
+        'Philanthropy': 'Filantropia'
+      },
       sdgs: {
         1: '1 - Erradicação da Pobreza',
         2: '2 - Fome Zero e Agricultura Sustentável',
@@ -983,6 +991,14 @@ export const messages = {
       social_enterprise: 'Empresa Social',
       cooperative: 'Cooperativa',
       other: 'Outro'
+    },
+    sector: {
+      'Impact Investing': 'Investimento de Impacto',
+      'Environmental NGO': 'ONG Ambiental',
+      'Sustainable Agriculture': 'Agricultura Sustentável',
+      'Social Inclusion': 'Inclusão Social',
+      'Special Education and Social Inclusion': 'Educação Especial e Inclusão Social',
+      'Philanthropy': 'Filantropia'
     },
     verificationStatus: {
       pending: 'Pendente',

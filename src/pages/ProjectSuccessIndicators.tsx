@@ -110,7 +110,7 @@ const ProjectSuccessIndicators: React.FC = () => {
           {/* Success Indicators Manager */}
           <div className="bg-white rounded-lg shadow p-6">
             <SuccessIndicatorsManager 
-              projectId={parseInt(projectId)}
+              projectId={parseInt(projectId) || 0}
               isEditable={true}
               showProgress={true}
             />

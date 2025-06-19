@@ -353,5 +353,35 @@ export const designSystem = {
         tablet: 'max-w-md mx-auto',
         desktop: 'max-w-lg mx-auto'
       }
+    },
+
+    // Navigation Components
+    navigation: {
+      // Navigation Header container
+      header: {
+        base: 'flex items-center justify-between mb-6',
+        responsive: 'flex-col sm:flex-row gap-4 sm:gap-0',
+        compact: 'mb-4'
+      },
+      
+      // Navigation button group (left side)
+      buttonGroup: {
+        base: 'flex items-center',
+        responsive: 'flex-wrap gap-2 sm:gap-4',
+        stacked: 'flex-col space-y-2 space-x-0'
+      },
+      
+      // Action button group (right side)
+      actionGroup: {
+        base: 'flex space-x-3',
+        responsive: 'flex-wrap gap-2 sm:gap-3',
+        stacked: 'flex-col space-y-2 space-x-0'
+      },
+      
+      // Navigation buttons
+      backButton: {
+        base: 'flex items-center space-x-2 text-gray-600 hover:text-gray-900',
+        hover: 'transition-colors duration-200'
+      }
     }
 }; 

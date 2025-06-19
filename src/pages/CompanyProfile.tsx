@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { companiesApi } from '../services/api';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { Layout } from "../components/layout/Layout";
 import { Card } from '../components/ui/Card';
 import { PageLayout } from '../components/ui/PageLayout';
-
+import { NavigationHeader } from '../components/common/NavigationHeader';
 import { Badge } from '../components/ui/Badge';
 import { SDGBadge } from '../components/sdg/SDGBadge';
 import { designSystem } from '../styles/components';
 import { formatCurrency, formatNumber } from '../utils/formatters';
+import { messages } from '../i18n/messages';
 import { 
   BuildingOfficeIcon, 
   GlobeAltIcon, 
@@ -88,6 +89,7 @@ interface CompanyProfileData {
 
 export const CompanyProfile = () => {
   const { type, id } = useParams<{ type: 'beneficiary' | 'investor'; id: string }>();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState<CompanyProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -98,7 +100,13 @@ export const CompanyProfile = () => {
 
       try {
         setLoading(true);
-        const profileData = await companiesApi.getPublicProfile(parseInt(id, 10), type);
+        const parsedId = parseInt(id, 10);
+        if (isNaN(parsedId) || parsedId <= 0) {
+          setError('ID da empresa inválido');
+          return;
+        }
+        
+        const profileData = await companiesApi.getPublicProfile(parsedId, type);
         if (profileData) {
           setProfile(profileData);
         } else {
@@ -117,6 +125,21 @@ export const CompanyProfile = () => {
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('pt-BR');
+  };
+
+  // Helper function to translate project status to Portuguese
+  const getProjectStatusText = (status: string) => {
+    return messages.projectDetails.status[status as keyof typeof messages.projectDetails.status] || status;
+  };
+
+  // Helper function to translate company category to Portuguese
+  const getCategoryText = (category: string) => {
+    return messages.company.category[category as keyof typeof messages.company.category] || category;
+  };
+
+  // Helper function to translate company sector to Portuguese
+  const getSectorText = (sector: string) => {
+    return messages.company.sector[sector as keyof typeof messages.company.sector] || sector;
   };
 
   const getVerificationBadge = (status?: string) => {
@@ -163,9 +186,29 @@ export const CompanyProfile = () => {
     );
   }
 
+  // Navigation actions for the header
+  const navigationActions = [
+    {
+      label: 'Ver Todas as Empresas',
+      onClick: () => navigate('/companies'),
+      variant: 'outline' as const,
+    },
+    {
+      label: 'Ver Projetos',
+      onClick: () => navigate('/projects'),
+      variant: 'outline' as const,
+    },
+  ];
+
   return (
     <Layout>
       <PageLayout title={profile.name}>
+        {/* Navigation Header */}
+        <NavigationHeader
+          showBack={true}
+          actions={navigationActions}
+        />
+
         {/* Hero Section */}
         <div className="bg-gradient-to-r from-primary-600 to-primary-800 rounded-xl p-8 mb-8 text-white">
           <div className="flex items-start justify-between">
@@ -188,7 +231,7 @@ export const CompanyProfile = () => {
                   getComplianceBadge(profile.complianceStatus)
                 }
                 {profile.sector && (
-                  <Badge variant="secondary" size="sm">{profile.sector}</Badge>
+                  <Badge variant="secondary" size="sm">{getSectorText(profile.sector)}</Badge>
                 )}
               </div>
 
@@ -391,7 +434,7 @@ export const CompanyProfile = () => {
                           variant={project.status === 'active' ? 'success' : 'secondary'} 
                           size="sm"
                         >
-                          {project.status === 'active' ? 'Ativo' : project.status}
+                          {getProjectStatusText(project.status)}
                         </Badge>
                       </div>
                       <p className="text-gray-600 mb-3">{project.description}</p>
@@ -442,7 +485,7 @@ export const CompanyProfile = () => {
                           variant={investment.status === 'active' ? 'success' : 'secondary'} 
                           size="sm"
                         >
-                          {investment.status === 'active' ? 'Ativo' : investment.status}
+                          {getProjectStatusText(investment.status)}
                         </Badge>
                       </div>
                       <div className="flex justify-between items-center">
@@ -483,7 +526,7 @@ export const CompanyProfile = () => {
               {profile.category && (
                 <div>
                   <span className="font-medium">Categoria:</span>
-                  <span className="ml-2">{profile.category}</span>
+                  <span className="ml-2">{getCategoryText(profile.category)}</span>
                 </div>
               )}
               {profile.region && (

@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { NavigationHeader } from '../components/common/NavigationHeader';
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
 import { authService, tokenManager } from '../services/authApi';
@@ -24,6 +25,7 @@ interface RecentInvestment {
 }
 
 export const InvestorDashboard = () => {
+  const navigate = useNavigate();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [recentInvestments, setRecentInvestments] = useState<RecentInvestment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -90,8 +92,23 @@ export const InvestorDashboard = () => {
     );
   }
 
+  // Navigation actions for the header
+  const navigationActions = [
+    {
+      label: 'Explorar Projetos',
+      onClick: () => navigate('/projects'),
+      variant: 'primary' as const,
+    },
+  ];
+
   return (
     <div className={designSystem.container}>
+      {/* Navigation Header */}
+      <NavigationHeader
+        showBack={true}
+        actions={navigationActions}
+      />
+
       {/* Header */}
       <div className={designSystem.section}>
         <div className="flex justify-between items-start">
@@ -294,14 +311,14 @@ export const InvestorDashboard = () => {
           <Card className="p-6 text-center hover:shadow-brand-lg transition-all duration-200">
             <div className={`${designSystem.dashboard.statIcon} bg-success-100 text-success-600 mx-auto`}>
               <svg className={designSystem.icon.lg} fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2H6zm1 2a1 1 0 000 2h6a1 1 0 100-2H7zm6 7a1 1 0 01-1 1H8a1 1 0 110-2h4a1 1 0 011 1zm-1 4a1 1 0 100-2H8a1 1 0 100 2h4z" clipRule="evenodd" />
+                <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
               </svg>
             </div>
             <h3 className={`${designSystem.heading.h4} mb-2`}>
-              {messages.investorCompany.analytics.title}
+              {messages.investorCompany.dashboard.impactMetrics}
             </h3>
             <p className={`${designSystem.heading.caption} mb-4`}>
-              {messages.investorCompany.analytics.subtitle}
+              Monitor your social impact
             </p>
             <Button variant="outline" disabled>
               {messages.common.comingSoon}
@@ -311,4 +328,4 @@ export const InvestorDashboard = () => {
       </div>
     </div>
   );
-}; 
+};
