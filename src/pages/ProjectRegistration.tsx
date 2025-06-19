@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useParams } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { designSystem } from '../styles/components';
@@ -13,6 +13,7 @@ import {
   BudgetStep,
   MilestoneStep,
   DocumentStep,
+  ImageUploadStep,
   VideoStep,
   type ProjectFormData,
   type MilestoneFormData,
@@ -22,6 +23,7 @@ import {
 const ProjectRegistration = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { id } = useParams<{ id: string }>();
   
   // Draft functionality
   const { createDraft, updateDraft, submitDraft } = useDrafts();
@@ -55,6 +57,7 @@ const ProjectRegistration = () => {
     disbursement_notes: '',
     milestones: [],
     documents: [],
+    project_images: [],
     promotional_video_url: '',
     promotional_video_platform: '',
     promotional_video_embed_id: '',
@@ -67,7 +70,7 @@ const ProjectRegistration = () => {
   const [isSavingDraft, setIsSavingDraft] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const totalSteps = 7;
+  const totalSteps = 8;
 
   // Performance optimization: Convert formData to API format for auto-save
   const apiFormData = useMemo(() => ({
@@ -85,14 +88,6 @@ const ProjectRegistration = () => {
     updateDraft,
     createDraft
   );
-
-  // Load draft data when component mounts
-  useEffect(() => {
-    const draftId = searchParams.get('draft');
-    if (draftId) {
-      loadDraftData(parseInt(draftId));
-    }
-  }, [searchParams]);
 
   // Memoized callbacks for performance
   const loadDraftData = useCallback(async (draftId: number) => {
@@ -141,6 +136,7 @@ const ProjectRegistration = () => {
             is_public: d.isPublic,
             version: d.version
           })) || [],
+          project_images: [], // Images will be loaded separately after project creation
           promotional_video_url: draft.promotionalVideoUrl || '',
           promotional_video_platform: draft.promotionalVideoPlatform || '',
           promotional_video_embed_id: draft.promotionalVideoEmbedId || '',
@@ -152,6 +148,34 @@ const ProjectRegistration = () => {
       alert('Erro ao carregar rascunho');
     }
   }, []);
+
+  // Load draft data when component mounts
+  useEffect(() => {
+    // Check if we're in edit mode via URL parameter (/projects/:id/edit)
+    if (id) {
+      const parsedId = parseInt(id);
+      if (!isNaN(parsedId) && parsedId > 0) {
+        loadDraftData(parsedId);
+      } else {
+        console.error('Invalid project ID in URL:', id);
+        alert('ID de projeto inválido na URL');
+        navigate('/projects/new');
+      }
+    } else {
+      // Check for draft parameter (?draft=id)
+      const draftId = searchParams.get('draft');
+      if (draftId) {
+        const parsedDraftId = parseInt(draftId);
+        if (!isNaN(parsedDraftId) && parsedDraftId > 0) {
+          loadDraftData(parsedDraftId);
+        } else {
+          console.error('Invalid draft ID in URL parameter:', draftId);
+          alert('ID de rascunho inválido');
+          navigate('/projects/new');
+        }
+      }
+    }
+  }, [id, searchParams, loadDraftData, navigate]);
 
   const handleInputChange = useCallback((field: keyof ProjectFormData, value: string | number | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -468,9 +492,29 @@ const ProjectRegistration = () => {
     return Object.keys(stepErrors).length === 0;
   }, [formData.documents]);
 
+  const validateStep7 = useMemo(() => (): boolean => {
+    const stepErrors: Record<string, string> = {};
+    
+    // Image validation is optional, so just return true for now
+    // Images are validated in the ImageUploadStep component
+
+    setErrors(prev => ({ ...prev, ...stepErrors }));
+    return Object.keys(stepErrors).length === 0;
+  }, [formData.project_images]);
+
+  const validateStep8 = useMemo(() => (): boolean => {
+    const stepErrors: Record<string, string> = {};
+    
+    // Video validation is optional, so just return true for now
+    // Video URL validation happens in the VideoStep component
+
+    setErrors(prev => ({ ...prev, ...stepErrors }));
+    return Object.keys(stepErrors).length === 0;
+  }, [formData.promotional_video_url]);
+
   const validateAllSteps = useCallback((): boolean => {
-    return validateStep1() && validateStep2() && validateStep3() && validateStep4() && validateStep5() && validateStep6();
-  }, [validateStep1, validateStep2, validateStep3, validateStep4, validateStep5, validateStep6]);
+    return validateStep1() && validateStep2() && validateStep3() && validateStep4() && validateStep5() && validateStep6() && validateStep7() && validateStep8();
+  }, [validateStep1, validateStep2, validateStep3, validateStep4, validateStep5, validateStep6, validateStep7, validateStep8]);
 
   const getFieldsForStep = useCallback((step: number): string[] => {
     switch (step) {
@@ -480,6 +524,8 @@ const ProjectRegistration = () => {
       case 4: return ['total_amount_requested', 'preferred_disbursement_method'];
       case 5: return ['milestones'];
       case 6: return ['documents'];
+      case 7: return ['project_images'];
+      case 8: return ['promotional_video_url'];
       default: return [];
     }
   }, []);
@@ -492,7 +538,7 @@ const ProjectRegistration = () => {
   // Navigation handlers
   const handleNext = useCallback(() => {
     // Validate current step
-    const stepValidators = [null, validateStep1, validateStep2, validateStep3, validateStep4, validateStep5, validateStep6];
+    const stepValidators = [null, validateStep1, validateStep2, validateStep3, validateStep4, validateStep5, validateStep6, validateStep7, validateStep8];
     const isValid = stepValidators[currentStep]?.() ?? true;
     
     if (isValid) {
@@ -508,7 +554,7 @@ const ProjectRegistration = () => {
         return newTouched;
       });
     }
-  }, [currentStep, totalSteps, validateStep1, validateStep2, validateStep3, validateStep4, validateStep5, validateStep6, getFieldsForStep]);
+  }, [currentStep, totalSteps, validateStep1, validateStep2, validateStep3, validateStep4, validateStep5, validateStep6, validateStep7, validateStep8, getFieldsForStep]);
 
   const handlePrevious = useCallback(() => {
     setCurrentStep(prev => Math.max(prev - 1, 1));
@@ -616,11 +662,65 @@ const ProjectRegistration = () => {
           description: d.description || undefined,
           is_public: d.is_public,
           version: d.version
-        }))
+        })),
+        
+        // Promotional Video
+        promotional_video_url: formData.promotional_video_url || undefined,
+        promotional_video_platform: formData.promotional_video_platform || undefined,
+        promotional_video_embed_id: formData.promotional_video_embed_id || undefined,
+        promotional_video_description: formData.promotional_video_description || undefined
       };
 
       console.log('🚀 Sending project data:', submitData);
-      await projectApi.create(submitData);
+      const createdProject = await projectApi.create(submitData);
+      
+      // Upload images if any
+      if (formData.project_images && formData.project_images.length > 0) {
+        try {
+          console.log('📸 Uploading project images...');
+          const imageFiles = formData.project_images.map(img => img.file);
+          const imageData = formData.project_images.map(img => ({
+            altText: img.altText,
+            isPrimary: img.isPrimary,
+          }));
+          
+          const uploadedImages = await projectApi.images.upload(createdProject.id, imageFiles, imageData);
+          console.log('✅ Images uploaded successfully:', uploadedImages);
+        } catch (imageError) {
+          console.error('Error uploading images:', imageError);
+          // Don't fail the whole submission if image upload fails
+          alert('Projeto criado com sucesso, mas houve um erro ao enviar algumas imagens. Você pode adicioná-las posteriormente.');
+        }
+      }
+
+      // Upload documents if any
+      if (formData.documents && formData.documents.length > 0) {
+        try {
+          console.log('📄 Uploading project documents...');
+          const documentsWithFiles = formData.documents.filter(doc => doc.file);
+          
+          for (const document of documentsWithFiles) {
+            if (document.file) {
+              const documentData = {
+                document_name: document.document_name,
+                document_type: document.document_type,
+                description: document.description,
+                is_public: document.is_public,
+                version: document.version,
+              };
+              
+              await projectApi.documents.upload(createdProject.id, document.file, documentData);
+            }
+          }
+          
+          console.log('✅ Documents uploaded successfully');
+        } catch (documentError) {
+          console.error('Error uploading documents:', documentError);
+          // Don't fail the whole submission if document upload fails
+          alert('Projeto criado com sucesso, mas houve um erro ao enviar alguns documentos. Você pode adicioná-los posteriormente.');
+        }
+      }
+      
       alert(messages.projectRegistration.success.projectRegistered);
       navigate('/my-projects');
     } catch (error: any) {
@@ -663,6 +763,7 @@ const ProjectRegistration = () => {
       'Orçamento',
       'Marcos',
       'Documentos',
+      'Imagens',
       'Vídeo Promocional'
     ];
 
@@ -764,6 +865,12 @@ const ProjectRegistration = () => {
           />
         );
       case 7:
+        return (
+          <ImageUploadStep
+            {...commonProps}
+          />
+        );
+      case 8:
         return (
           <VideoStep
             {...commonProps}

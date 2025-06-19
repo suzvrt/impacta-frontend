@@ -1,4 +1,5 @@
 import { apiClient } from '../config/apiClient';
+import type { DocumentResponse } from './projectApi';
 
 // Types for moderation data
 export interface ModerationProject {
@@ -23,6 +24,7 @@ export interface ModerationProject {
   latestActionAt?: string;
   latestNotes?: string;
   totalModerationActions: number;
+  documents?: DocumentResponse[];
 }
 
 export interface ModerationStats {

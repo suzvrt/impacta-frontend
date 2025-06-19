@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { PageLayout } from '../components/ui/PageLayout';
 import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
+import { DocumentCard } from '../components/projects/DocumentCard';
 import { messages } from '../i18n/messages';
 import { 
   moderationApi, 
@@ -366,13 +367,21 @@ export const ProjectReview = () => {
   }, [id]);
 
   const loadProjectData = async () => {
+    if (!id) return;
+    
     try {
       setLoading(true);
       setError(null);
       
+      const parsedId = Number(id);
+      if (isNaN(parsedId) || parsedId <= 0) {
+        setError('ID de projeto inválido');
+        return;
+      }
+      
       const [projectData, historyData] = await Promise.all([
-        moderationApi.getProjectForReview(Number(id)),
-        moderationApi.getProjectModerationHistory(Number(id))
+        moderationApi.getProjectForReview(parsedId),
+        moderationApi.getProjectModerationHistory(parsedId)
       ]);
       
       setProject(projectData);
@@ -492,6 +501,11 @@ export const ProjectReview = () => {
     return colors[priority] || 'bg-gray-100 text-gray-800';
   };
 
+  // Helper function to translate project status to Portuguese
+  const getProjectStatusText = (status: string) => {
+    return messages.projectDetails.status[status as keyof typeof messages.projectDetails.status] || status;
+  };
+
   return (
     <PageLayout title="Revisão do Projeto" subtitle={project.projectName}>
       <div className="max-w-6xl mx-auto">
@@ -523,7 +537,7 @@ export const ProjectReview = () => {
           </div>
           <div className="flex space-x-3">
             <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(project.status)}`}>
-              {project.status.replace('_', ' ').toUpperCase()}
+              {getProjectStatusText(project.status)}
             </span>
             <span className={`px-3 py-1 rounded-full text-sm font-medium ${getPriorityColor(project.moderationPriority)}`}>
               {project.moderationPriority.toUpperCase()}
@@ -587,6 +601,14 @@ export const ProjectReview = () => {
                 )}
               </div>
             </div>
+
+            {/* Project Documents - Only show if documents exist */}
+            {project.documents && project.documents.length > 0 && (
+              <DocumentCard 
+                documents={project.documents}
+                className="bg-white rounded-lg shadow"
+              />
+            )}
 
             {/* Action Buttons */}
             <div className="bg-white rounded-lg shadow p-6">

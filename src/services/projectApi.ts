@@ -96,6 +96,11 @@ export interface ProjectResponse {
   milestones?: MilestoneResponse[];
   documents?: DocumentResponse[];
   
+  // Project Images
+  images?: ProjectImageResponse[];
+  imageUrl?: string; // Legacy field for backward compatibility (primary image URL)
+  primaryImageUrl?: string; // Computed from primary image
+  
   // Promotional Video
   promotionalVideoUrl?: string;
   promotionalVideoPlatform?: string;
@@ -131,6 +136,30 @@ export interface DocumentResponse {
   description?: string;
   version: string;
   uploadedAt: string;
+}
+
+// Image-related interfaces
+export interface ProjectImageResponse {
+  id: number;
+  projectId: number;
+  filename: string;
+  originalFilename: string;
+  url: string;
+  altText?: string;
+  fileSizeBytes: number;
+  mimeType: string;
+  widthPx: number;
+  heightPx: number;
+  isPrimary: boolean;
+  displayOrder?: number;
+  uploadedBy: number;
+  uploadedAt: string;
+}
+
+export interface ImageUploadData {
+  altText?: string;
+  isPrimary?: boolean;
+  displayOrder?: number;
 }
 
 export const projectApi = {
@@ -279,6 +308,124 @@ export const projectApi = {
     delete: async (projectId: number, documentId: number): Promise<{ message: string }> => {
       const response = await api.delete<{ message: string }>(`/projects/${projectId}/documents/${documentId}`);
       return response.data;
+    },
+  },
+
+  // Image Management Methods
+  images: {
+    /**
+     * Upload images for a project
+     */
+    upload: async (
+      projectId: number, 
+      files: File[], 
+      imageData: ImageUploadData[] = []
+    ): Promise<ProjectImageResponse[]> => {
+      const formData = new FormData();
+      
+      // Add files
+      files.forEach((file) => {
+        formData.append('images', file);
+      });
+      
+      // Add metadata for each image
+      imageData.forEach((data, index) => {
+        if (data.altText) {
+          formData.append(`altText_${index}`, data.altText);
+        }
+        if (data.isPrimary !== undefined) {
+          formData.append(`isPrimary_${index}`, data.isPrimary.toString());
+        }
+        if (data.displayOrder !== undefined) {
+          formData.append(`displayOrder_${index}`, data.displayOrder.toString());
+        }
+      });
+      
+      const response = await api.post<ProjectImageResponse[]>(
+        `/projects/${projectId}/images/upload`,
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        }
+      );
+      return response.data;
+    },
+
+    /**
+     * Get all images for a project
+     */
+    getAll: async (projectId: number): Promise<ProjectImageResponse[]> => {
+      const response = await api.get<ProjectImageResponse[]>(`/projects/${projectId}/images`);
+      return response.data;
+    },
+
+    /**
+     * Get a specific image
+     */
+    getById: async (projectId: number, imageId: number): Promise<ProjectImageResponse> => {
+      const response = await api.get<ProjectImageResponse>(`/projects/${projectId}/images/${imageId}`);
+      return response.data;
+    },
+
+    /**
+     * Update image metadata
+     */
+    update: async (
+      projectId: number, 
+      imageId: number, 
+      updateData: Partial<ImageUploadData>
+    ): Promise<ProjectImageResponse> => {
+      const response = await api.put<ProjectImageResponse>(
+        `/projects/${projectId}/images/${imageId}`,
+        updateData
+      );
+      return response.data;
+    },
+
+    /**
+     * Delete an image
+     */
+    delete: async (projectId: number, imageId: number): Promise<{ message: string }> => {
+      const response = await api.delete<{ message: string }>(`/projects/${projectId}/images/${imageId}`);
+      return response.data;
+    },
+
+    /**
+     * Set image as primary
+     */
+    setPrimary: async (projectId: number, imageId: number): Promise<ProjectImageResponse> => {
+      const response = await api.put<ProjectImageResponse>(
+        `/projects/${projectId}/images/${imageId}/primary`
+      );
+      return response.data;
+    },
+
+    /**
+     * Reorder images
+     */
+    reorder: async (
+      projectId: number, 
+      imageOrders: { imageId: number; displayOrder: number }[]
+    ): Promise<ProjectImageResponse[]> => {
+      const response = await api.put<ProjectImageResponse[]>(
+        `/projects/${projectId}/images/reorder`,
+        { imageOrders }
+      );
+      return response.data;
+    },
+
+    /**
+     * Get primary image URL
+     */
+    getPrimaryUrl: async (projectId: number): Promise<string | null> => {
+      try {
+        const response = await api.get<{ url: string }>(`/projects/${projectId}/images/primary/url`);
+        return response.data.url;
+      } catch (error) {
+        return null;
+      }
     },
   },
 }; 

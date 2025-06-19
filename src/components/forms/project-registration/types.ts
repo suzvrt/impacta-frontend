@@ -40,6 +40,9 @@ export interface ProjectFormData {
   // Document Upload
   documents: DocumentFormData[];
   
+  // Project Images
+  project_images: ImageFormData[];
+  
   // Promotional Video
   promotional_video_url: string;
   promotional_video_platform: string;
@@ -62,6 +65,13 @@ export interface DocumentFormData {
   is_public: boolean;
   version: string;
   file?: File;
+}
+
+export interface ImageFormData {
+  file: File;
+  id: string;
+  altText: string;
+  isPrimary: boolean;
 }
 
 // Shared props interface for step components

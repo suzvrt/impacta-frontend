@@ -4,6 +4,7 @@ export { TargetAudienceStep } from './TargetAudienceStep';
 export { BudgetStep } from './BudgetStep';
 export { MilestoneStep } from './MilestoneStep';
 export { DocumentStep } from './DocumentStep';
+export { ImageUploadStep } from './ImageUploadStep';
 export { VideoStep } from './VideoStep';
 export { FieldError } from './FieldError';
 export * from './types'; 

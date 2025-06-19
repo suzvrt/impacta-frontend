@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { projectsApi } from '../services/api';
 import type { ProjectWithStats, VideoPlatform } from '../interfaces/Project';
 import type { BeneficiaryCompany } from '../interfaces/Company';
+import type { User } from '../interfaces/Auth';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { Layout } from "../components/layout/Layout";
 import { Card } from '../components/ui/Card';
 import { PageLayout } from '../components/ui/PageLayout';
 import { Button } from '../components/ui/Button';
+import { NavigationHeader } from '../components/common/NavigationHeader';
 import { Badge } from '../components/ui/Badge';
 import { ImpactScoreBar } from '../components/ui/ImpactScoreBar';
 import { ImpactScoreInfoModal } from '../components/modals/ImpactScoreInfoModal';
@@ -16,19 +18,23 @@ import { SDGShowcase } from '../components/sdg/SDGShowcase';
 import { SDGInfoModal } from '../components/modals/SDGInfoModal';
 import { ProjectImagePlaceholder } from '../components/projects/ProjectImagePlaceholder';
 import { VideoCard } from '../components/projects/VideoCard';
+import { DocumentCard } from '../components/projects/DocumentCard';
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
 import { formatCurrency, formatNumber } from '../utils/formatters';
 import { calculateTemporaryImpactScore, getImpactScoreLabel } from '../utils/impactScore';
+import { tokenManager } from '../services/authApi';
 
 export const ProjectDetails = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [project, setProject] = useState<ProjectWithStats | null>(null);
   const [company, setCompany] = useState<BeneficiaryCompany | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedSDG, setSelectedSDG] = useState<number | null>(null);
   const [showImpactInfo, setShowImpactInfo] = useState(false);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   // Calculate temporary impact score for testing
   const impactScore = project ? calculateTemporaryImpactScore(project) : 0;
@@ -36,23 +42,34 @@ export const ProjectDetails = () => {
   useEffect(() => {
     const fetchProjectDetails = async () => {
       if (!id) return;
-
+      
+      setLoading(true);
       try {
-        setLoading(true);
-        const response = await projectsApi.getById(parseInt(id, 10));
+        const parsedId = parseInt(id);
+        if (isNaN(parsedId) || parsedId <= 0) {
+          setError('ID de projeto inválido');
+          return;
+        }
+        
+        const response = await projectsApi.getById(parsedId);
+        
         if (response) {
           setProject(response.project);
           setCompany(response.company);
         } else {
-          setError(messages.projectDetails.projectNotFound);
+          setError('Projeto não encontrado');
         }
-      } catch (err) {
-        setError(messages.projectDetails.failedToLoad);
+      } catch (err: any) {
         console.error('Error fetching project details:', err);
+        setError('Erro ao carregar detalhes do projeto');
       } finally {
         setLoading(false);
       }
     };
+
+    // Check current user authentication
+    const user = tokenManager.getUserData();
+    setCurrentUser(user);
 
     fetchProjectDetails();
   }, [id]);
@@ -92,6 +109,31 @@ export const ProjectDetails = () => {
     return new Date(dateString).toLocaleDateString('pt-BR');
   };
 
+  // Check if current user can edit this project
+  const canEditProject = () => {
+    if (!currentUser || !project) return false;
+    
+    // Admins and super admins can edit any project
+    if (currentUser.role === 'admin' || currentUser.role === 'super_admin') {
+      return true;
+    }
+    
+    // Company users can only edit their own draft projects
+    if (currentUser.role === 'company') {
+      return project.beneficiaryCompanyId === currentUser.companyId && 
+             project.status === 'draft';
+    }
+    
+    return false;
+  };
+
+  // Handle edit button click
+  const handleEditProject = () => {
+    if (project && canEditProject()) {
+      navigate(`/projects/${project.id}/edit`);
+    }
+  };
+
   if (loading) {
     return (
       <Layout>
@@ -116,15 +158,39 @@ export const ProjectDetails = () => {
     );
   }
 
+  // Navigation actions for the header
+  const navigationActions = [
+    {
+      label: 'Ver Todos os Projetos',
+      onClick: () => navigate('/projects'),
+      variant: 'outline' as const,
+    },
+  ];
+
+  // Add edit action if user can edit this project
+  if (canEditProject()) {
+    navigationActions.push({
+      label: 'Editar Projeto',
+      onClick: handleEditProject,
+      variant: 'outline' as const,
+    });
+  }
+
   return (
     <Layout>
       <PageLayout
         title={project.name}
       >
+        {/* Navigation Header */}
+        <NavigationHeader
+          showBack={true}
+          actions={navigationActions}
+        />
+
         {/* Hero Section */}
         <div className="relative rounded-xl overflow-hidden mb-8">
           <ProjectImagePlaceholder
-            src={project.imageUrl}
+            src={project.imageUrl || project.primaryImageUrl}
             alt={project.name}
             projectName={project.name}
             size="lg"
@@ -139,6 +205,12 @@ export const ProjectDetails = () => {
                 <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(project.status)}`}>
                   {getStatusText(project.status)}
                 </span>
+                {/* Draft Status Indicator */}
+                {project.status === 'draft' && canEditProject() && (
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-200">
+                    📝 Rascunho - Editável
+                  </span>
+                )}
               </div>
               <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">{project.name}</h1>
               <p className="text-white/90 text-lg">{project.projectCity}, {project.projectState}</p>
@@ -148,11 +220,73 @@ export const ProjectDetails = () => {
 
         {/* Executive Summary */}
         <Card className="mb-8">
-          <h2 className={`${designSystem.heading.h2} mb-4`}>{messages.projectDetails.executiveSummary}</h2>
+          <div className="flex items-start justify-between mb-4">
+            <h2 className={designSystem.heading.h2}>{messages.projectDetails.executiveSummary}</h2>
+            {canEditProject() && (
+              <Button
+                onClick={handleEditProject}
+                variant="secondary"
+                size="small"
+                className="flex items-center gap-2"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                Editar
+              </Button>
+            )}
+          </div>
           <p className={`${designSystem.heading.body} text-lg leading-relaxed`}>
             {project.executiveSummary}
           </p>
+          {canEditProject() && project.status === 'draft' && (
+            <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span className="text-sm font-medium text-blue-800">Projeto em Rascunho</span>
+              </div>
+              <p className="text-sm text-blue-700">
+                Este projeto ainda está em rascunho. Você pode editá-lo e submetê-lo para avaliação quando estiver pronto.
+              </p>
+              <Button
+                onClick={handleEditProject}
+                variant="primary"
+                size="small"
+                className="mt-3"
+              >
+                Continuar Editando
+              </Button>
+            </div>
+          )}
         </Card>
+
+        {/* Project Images Gallery - Only show if images exist */}
+        {project.images && project.images.length > 1 && (
+          <Card className="mb-8">
+            <h3 className={`${designSystem.heading.h3} mb-4`}>Galeria de Imagens</h3>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {project.images
+                .filter(image => !image.isPrimary) // Don't show primary image again
+                .map((image, index) => (
+                  <div key={image.id} className="aspect-video bg-gray-100 rounded-lg overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow">
+                    <img
+                      src={image.url}
+                      alt={image.altText || `Imagem do projeto ${index + 1}`}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                      loading="lazy"
+                    />
+                  </div>
+                ))}
+            </div>
+            {project.images.length > 5 && (
+              <p className="text-sm text-gray-600 mt-4 text-center">
+                Mostrando {Math.min(project.images.length - 1, 8)} de {project.images.length - 1} imagens adicionais
+              </p>
+            )}
+          </Card>
+        )}
 
         {/* Video Card - Only show if video exists */}
         {project.promotionalVideoUrl && project.promotionalVideoPlatform && project.promotionalVideoEmbedId && (
@@ -279,6 +413,14 @@ export const ProjectDetails = () => {
             {project.methodology}
           </p>
         </Card>
+
+        {/* Documents - Only show if documents exist */}
+        {project.documents && project.documents.length > 0 && (
+          <DocumentCard 
+            documents={project.documents}
+            className="mb-8"
+          />
+        )}
 
         {/* Timeline and Indicators Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">

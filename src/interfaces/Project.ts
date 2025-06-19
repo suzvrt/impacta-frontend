@@ -49,6 +49,9 @@ export enum VideoPlatform {
   TIKTOK = 'tiktok',
 }
 
+// Import from API types
+import type { ProjectImageResponse, DocumentResponse } from '../services/projectApi';
+
 // Core Project interface matching new backend entity
 export interface Project {
   id: number;
@@ -105,6 +108,13 @@ export interface Project {
   promotionalVideoPlatform?: VideoPlatform;
   promotionalVideoEmbedId?: string;
   promotionalVideoDescription?: string;
+  
+  // Project Images
+  images?: ProjectImageResponse[];
+  primaryImageUrl?: string; // Computed from primary image
+  
+  // Project Documents
+  documents?: DocumentResponse[];
   
   // SDGs (from project_sdgs table)
   sdgs: string[]; // Array of SDG numbers as strings

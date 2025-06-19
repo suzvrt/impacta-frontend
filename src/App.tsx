@@ -43,10 +43,11 @@ export const App = () => {
         <Route path="/register/investor-company" element={<GuestOnlyRoute><InvestorCompanyRegistration /></GuestOnlyRoute>} />
         <Route path="/projects" element={<ProjectsMarketplace />} />
         <Route path="/projects/:id" element={<ProjectDetails />} />
-        <Route path="/projects/new" element={<ProjectRegistration />} />
+        <Route path="/projects/:id/edit" element={<ProtectedRoute><ProjectRegistration /></ProtectedRoute>} />
+        <Route path="/projects/new" element={<ProtectedRoute><ProjectRegistration /></ProtectedRoute>} />
         <Route path="/companies" element={<CompaniesDirectory />} />
         <Route path="/companies/:type/:id" element={<CompanyProfile />} />
-        <Route path="/project-registration" element={<ProjectRegistration />} />
+        <Route path="/project-registration" element={<ProtectedRoute><ProjectRegistration /></ProtectedRoute>} />
         <Route path="/my-drafts" element={<MyDrafts />} />
         <Route path="/investor/dashboard" element={<InvestorDashboard />} />
         <Route path="/beneficiary/dashboard" element={<BeneficiaryCompanyDashboard />} />

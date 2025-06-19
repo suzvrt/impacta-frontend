@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DraftManager } from '../components/business/DraftManager';
 import { Button } from '../components/ui/Button';
+import { NavigationHeader } from '../components/common/NavigationHeader';
 import { messages } from '../i18n/messages';
 
 
@@ -15,6 +16,11 @@ const MyDrafts: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="container mx-auto px-4 py-8">
+        {/* Navigation Header */}
+        <NavigationHeader
+          showBack={true}
+        />
+
         {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <div>

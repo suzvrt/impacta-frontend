@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { Input } from '../../ui/Input';
 import { Textarea } from '../../ui/Textarea';
 import { Select } from '../../ui/Select';
@@ -8,186 +8,456 @@ import { designSystem } from '../../../styles/components';
 import { FieldError } from './FieldError';
 import { type DocumentStepProps, DOCUMENT_TYPES } from './types';
 
-export const DocumentStep = memo(({
+interface DocumentPreview {
+  file: File;
+  id: string;
+  document_name: string;
+  document_type: string;
+  description: string;
+  is_public: boolean;
+  version: string;
+  sizeFormatted: string;
+  icon: string;
+}
+
+export const DocumentStep: React.FC<DocumentStepProps> = ({
   formData,
   errors,
   touched,
-  getFieldProps,
   onDocumentChange,
   onAddDocument,
-  onRemoveDocument
-}: DocumentStepProps) => {
+  onRemoveDocument,
+}) => {
+  const [documents, setDocuments] = useState<DocumentPreview[]>(
+    formData.documents.map((doc, index) => ({
+      file: doc.file || new File([], doc.document_name),
+      id: `doc-${index}`,
+      document_name: doc.document_name,
+      document_type: doc.document_type,
+      description: doc.description,
+      is_public: doc.is_public,
+      version: doc.version,
+      sizeFormatted: doc.file ? formatFileSize(doc.file.size) : '0 KB',
+      icon: getFileIcon(doc.document_type, doc.file?.type),
+    }))
+  );
+  const [isDragOver, setIsDragOver] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const maxDocuments = 20;
+  const maxFileSize = 50 * 1024 * 1024; // 50MB
+  const allowedTypes = [
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'image/jpeg',
+    'image/png',
+    'image/gif',
+    'text/plain',
+    'application/zip',
+    'application/x-rar-compressed',
+  ];
+
+  // Helper functions
+  function formatFileSize(bytes: number): string {
+    if (bytes === 0) return '0 KB';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
+
+  function getFileIcon(docType: string, mimeType?: string): string {
+    // Return emoji icons based on document type or mime type
+    if (mimeType?.includes('pdf') || docType === 'project_proposal') return '📄';
+    if (mimeType?.includes('word') || docType === 'legal_document') return '📝';
+    if (mimeType?.includes('excel') || mimeType?.includes('sheet') || docType === 'budget_spreadsheet') return '📊';
+    if (mimeType?.includes('powerpoint') || mimeType?.includes('presentation')) return '📋';
+    if (mimeType?.includes('image')) return '🖼️';
+    if (mimeType?.includes('zip') || mimeType?.includes('rar')) return '📦';
+    if (docType === 'technical_specification') return '⚙️';
+    if (docType === 'timeline_chart') return '📅';
+    if (docType === 'impact_assessment') return '📈';
+    if (docType === 'risk_analysis') return '⚠️';
+    return '📄';
+  }
+
+  function getFileTypeLabel(mimeType: string): string {
+    const typeMap: { [key: string]: string } = {
+      'application/pdf': 'PDF',
+      'application/msword': 'Word',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'Word',
+      'application/vnd.ms-excel': 'Excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'Excel',
+      'application/vnd.ms-powerpoint': 'PowerPoint',
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'PowerPoint',
+      'image/jpeg': 'JPEG',
+      'image/png': 'PNG',
+      'image/gif': 'GIF',
+      'text/plain': 'TXT',
+      'application/zip': 'ZIP',
+      'application/x-rar-compressed': 'RAR',
+    };
+    return typeMap[mimeType] || 'Arquivo';
+  }
+
+  // Validate file
+  const validateFile = useCallback((file: File): string | null => {
+    if (!allowedTypes.includes(file.type)) {
+      return `Tipo de arquivo não suportado. Tipos aceitos: PDF, Word, Excel, PowerPoint, imagens, ZIP, RAR`;
+    }
+    if (file.size > maxFileSize) {
+      return 'Arquivo muito grande. Máximo 50MB por arquivo';
+    }
+    return null;
+  }, []);
+
+  // Create document preview
+  const createDocumentPreview = useCallback((file: File): DocumentPreview => {
+    const nameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
+    return {
+      file,
+      id: Math.random().toString(36).substr(2, 9),
+      document_name: nameWithoutExt,
+      document_type: '',
+      description: '',
+      is_public: false,
+      version: '1.0',
+      sizeFormatted: formatFileSize(file.size),
+      icon: getFileIcon('', file.type),
+    };
+  }, []);
+
+  // Handle file selection
+  const handleFileSelect = useCallback(async (files: FileList | null) => {
+    if (!files) return;
+
+    const fileArray = Array.from(files);
+    const validFiles: File[] = [];
+    const errors: string[] = [];
+
+    // Validate files
+    for (const file of fileArray) {
+      if (documents.length + validFiles.length >= maxDocuments) {
+        errors.push(`Máximo de ${maxDocuments} documentos permitidos`);
+        break;
+      }
+
+      const error = validateFile(file);
+      if (error) {
+        errors.push(`${file.name}: ${error}`);
+      } else {
+        validFiles.push(file);
+      }
+    }
+
+    // Show errors if any
+    if (errors.length > 0) {
+      alert(errors.join('\n'));
+    }
+
+    // Create previews for valid files
+    if (validFiles.length > 0) {
+      setIsUploading(true);
+      try {
+        const newPreviews = validFiles.map(file => createDocumentPreview(file));
+        setDocuments(prev => [...prev, ...newPreviews]);
+        
+        // Update form data
+        const updatedFormDocuments = [...formData.documents, ...newPreviews.map(preview => ({
+          document_name: preview.document_name,
+          document_type: preview.document_type,
+          description: preview.description,
+          is_public: preview.is_public,
+          version: preview.version,
+          file: preview.file,
+        }))];
+        
+        // Update each new document
+        updatedFormDocuments.forEach((_, index) => {
+          if (index >= formData.documents.length) {
+            onAddDocument();
+          }
+        });
+      } catch (error) {
+        console.error('Error creating document previews:', error);
+      } finally {
+        setIsUploading(false);
+      }
+    }
+  }, [documents, validateFile, createDocumentPreview, formData.documents, onAddDocument]);
+
+  // Handle drag and drop
+  const handleDragEnter = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(true);
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+  }, []);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+    
+    const files = e.dataTransfer.files;
+    handleFileSelect(files);
+  }, [handleFileSelect]);
+
+  // Handle file input change
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    handleFileSelect(e.target.files);
+  }, [handleFileSelect]);
+
+  // Remove document
+  const removeDocument = useCallback((id: string) => {
+    setDocuments(prev => {
+      const documentIndex = prev.findIndex(doc => doc.id === id);
+      if (documentIndex !== -1) {
+        onRemoveDocument(documentIndex);
+      }
+      return prev.filter(doc => doc.id !== id);
+    });
+  }, [onRemoveDocument]);
+
+  // Update document metadata
+  const updateDocumentField = useCallback((id: string, field: string, value: any) => {
+    setDocuments(prev => {
+      const updated = prev.map(doc => 
+        doc.id === id ? { ...doc, [field]: value } : doc
+      );
+      
+      // Find the index and update form data
+      const documentIndex = prev.findIndex(doc => doc.id === id);
+      if (documentIndex !== -1) {
+        onDocumentChange(documentIndex, field as any, value);
+      }
+      
+      return updated;
+    });
+  }, [onDocumentChange]);
+
+  // Open file dialog
+  const openFileDialog = useCallback(() => {
+    fileInputRef.current?.click();
+  }, []);
+
   return (
-    <Card className="p-6">
-      <div className="space-y-6">
-        <div>
-          <h2 className={`${designSystem.heading.h2} mb-2`}>
-            Documentos do Projeto
-          </h2>
-          <p className="text-primary-700">
-            Adicione documentos que complementem sua proposta (opcional). 
-            Os arquivos podem ser enviados após o cadastro inicial.
-          </p>
-        </div>
+    <div className="space-y-6">
+      {/* Section Header */}
+      <div className="text-center">
+        <h3 className={`${designSystem.heading.h3} mb-2`}>
+          Documentos do Projeto
+        </h3>
+        <p className="text-navy-600">
+          Adicione documentos que complementem sua proposta. Os arquivos são opcionais nesta etapa.
+        </p>
+      </div>
 
+      {/* Upload Area */}
+      <div
+        className={`
+          border-2 border-dashed rounded-lg p-8 text-center transition-colors
+          ${isDragOver 
+            ? 'border-navy-400 bg-navy-50' 
+            : 'border-gray-300 hover:border-navy-300'
+          }
+          ${documents.length >= maxDocuments ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+        `}
+        onDragEnter={handleDragEnter}
+        onDragLeave={handleDragLeave}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+        onClick={documents.length < maxDocuments ? openFileDialog : undefined}
+      >
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.txt,.zip,.rar"
+          onChange={handleInputChange}
+          className="hidden"
+          disabled={documents.length >= maxDocuments}
+        />
+        
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-medium text-gray-900">
-              Documentos ({formData.documents.length})
-            </h3>
-            <Button
-              type="button"
-              onClick={onAddDocument}
-              variant="secondary"
-              size="small"
-            >
-              + Adicionar Documento
-            </Button>
+          <div className="text-gray-400">
+            <svg className="mx-auto h-12 w-12" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+              <path d="M28 8H20a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </div>
-
-          {formData.documents.length === 0 ? (
-            <div className="text-center py-8 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-              <div className="text-gray-500 mb-4">
-                <svg className="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
+          
+          {documents.length < maxDocuments ? (
+            <>
+              <div>
+                <p className="text-lg font-medium text-gray-700">
+                  Arraste documentos aqui ou clique para selecionar
+                </p>
+                <p className="text-sm text-gray-500 mt-1">
+                  PDF, Word, Excel, PowerPoint, imagens, ZIP até 50MB • Máximo {maxDocuments} arquivos
+                </p>
               </div>
-              <h4 className="text-lg font-medium text-gray-900 mb-2">
-                Nenhum documento adicionado
-              </h4>
-              <p className="text-gray-600 mb-4">
-                Adicione documentos para complementar sua proposta de projeto
-              </p>
+              
               <Button
                 type="button"
-                onClick={onAddDocument}
-                variant="primary"
-                size="small"
+                variant="outline"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openFileDialog();
+                }}
+                disabled={isUploading}
+                className="mx-auto"
               >
-                Adicionar Primeiro Documento
+                {isUploading ? 'Processando...' : 'Selecionar Documentos'}
               </Button>
-            </div>
+            </>
           ) : (
-            <div className="space-y-4">
-              {formData.documents.map((document, index) => (
-                <div key={index} className="border border-gray-200 rounded-lg p-4 bg-white">
-                  <div className="flex items-center justify-between mb-4">
-                    <h4 className="text-md font-medium text-gray-900">
-                      Documento {index + 1}
-                    </h4>
-                    <Button
-                      type="button"
-                      onClick={() => onRemoveDocument(index)}
-                      variant="ghost"
-                      size="small"
-                      className="text-red-600 hover:text-red-800"
-                    >
-                      ✕ Remover
-                    </Button>
-                  </div>
+            <p className="text-gray-500">
+              Limite máximo de {maxDocuments} documentos atingido
+            </p>
+          )}
+        </div>
+      </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Document Name */}
+      {/* Document Previews */}
+      {documents.length > 0 && (
+        <div className="space-y-4">
+          <h4 className="font-medium text-gray-900">
+            Documentos Selecionados ({documents.length}/{maxDocuments})
+          </h4>
+          
+          <div className="space-y-4">
+            {documents.map((document, index) => (
+              <Card key={document.id} className="p-4">
+                {/* Document Header */}
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center space-x-3">
+                    <div className="text-2xl">{document.icon}</div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Nome do Documento *
-                      </label>
-                      <Input
-                        value={document.document_name}
-                        onChange={(e) => onDocumentChange(index, 'document_name', e.target.value)}
-                        placeholder="Ex: Proposta Técnica Completa"
-                        {...getFieldProps(`documents.${index}.document_name`)}
-                      />
-                      <FieldError field={`documents.${index}.document_name`} errors={errors} touched={touched} />
-                    </div>
-
-                    {/* Document Type */}
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Tipo do Documento *
-                      </label>
-                      <Select
-                        value={document.document_type}
-                        onChange={(e) => onDocumentChange(index, 'document_type', e.target.value)}
-                        options={DOCUMENT_TYPES}
-                        placeholder="Selecione o tipo"
-                        {...getFieldProps(`documents.${index}.document_type`)}
-                      />
-                      <FieldError field={`documents.${index}.document_type`} errors={errors} touched={touched} />
-                    </div>
-                  </div>
-
-                  {/* Description */}
-                  <div className="mt-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Descrição
-                    </label>
-                    <Textarea
-                      value={document.description}
-                      onChange={(e) => onDocumentChange(index, 'description', e.target.value)}
-                      placeholder="Descreva o conteúdo e propósito deste documento..."
-                      rows={3}
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                    {/* Version */}
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Versão
-                      </label>
-                      <Input
-                        value={document.version}
-                        onChange={(e) => onDocumentChange(index, 'version', e.target.value)}
-                        placeholder="Ex: 1.0"
-                      />
-                    </div>
-
-                    {/* Public Access */}
-                    <div className="flex items-center space-x-2 mt-6">
-                      <input
-                        type="checkbox"
-                        id={`public-${index}`}
-                        checked={document.is_public}
-                        onChange={(e) => onDocumentChange(index, 'is_public', e.target.checked)}
-                        className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
-                      />
-                      <label htmlFor={`public-${index}`} className="text-sm text-gray-700">
-                        Documento público (visível para investidores)
-                      </label>
-                    </div>
-                  </div>
-
-                  {/* File Upload Placeholder */}
-                  <div className="mt-4 p-4 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-                    <div className="text-center">
-                      <svg className="mx-auto h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                      </svg>
-                      <p className="text-sm text-gray-600 mt-2">
-                        O arquivo poderá ser enviado após o cadastro do projeto
+                      <h5 className="font-medium text-gray-900">{document.file.name}</h5>
+                      <p className="text-sm text-gray-500">
+                        {getFileTypeLabel(document.file.type)} • {document.sizeFormatted}
                       </p>
                     </div>
                   </div>
+                  <Button
+                    type="button"
+                    size="small"
+                    variant="outline"
+                    onClick={() => removeDocument(document.id)}
+                    className="text-red-600 border-red-300 hover:bg-red-50"
+                  >
+                    Remover
+                  </Button>
                 </div>
-              ))}
-            </div>
-          )}
-          <FieldError field="documents" errors={errors} touched={touched} />
-        </div>
 
-        {/* Document Upload Tips */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <h4 className="text-sm font-medium text-blue-900 mb-2">📄 Dicas para Documentos</h4>
-          <ul className="text-sm text-blue-800 space-y-1">
-            <li>• Documentos ajudam a validar e detalhar sua proposta</li>
-            <li>• Formatos aceitos: PDF, DOC, XLS, PPT, imagens, ZIP</li>
-            <li>• Tamanho máximo: 50MB por arquivo</li>
-            <li>• Documentos públicos ficam visíveis para investidores</li>
-            <li>• Você pode adicionar mais documentos após o cadastro</li>
-          </ul>
+                {/* Document Metadata Form */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Document Name */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Nome do Documento *
+                    </label>
+                    <Input
+                      value={document.document_name}
+                      onChange={(e) => updateDocumentField(document.id, 'document_name', e.target.value)}
+                      placeholder="Ex: Proposta Técnica Completa"
+                    />
+                    <FieldError field={`documents.${index}.document_name`} errors={errors} touched={touched} />
+                  </div>
+
+                  {/* Document Type */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Tipo do Documento *
+                    </label>
+                    <Select
+                      value={document.document_type}
+                      onChange={(e) => updateDocumentField(document.id, 'document_type', e.target.value)}
+                      options={DOCUMENT_TYPES}
+                      placeholder="Selecione o tipo"
+                    />
+                    <FieldError field={`documents.${index}.document_type`} errors={errors} touched={touched} />
+                  </div>
+                </div>
+
+                {/* Description */}
+                <div className="mt-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Descrição
+                  </label>
+                  <Textarea
+                    value={document.description}
+                    onChange={(e) => updateDocumentField(document.id, 'description', e.target.value)}
+                    placeholder="Descreva o conteúdo e propósito deste documento..."
+                    rows={3}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                  {/* Version */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Versão
+                    </label>
+                    <Input
+                      value={document.version}
+                      onChange={(e) => updateDocumentField(document.id, 'version', e.target.value)}
+                      placeholder="Ex: 1.0"
+                    />
+                  </div>
+
+                  {/* Public Access */}
+                  <div className="flex items-center space-x-2 mt-6">
+                    <input
+                      type="checkbox"
+                      id={`public-${document.id}`}
+                      checked={document.is_public}
+                      onChange={(e) => updateDocumentField(document.id, 'is_public', e.target.checked)}
+                      className="h-4 w-4 text-navy-600 focus:ring-navy-500 border-gray-300 rounded"
+                    />
+                    <label htmlFor={`public-${document.id}`} className="text-sm text-gray-700">
+                      Documento público (visível para investidores)
+                    </label>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
         </div>
+      )}
+
+      {/* Validation Messages */}
+      {errors.documents && touched.documents && (
+        <FieldError field="documents" errors={errors} touched={touched} />
+      )}
+
+      {/* Guidelines */}
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <h4 className="font-medium text-blue-900 mb-2">Dicas para documentos:</h4>
+        <ul className="text-sm text-blue-800 space-y-1">
+          <li>• Documentos ajudam a validar e detalhar sua proposta</li>
+          <li>• Formatos aceitos: PDF, Word, Excel, PowerPoint, imagens, ZIP, RAR</li>
+          <li>• Tamanho máximo: 50MB por arquivo</li>
+          <li>• Documentos públicos ficam visíveis para investidores</li>
+          <li>• Você pode adicionar mais documentos após o cadastro</li>
+        </ul>
       </div>
-    </Card>
+    </div>
   );
-}); 
+}; 
