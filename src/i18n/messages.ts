@@ -77,6 +77,7 @@ export const messages = {
       successIndicatorsRequired: 'Pelo menos um indicador de sucesso é obrigatório',
       totalAmountRequired: 'Valor solicitado é obrigatório',
       totalAmountInvalid: 'Valor deve ser maior que zero',
+      totalAmountTooHigh: 'O valor solicitado não pode ser maior que R$ 10.000.000',
       disbursementMethodRequired: 'Forma de repasse é obrigatória',
       otherFundingDescriptionRequired: 'Descrição das outras fontes é obrigatória',
       documentNameRequired: 'Nome do documento é obrigatório',
@@ -123,7 +124,7 @@ export const messages = {
     newProject: 'Novo Projeto',
     manage: 'Gerencie seus projetos em andamento e continue de onde parou.',
     tips: {
-      title: '💡 Dicas sobre Rascunhos',
+      title: 'Dicas sobre Rascunhos',
       autoSave: 'Seus rascunhos são salvos automaticamente enquanto você digita',
       editAnytime: 'Você pode voltar para editar um rascunho a qualquer momento',
       submitWhenReady: 'Quando estiver pronto, submeta seu projeto para avaliação',
@@ -131,11 +132,11 @@ export const messages = {
       savedIndefinitely: 'Rascunhos não submetidos permanecem salvos indefinidamente'
     },
     actions: {
-      continueEditing: '✏️ Continuar Editando',
-      submit: '📤 Submeter',
-      submitting: '⏳ Submetendo...',
-      delete: '🗑️ Excluir',
-      deleting: '⏳ Excluindo...',
+      continueEditing: 'Continuar Editando',
+              submit: 'Submeter',
+              submitting: 'Submetendo...',
+      delete: 'Excluir',
+              deleting: 'Excluindo...',
       tryAgain: 'Tentar Novamente'
     },
     confirmSubmit: 'Tem certeza que deseja submeter o projeto "{name}" para avaliação? Você não poderá mais editá-lo após a submissão.',
@@ -149,7 +150,7 @@ export const messages = {
       locationNotDefined: 'Localização não definida',
       updated: 'Atualizado {time}',
       requestedAmount: 'Valor solicitado: R$ {amount}',
-      noDrafts: '📝 Você ainda não tem rascunhos salvos',
+      noDrafts: 'Você ainda não tem rascunhos salvos',
       noDraftsDescription: 'Seus rascunhos de projetos aparecerão aqui para que você possa continuar editando mais tarde.',
       continueWorking: 'Continue trabalhando nos seus projetos salvos ou submeta-os para avaliação.'
     },

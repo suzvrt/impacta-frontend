@@ -4,19 +4,60 @@ import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { designSystem } from '../../styles/components';
 import { DocumentResponse } from '../../services/projectApi';
+import { tokenManager } from '../../services/authApi';
+import type { User } from '../../interfaces/Auth';
 
 interface DocumentCardProps {
   documents: DocumentResponse[];
   className?: string;
+  projectOwnerId?: number; // The company ID that owns the project
 }
+
+// Helper function to check if user can see private documents
+const canViewPrivateDocuments = (user: User | null, projectOwnerId?: number): boolean => {
+  if (!user) return false;
+  
+  // Admins and super admins can see all documents
+  if (user.role === 'admin' || user.role === 'super_admin') {
+    return true;
+  }
+  
+  // Company users can only see private documents from their own projects
+  if (user.role === 'company' && projectOwnerId) {
+    return user.companyId === projectOwnerId;
+  }
+  
+  return false;
+};
+
+// Helper function to filter documents based on user permissions
+const filterDocumentsByPermission = (documents: DocumentResponse[], user: User | null, projectOwnerId?: number): DocumentResponse[] => {
+  // If no projectOwnerId is provided, we can't determine ownership
+  // This typically happens in admin contexts where all documents should be visible
+  if (projectOwnerId === undefined) {
+    return documents; // Return all documents for admin review contexts
+  }
+  
+  const canSeePrivate = canViewPrivateDocuments(user, projectOwnerId);
+  
+  return documents.filter(document => {
+    // Public documents are visible to everyone
+    if (document.isPublic) {
+      return true;
+    }
+    
+    // Private documents are only visible if user has permission
+    return canSeePrivate;
+  });
+};
 
 // Helper function to get file icon based on MIME type
 const getFileIcon = (mimeType: string): string => {
   if (mimeType.includes('pdf')) return '📄';
-  if (mimeType.includes('word')) return '📝';
-  if (mimeType.includes('excel') || mimeType.includes('sheet')) return '📊';
+  if (mimeType.includes('word')) return '📄';
+  if (mimeType.includes('excel') || mimeType.includes('sheet')) return '📈';
   if (mimeType.includes('powerpoint') || mimeType.includes('presentation')) return '📋';
-  if (mimeType.includes('image')) return '🖼️';
+  if (mimeType.includes('image')) return '🖼';
   if (mimeType.includes('zip') || mimeType.includes('rar')) return '📦';
   if (mimeType.includes('text')) return '📄';
   return '📄';
@@ -83,13 +124,29 @@ const formatUploadDate = (dateString: string): string => {
 
 export const DocumentCard: React.FC<DocumentCardProps> = ({ 
   documents, 
-  className = '' 
+  className = '',
+  projectOwnerId
 }) => {
-  if (!documents || documents.length === 0) {
+  // Get current user to check permissions
+  const currentUser = tokenManager.getUserData();
+  
+  // Filter documents based on user permissions
+  const visibleDocuments = filterDocumentsByPermission(documents, currentUser, projectOwnerId);
+  
+  // Calculate document visibility stats
+  const totalDocuments = documents.length;
+  
+  if (!visibleDocuments || visibleDocuments.length === 0) {
     return null;
   }
 
   const handleDownload = (document: DocumentResponse) => {
+    // Only allow download if document has a file
+    if (!document.documentUrl || document.documentUrl === '') {
+      alert('Este documento ainda não tem um arquivo associado.');
+      return;
+    }
+
     // Create a download link
     const link = window.document.createElement('a');
     link.href = document.documentUrl;
@@ -101,42 +158,43 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
   };
 
   return (
-    <Card className={`p-6 ${className}`}>
-      <div className="space-y-6">
+    <Card className={`p-4 sm:p-6 ${className}`}>
+      <div className="space-y-4 sm:space-y-6">
         {/* Section Header */}
-        <div className="border-b border-gray-200 pb-4">
+        <div className="border-b border-gray-200 pb-3 sm:pb-4">
           <h3 className={`${designSystem.heading.h3} mb-2`}>
             Documentos do Projeto
           </h3>
-          <p className="text-navy-600">
-            {documents.length} documento{documents.length !== 1 ? 's' : ''} disponível{documents.length !== 1 ? 'eis' : ''}
+          <p className="text-navy-600 text-sm sm:text-base">
+            {visibleDocuments.length} documento{visibleDocuments.length !== 1 ? 's' : ''} disponíve{visibleDocuments.length !== 1 ? 'is' : 'l'}
           </p>
         </div>
 
         {/* Document List */}
-        <div className="space-y-4">
-          {documents.map((document) => (
+        <div className="space-y-3 sm:space-y-4">
+          {visibleDocuments.map((document) => (
             <div
               key={document.id}
-              className="bg-gray-50 rounded-lg p-4 border border-gray-200 hover:border-navy-300 transition-colors"
+              className="bg-gray-50 rounded-lg p-3 sm:p-4 border border-gray-200 hover:border-navy-300 transition-colors"
             >
               {/* Document Header */}
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center space-x-3 flex-1">
-                  <div className="text-2xl">
+              <div className="mb-3">
+                {/* Document Info */}
+                <div className="flex items-start space-x-3 mb-3 sm:mb-0">
+                  <div className="text-2xl flex-shrink-0">
                     {getFileIcon(document.mimeType || '')}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h4 className="font-medium text-gray-900 truncate leading-tight">
+                    <h4 className="font-medium text-gray-900 break-words leading-tight mb-1">
                       {document.documentName}
                     </h4>
-                    <div className="flex items-center space-x-2 mt-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="text-sm text-gray-500">
                         {getFileTypeLabel(document.mimeType || '')}
                       </span>
                       {document.fileSizeBytes && (
                         <>
-                          <span className="text-gray-300">•</span>
+                          <span className="text-gray-300 hidden sm:inline">•</span>
                           <span className="text-sm text-gray-500">
                             {formatFileSize(document.fileSizeBytes)}
                           </span>
@@ -144,7 +202,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
                       )}
                       {document.version && (
                         <>
-                          <span className="text-gray-300">•</span>
+                          <span className="text-gray-300 hidden sm:inline">•</span>
                           <span className="text-sm text-gray-500">
                             v{document.version}
                           </span>
@@ -155,33 +213,44 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
                 </div>
 
                 {/* Action Button */}
-                <Button
-                  size="small"
-                  variant="outline"
-                  onClick={() => handleDownload(document)}
-                  className="ml-4 flex-shrink-0"
-                >
-                  <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  Download
-                </Button>
+                <div className="flex justify-end sm:justify-start">
+                  {document.documentUrl && document.documentUrl !== '' ? (
+                    <Button
+                      size="small"
+                      variant="outline"
+                      onClick={() => handleDownload(document)}
+                      className="w-full sm:w-auto flex items-center justify-center"
+                    >
+                      <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                      Download
+                    </Button>
+                  ) : (
+                    <Badge variant="warning" className="px-3 py-1">
+                      <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                      </svg>
+                      Aguardando arquivo
+                    </Badge>
+                  )}
+                </div>
               </div>
 
               {/* Document Metadata */}
               <div className="flex flex-wrap items-center gap-2 mb-3">
-                <Badge variant="secondary" size="sm">
+                <Badge variant="secondary" size="sm" className="text-xs">
                   {formatDocumentType(document.documentType)}
                 </Badge>
                 
                 {document.isPublic && (
-                  <Badge variant="success" size="sm">
+                  <Badge variant="success" size="sm" className="text-xs">
                     Público
                   </Badge>
                 )}
                 
                 {!document.isPublic && (
-                  <Badge variant="warning" size="sm">
+                  <Badge variant="warning" size="sm" className="text-xs">
                     Privado
                   </Badge>
                 )}
@@ -189,14 +258,14 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
 
               {/* Description */}
               {document.description && (
-                <p className="text-sm text-gray-600 mb-3 leading-relaxed">
+                <p className="text-sm text-gray-600 mb-3 leading-relaxed break-words">
                   {document.description}
                 </p>
               )}
 
               {/* Upload Info */}
-              <div className="text-xs text-gray-500 flex items-center space-x-4">
-                <span>
+              <div className="text-xs text-gray-500">
+                <span className="block sm:inline">
                   Enviado em {formatUploadDate(document.uploadedAt)}
                 </span>
               </div>
@@ -216,10 +285,17 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
               <h4 className="text-sm font-medium text-blue-900 mb-1">
                 Sobre os documentos
               </h4>
-              <p className="text-sm text-blue-800">
-                Documentos marcados como "Público" estão disponíveis para visualização por investidores. 
-                Documentos "Privados" são visíveis apenas para a organização e administradores.
-              </p>
+              <div className="text-sm text-blue-800 space-y-1">
+                <p>
+                  Documentos marcados como "Público" estão disponíveis para visualização por investidores. 
+                  Documentos "Privados" são visíveis apenas para a organização e administradores.
+                </p>
+                {totalDocuments > visibleDocuments.length && (
+                  <p className="text-blue-700 font-medium">
+                    {totalDocuments - visibleDocuments.length} documento{totalDocuments - visibleDocuments.length !== 1 ? 's' : ''} privado{totalDocuments - visibleDocuments.length !== 1 ? 's' : ''} não visíve{totalDocuments - visibleDocuments.length !== 1 ? 'is' : 'l'} para você.
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>

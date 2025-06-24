@@ -108,7 +108,7 @@ export const DraftManager: React.FC<DraftManagerProps> = ({ onContinueEdit }) =>
     return (
       <Card className="p-6">
         <div className="text-center">
-          <div className="text-red-600 mb-2">❌ {error}</div>
+          <div className="text-red-600 mb-2">✗ {error}</div>
           <Button 
             variant="secondary" 
             onClick={() => window.location.reload()}
@@ -125,7 +125,7 @@ export const DraftManager: React.FC<DraftManagerProps> = ({ onContinueEdit }) =>
       <Card className="p-6">
         <div className="text-center">
           <div className="text-gray-500 mb-4">
-            📝 Você ainda não tem rascunhos salvos
+            Você ainda não tem rascunhos salvos
           </div>
           <p className="text-sm text-gray-400">
             Seus rascunhos de projetos aparecerão aqui para que você possa continuar editando mais tarde.
@@ -160,23 +160,23 @@ export const DraftManager: React.FC<DraftManagerProps> = ({ onContinueEdit }) =>
 
               <div className="flex items-center space-x-4 text-sm text-gray-500">
                 <span>
-                  📍 {draft.projectCity && draft.projectState 
+                  • {draft.projectCity && draft.projectState 
                     ? `${draft.projectCity}, ${draft.projectState}` 
                     : 'Localização não definida'}
                 </span>
                 {draft.primaryImpactArea && (
                   <span>
-                    🎯 {draft.primaryImpactArea}
+                    • {draft.primaryImpactArea}
                   </span>
                 )}
                 <span>
-                  🕒 Atualizado {formatLastUpdated(draft.updatedAt)}
+                  • Atualizado {formatLastUpdated(draft.updatedAt)}
                 </span>
               </div>
 
               {draft.totalAmountRequested > 0 && (
                 <div className="mt-2 text-sm text-gray-600">
-                  💰 Valor solicitado: R$ {draft.totalAmountRequested.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  Valor solicitado: R$ {draft.totalAmountRequested.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                 </div>
               )}
             </div>
@@ -188,7 +188,7 @@ export const DraftManager: React.FC<DraftManagerProps> = ({ onContinueEdit }) =>
                 disabled={!!operationInProgress[draft.id]}
                 className="whitespace-nowrap"
               >
-                ✏️ Continuar Editando
+                                    Continuar Editando
               </Button>
               
               <Button
@@ -197,7 +197,7 @@ export const DraftManager: React.FC<DraftManagerProps> = ({ onContinueEdit }) =>
                 disabled={!!operationInProgress[draft.id]}
                 className="whitespace-nowrap"
               >
-                {operationInProgress[draft.id] === 'submitting' ? '⏳ Submetendo...' : '📤 Submeter'}
+                {operationInProgress[draft.id] === 'submitting' ? 'Submetendo...' : 'Submeter'}
               </Button>
               
               <Button
@@ -206,7 +206,7 @@ export const DraftManager: React.FC<DraftManagerProps> = ({ onContinueEdit }) =>
                 disabled={!!operationInProgress[draft.id]}
                 className="whitespace-nowrap text-red-600 border-red-300 hover:bg-red-50"
               >
-                {operationInProgress[draft.id] === 'deleting' ? '⏳ Excluindo...' : '🗑️ Excluir'}
+                                  {operationInProgress[draft.id] === 'deleting' ? 'Excluindo...' : 'Excluir'}
               </Button>
             </div>
           </div>

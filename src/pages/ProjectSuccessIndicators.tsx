@@ -77,14 +77,14 @@ const ProjectSuccessIndicators: React.FC = () => {
                 </p>
               </div>
               <div className="p-4 border rounded-lg">
-                <h4 className="font-medium text-gray-900 mb-2">📝 Qualitativo</h4>
+                <h4 className="font-medium text-gray-900 mb-2">Qualitativo</h4>
                 <p className="text-sm text-gray-600">
                   Avaliações subjetivas como satisfação, qualidade dos serviços, 
                   percepções da comunidade.
                 </p>
               </div>
               <div className="p-4 border rounded-lg">
-                <h4 className="font-medium text-gray-900 mb-2">🎯 Impacto</h4>
+                <h4 className="font-medium text-gray-900 mb-2">Impacto</h4>
                 <p className="text-sm text-gray-600">
                   Mudanças de longo prazo resultantes do projeto, como melhoria 
                   na qualidade de vida ou meio ambiente.
@@ -98,7 +98,7 @@ const ProjectSuccessIndicators: React.FC = () => {
                 </p>
               </div>
               <div className="p-4 border rounded-lg">
-                <h4 className="font-medium text-gray-900 mb-2">🎉 Resultado</h4>
+                <h4 className="font-medium text-gray-900 mb-2">Resultado</h4>
                 <p className="text-sm text-gray-600">
                   Efeitos imediatos dos produtos como aumento de conhecimento, 
                   mudanças de comportamento.
@@ -119,7 +119,7 @@ const ProjectSuccessIndicators: React.FC = () => {
           {/* Tips */}
           <div className="bg-blue-50 rounded-lg p-6">
             <h3 className="text-md font-semibold text-blue-900 mb-4">
-              💡 Dicas para Bons Indicadores
+              Dicas para Bons Indicadores
             </h3>
             <div className="grid gap-4 md:grid-cols-2">
               <div>

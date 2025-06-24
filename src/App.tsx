@@ -9,6 +9,7 @@ import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
 // Lazy load heavy components
 const ProjectRegistration = lazy(() => import('./pages/ProjectRegistration'));
+const ProjectRegistrationSuccess = lazy(() => import('./pages/ProjectRegistrationSuccess').then(module => ({ default: module.ProjectRegistrationSuccess })));
 const MyDrafts = lazy(() => import('./pages/MyDrafts'));
 const ProjectsMarketplace = lazy(() => import('./pages/ProjectsMarketplace').then(module => ({ default: module.ProjectsMarketplace })));
 const ProjectDetails = lazy(() => import('./pages/ProjectDetails').then(module => ({ default: module.ProjectDetails })));
@@ -45,6 +46,7 @@ export const App = () => {
         <Route path="/projects/:id" element={<ProjectDetails />} />
         <Route path="/projects/:id/edit" element={<ProtectedRoute><ProjectRegistration /></ProtectedRoute>} />
         <Route path="/projects/new" element={<ProtectedRoute><ProjectRegistration /></ProtectedRoute>} />
+        <Route path="/projects/:id/success" element={<ProtectedRoute><ProjectRegistrationSuccess /></ProtectedRoute>} />
         <Route path="/companies" element={<CompaniesDirectory />} />
         <Route path="/companies/:type/:id" element={<CompanyProfile />} />
         <Route path="/project-registration" element={<ProtectedRoute><ProjectRegistration /></ProtectedRoute>} />

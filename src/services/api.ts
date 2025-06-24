@@ -530,15 +530,15 @@ export const registrationApi = {
     responsibleName: string;
   }) => {
     try {
-      console.log('🚀 Sending registration data:', data);
+      console.log('Sending registration data:', data);
       
       const response = await api.post('/beneficiary-companies/register', data);
       
-      console.log('✅ Registration successful:', response.data);
+      console.log('Registration successful:', response.data);
       return response.data;
     } catch (error) {
       const axiosError = error as { response?: { data?: unknown } };
-      console.error('❌ Registration failed:', axiosError.response?.data || error);
+      console.error('Registration failed:', axiosError.response?.data || error);
       throw error;
     }
   },
@@ -584,15 +584,15 @@ export const registrationApi = {
     responsiblePhone?: string;
   }) => {
     try {
-      console.log('🚀 Sending investor registration data:', data);
+      console.log('Sending investor registration data:', data);
       
       const response = await api.post('/investor-companies/register', data);
       
-      console.log('✅ Investor registration successful:', response.data);
+      console.log('Investor registration successful:', response.data);
       return response.data;
     } catch (error) {
       const axiosError = error as { response?: { data?: unknown } };
-      console.error('❌ Investor registration failed:', axiosError.response?.data || error);
+      console.error('Investor registration failed:', axiosError.response?.data || error);
       throw error;
     }
   }

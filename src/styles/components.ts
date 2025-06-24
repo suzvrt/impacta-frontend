@@ -197,6 +197,64 @@ export const designSystem = {
       touch: 'w-6 h-6 min-w-[24px] min-h-[24px]'
     },
 
+    // Modal/Dialog System
+    modal: {
+      // Backdrop/Overlay
+      backdrop: 'fixed inset-0 z-[9999] overflow-y-auto bg-navy/50 backdrop-blur-sm',
+      
+      // Container
+      container: 'flex items-center justify-center min-h-screen p-4 sm:p-6',
+      
+      // Modal base
+      base: 'relative bg-white rounded-2xl shadow-2xl w-full overflow-hidden',
+      
+      // Size variants
+      sizes: {
+        sm: 'max-w-sm',
+        md: 'max-w-md',
+        lg: 'max-w-lg',
+        xl: 'max-w-xl',
+        '2xl': 'max-w-2xl'
+      },
+      
+      // Header styles
+      header: {
+        base: 'border-b px-6 py-6',
+        success: 'border-green-200 bg-green-50',
+        warning: 'border-amber-200 bg-amber-50',
+        error: 'border-red-200 bg-red-50',
+        info: 'border-blue-200 bg-blue-50',
+        confirm: 'border-navy/20 bg-navy/5',
+        default: 'border-navy/20 bg-white'
+      },
+      
+      // Title colors
+      title: {
+        success: 'text-green-900',
+        warning: 'text-amber-900',
+        error: 'text-red-900',
+        info: 'text-blue-900',
+        confirm: 'text-navy',
+        default: 'text-navy'
+      },
+      
+      // Content area
+      content: 'px-6 py-6',
+      
+      // Actions/Footer
+      actions: 'px-6 pb-6',
+      actionGroup: 'flex flex-col sm:flex-row gap-3 sm:justify-end',
+      
+      // Close button
+      closeButton: 'flex-shrink-0 p-2 text-gray-400 hover:text-gray-600 hover:bg-white/50 rounded-lg transition-colors',
+      
+      // Icon container
+      iconContainer: 'mt-0.5',
+      
+      // Responsive actions
+      action: 'w-full sm:w-auto flex-shrink-0'
+    },
+
     // Mobile Touch & Interaction Utilities
     touch: {
       // Remove mobile tap highlights and improve touch experience
@@ -341,10 +399,10 @@ export const designSystem = {
       
       // Video icons and emojis
       icons: {
-        youtube: '📺',
-        tiktok: '🎵',
-        default: '🎥',
-        external: '🔗'
+            youtube: '▶',
+    tiktok: '♪',
+    default: '▶',
+    external: '↗'
       },
       
       // Responsive breakpoints for video embeds

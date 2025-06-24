@@ -124,7 +124,7 @@ export const BudgetStep = memo(({
       {/* Budget Summary */}
       <div className="border-t border-primary-100 pt-6">
         <div className="bg-gradient-to-br from-primary-50 to-secondary-50 p-6 rounded-lg">
-          <h4 className="text-lg font-semibold text-primary-900 mb-4">📊 Resumo Financeiro</h4>
+          <h4 className="text-lg font-semibold text-primary-900 mb-4">Resumo Financeiro</h4>
           
           <div className="space-y-3">
             <div className="flex justify-between items-center">

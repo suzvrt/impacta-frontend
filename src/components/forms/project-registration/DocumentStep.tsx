@@ -75,15 +75,15 @@ export const DocumentStep: React.FC<DocumentStepProps> = ({
   function getFileIcon(docType: string, mimeType?: string): string {
     // Return emoji icons based on document type or mime type
     if (mimeType?.includes('pdf') || docType === 'project_proposal') return '📄';
-    if (mimeType?.includes('word') || docType === 'legal_document') return '📝';
-    if (mimeType?.includes('excel') || mimeType?.includes('sheet') || docType === 'budget_spreadsheet') return '📊';
-    if (mimeType?.includes('powerpoint') || mimeType?.includes('presentation')) return '📋';
-    if (mimeType?.includes('image')) return '🖼️';
+      if (mimeType?.includes('word') || docType === 'legal_document') return '📄';
+  if (mimeType?.includes('excel') || mimeType?.includes('sheet') || docType === 'budget_spreadsheet') return '📈';
+  if (mimeType?.includes('powerpoint') || mimeType?.includes('presentation')) return '📋';
+  if (mimeType?.includes('image')) return '🖼';
     if (mimeType?.includes('zip') || mimeType?.includes('rar')) return '📦';
-    if (docType === 'technical_specification') return '⚙️';
+    if (docType === 'technical_specification') return '⚙';
     if (docType === 'timeline_chart') return '📅';
-    if (docType === 'impact_assessment') return '📈';
-    if (docType === 'risk_analysis') return '⚠️';
+      if (docType === 'impact_assessment') return '📈';
+  if (docType === 'risk_analysis') return '⚠';
     return '📄';
   }
 
@@ -168,21 +168,16 @@ export const DocumentStep: React.FC<DocumentStepProps> = ({
         const newPreviews = validFiles.map(file => createDocumentPreview(file));
         setDocuments(prev => [...prev, ...newPreviews]);
         
-        // Update form data
-        const updatedFormDocuments = [...formData.documents, ...newPreviews.map(preview => ({
-          document_name: preview.document_name,
-          document_type: preview.document_type,
-          description: preview.description,
-          is_public: preview.is_public,
-          version: preview.version,
-          file: preview.file,
-        }))];
-        
-        // Update each new document
-        updatedFormDocuments.forEach((_, index) => {
-          if (index >= formData.documents.length) {
-            onAddDocument();
-          }
+        // Add new documents to form data directly with file objects
+        newPreviews.forEach(preview => {
+          onAddDocument({
+            document_name: preview.document_name,
+            document_type: preview.document_type,
+            description: preview.description,
+            is_public: preview.is_public,
+            version: preview.version,
+                            file: preview.file // This is the crucial part!
+          });
         });
       } catch (error) {
         console.error('Error creating document previews:', error);
@@ -341,6 +336,23 @@ export const DocumentStep: React.FC<DocumentStepProps> = ({
             Documentos Selecionados ({documents.length}/{maxDocuments})
           </h4>
           
+          {/* Show validation warning if any document is missing required fields */}
+          {documents.some(doc => !doc.document_name.trim() || !doc.document_type) && (
+            <div className="bg-error-50 border border-error-200 rounded-lg p-4">
+              <div className="flex items-center space-x-2">
+                <svg className="h-5 w-5 text-error-500" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                </svg>
+                <p className="text-error-700 font-medium">
+                  Alguns documentos precisam de informações obrigatórias
+                </p>
+              </div>
+              <p className="text-error-600 text-sm mt-1">
+                Preencha o nome e selecione o tipo para cada documento antes de continuar.
+              </p>
+            </div>
+          )}
+          
           <div className="space-y-4">
             {documents.map((document, index) => (
               <Card key={document.id} className="p-4">
@@ -371,12 +383,15 @@ export const DocumentStep: React.FC<DocumentStepProps> = ({
                   {/* Document Name */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Nome do Documento *
+                      Nome do Documento <span className="text-error-500">*</span>
                     </label>
                     <Input
                       value={document.document_name}
                       onChange={(e) => updateDocumentField(document.id, 'document_name', e.target.value)}
                       placeholder="Ex: Proposta Técnica Completa"
+                      className={`${errors[`documents.${index}.document_name`] && touched[`documents.${index}.document_name`] 
+                        ? 'border-error-500 ring-1 ring-error-200 focus:border-error-500 focus:ring-error-200' 
+                        : ''}`}
                     />
                     <FieldError field={`documents.${index}.document_name`} errors={errors} touched={touched} />
                   </div>
@@ -384,15 +399,23 @@ export const DocumentStep: React.FC<DocumentStepProps> = ({
                   {/* Document Type */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Tipo do Documento *
+                      Tipo do Documento <span className="text-error-500">*</span>
                     </label>
                     <Select
                       value={document.document_type}
                       onChange={(e) => updateDocumentField(document.id, 'document_type', e.target.value)}
                       options={DOCUMENT_TYPES}
                       placeholder="Selecione o tipo"
+                      className={`${errors[`documents.${index}.document_type`] && touched[`documents.${index}.document_type`] 
+                        ? 'border-error-500 ring-1 ring-error-200 focus:border-error-500 focus:ring-error-200' 
+                        : ''}`}
                     />
                     <FieldError field={`documents.${index}.document_type`} errors={errors} touched={touched} />
+                    {!document.document_type && (
+                      <p className="text-sm text-error-600 font-medium mt-1 bg-error-50 p-2 rounded border border-error-200">
+                        Selecione o tipo do documento para continuar
+                      </p>
+                    )}
                   </div>
                 </div>
 

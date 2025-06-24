@@ -9,7 +9,6 @@ import { Layout } from "../components/layout/Layout";
 import { Card } from '../components/ui/Card';
 import { PageLayout } from '../components/ui/PageLayout';
 import { Button } from '../components/ui/Button';
-import { NavigationHeader } from '../components/common/NavigationHeader';
 import { Badge } from '../components/ui/Badge';
 import { ImpactScoreBar } from '../components/ui/ImpactScoreBar';
 import { ImpactScoreInfoModal } from '../components/modals/ImpactScoreInfoModal';
@@ -118,13 +117,21 @@ export const ProjectDetails = () => {
       return true;
     }
     
-    // Company users can only edit their own draft projects
-    if (currentUser.role === 'company') {
-      return project.beneficiaryCompanyId === currentUser.companyId && 
-             project.status === 'draft';
+    // Company users can edit their own projects in specific statuses
+    if (currentUser.role === 'company' && project.beneficiaryCompanyId === currentUser.companyId) {
+      // Can edit drafts, submitted, approved, under_review, and rejected projects
+      const editableStatuses = ['draft', 'submitted', 'approved', 'under_review', 'rejected'];
+      return editableStatuses.includes(project.status);
     }
     
     return false;
+  };
+
+  // Check if project is in a non-draft editable status
+  const isNonDraftEditable = () => {
+    if (!project) return false;
+    const nonDraftStatuses = ['submitted', 'approved', 'under_review', 'rejected'];
+    return nonDraftStatuses.includes(project.status);
   };
 
   // Handle edit button click
@@ -158,35 +165,11 @@ export const ProjectDetails = () => {
     );
   }
 
-  // Navigation actions for the header
-  const navigationActions = [
-    {
-      label: 'Ver Todos os Projetos',
-      onClick: () => navigate('/projects'),
-      variant: 'outline' as const,
-    },
-  ];
-
-  // Add edit action if user can edit this project
-  if (canEditProject()) {
-    navigationActions.push({
-      label: 'Editar Projeto',
-      onClick: handleEditProject,
-      variant: 'outline' as const,
-    });
-  }
-
   return (
     <Layout>
       <PageLayout
         title={project.name}
       >
-        {/* Navigation Header */}
-        <NavigationHeader
-          showBack={true}
-          actions={navigationActions}
-        />
-
         {/* Hero Section */}
         <div className="relative rounded-xl overflow-hidden mb-8">
           <ProjectImagePlaceholder
@@ -205,10 +188,15 @@ export const ProjectDetails = () => {
                 <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(project.status)}`}>
                   {getStatusText(project.status)}
                 </span>
-                {/* Draft Status Indicator */}
+                {/* Editable Status Indicators */}
                 {project.status === 'draft' && canEditProject() && (
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-200">
-                    📝 Rascunho - Editável
+                    Rascunho - Editável
+                  </span>
+                )}
+                {isNonDraftEditable() && canEditProject() && (
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800 border border-orange-200">
+                    Editável (volta para análise)
                   </span>
                 )}
               </div>
@@ -257,6 +245,27 @@ export const ProjectDetails = () => {
                 className="mt-3"
               >
                 Continuar Editando
+              </Button>
+            </div>
+          )}
+          {canEditProject() && isNonDraftEditable() && (
+            <div className="mt-4 p-4 bg-orange-50 border border-orange-200 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.268 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                </svg>
+                <span className="text-sm font-medium text-orange-800">Projeto Editável</span>
+              </div>
+              <p className="text-sm text-orange-700">
+                <strong>Atenção:</strong> Ao editar este projeto, ele voltará para o status "Submetido" e precisará passar por nova avaliação. As alterações não são salvas automaticamente.
+              </p>
+              <Button
+                onClick={handleEditProject}
+                variant="warning"
+                size="small"
+                className="mt-3"
+              >
+                Editar Projeto
               </Button>
             </div>
           )}
@@ -418,6 +427,7 @@ export const ProjectDetails = () => {
         {project.documents && project.documents.length > 0 && (
           <DocumentCard 
             documents={project.documents}
+            projectOwnerId={project.beneficiaryCompanyId}
             className="mb-8"
           />
         )}

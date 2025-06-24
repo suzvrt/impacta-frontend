@@ -1,6 +1,81 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { projectApi, CreateProjectData, ProjectResponse } from '../services/projectApi';
 
+// Helper function to upload files directly for draft projects
+const uploadFilesForDraft = async (draft: ProjectResponse, formData: Partial<CreateProjectData>) => {
+  try {
+    // Get existing documents for this draft to avoid duplicates
+    const existingDocuments = await projectApi.documents.getAll(draft.id);
+    const existingDocumentNames = new Set(existingDocuments.map(doc => doc.documentName));
+    
+    // Upload document files directly (only new ones)
+    if (formData.documents && formData.documents.length > 0) {
+      const documentsWithFiles = formData.documents.filter(doc => 
+        doc.file && 
+        doc.document_name && 
+        doc.document_type &&
+        !existingDocumentNames.has(doc.document_name) // Skip already uploaded documents
+      );
+      
+      if (documentsWithFiles.length > 0) {
+        console.log(`📄 Found ${documentsWithFiles.length} new documents to upload`);
+        
+        for (const docFormData of documentsWithFiles) {
+          try {
+            console.log(`📤 Uploading new document: ${docFormData.document_name}`);
+            await projectApi.documents.upload(draft.id, docFormData.file!, {
+              document_name: docFormData.document_name,
+              document_type: docFormData.document_type,
+              description: docFormData.description,
+              is_public: docFormData.is_public,
+              version: docFormData.version,
+            });
+            console.log(`Uploaded document: ${docFormData.document_name}`);
+          } catch (error) {
+            console.error(`Error uploading document ${docFormData.document_name}:`, error);
+          }
+        }
+      } else {
+        console.log(`📄 No new documents to upload (${formData.documents.length} total, ${existingDocuments.length} already exist)`);
+      }
+    } else {
+      console.log(`📄 No documents to upload`);
+    }
+
+    // Upload image files directly (only new ones)
+    if (formData.project_images && formData.project_images.length > 0) {
+      const existingImages = await projectApi.images.getAll(draft.id);
+      const existingImageNames = new Set(existingImages.map(img => img.originalFilename));
+      
+      const imagesWithFiles = formData.project_images.filter(img => 
+        img.file && !existingImageNames.has(img.file.name)
+      );
+      
+      if (imagesWithFiles.length > 0) {
+        console.log(`Found ${imagesWithFiles.length} new images to upload`);
+        
+        for (const imgFormData of imagesWithFiles) {
+          try {
+            await projectApi.images.upload(draft.id, [imgFormData.file!], [{
+              altText: imgFormData.altText,
+              isPrimary: imgFormData.isPrimary,
+              displayOrder: imgFormData.displayOrder,
+            }]);
+            console.log(`Uploaded image: ${imgFormData.file!.name}`);
+          } catch (error) {
+            console.error(`Error uploading image:`, error);
+          }
+        }
+      } else {
+        console.log(`No new images to upload (${formData.project_images.length} total, ${existingImages.length} already exist)`);
+      }
+    }
+  } catch (error) {
+    console.error('Error uploading files for draft:', error);
+    // Don't throw error here to avoid breaking the draft save process
+  }
+};
+
 export interface DraftHookResult {
   drafts: ProjectResponse[];
   isLoading: boolean;
@@ -10,6 +85,13 @@ export interface DraftHookResult {
   deleteDraft: (id: number) => Promise<boolean>;
   submitDraft: (id: number) => Promise<ProjectResponse | null>;
   refreshDrafts: () => Promise<void>;
+}
+
+export interface SubmittedProjectEditHookResult {
+  isSaving: boolean;
+  hasUnsavedChanges: boolean;
+  saveProject: (id: number, data: Partial<CreateProjectData>) => Promise<ProjectResponse | null>;
+  discardChanges: () => Promise<boolean>;
 }
 
 export const useDrafts = (): DraftHookResult => {
@@ -35,6 +117,10 @@ export const useDrafts = (): DraftHookResult => {
     try {
       setError(null);
       const newDraft = await projectApi.drafts.create(data);
+      
+      // Upload files directly for the draft
+      await uploadFilesForDraft(newDraft, data);
+      
       setDrafts(prev => [newDraft, ...prev]);
       return newDraft;
     } catch (err) {
@@ -48,6 +134,10 @@ export const useDrafts = (): DraftHookResult => {
     try {
       setError(null);
       const updatedDraft = await projectApi.drafts.update(id, data);
+      
+      // Upload files directly for the draft (only new files)
+      await uploadFilesForDraft(updatedDraft, data);
+      
       setDrafts(prev => prev.map(draft => draft.id === id ? updatedDraft : draft));
       return updatedDraft;
     } catch (err) {
@@ -109,6 +199,7 @@ export const useAutoSaveDraft = (
 ) => {
   const [isAutoSaving, setIsAutoSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  const [createdDraftId, setCreatedDraftId] = useState<number | null>(null);
   const previousFormDataRef = useRef<string>('');
 
   // Memoize serialized form data to prevent unnecessary effect triggers
@@ -134,13 +225,102 @@ export const useAutoSaveDraft = (
       try {
         setIsAutoSaving(true);
         
+        // Clean and sanitize form data before saving
+        const cleanedFormData = {
+          ...formData,
+          // Sanitize string fields - convert empty strings to undefined for backend
+          project_name: formData.project_name?.trim() || undefined,
+          executive_summary: formData.executive_summary?.trim() || undefined,
+          general_objective: formData.general_objective?.trim() || undefined,
+          full_description: formData.full_description?.trim() || undefined,
+          target_audience_profile: formData.target_audience_profile?.trim() || undefined,
+          methodology: formData.methodology?.trim() || undefined,
+          project_city: formData.project_city?.trim() || undefined,
+          project_state: formData.project_state?.trim() || undefined,
+          project_country: formData.project_country?.trim() || undefined,
+          timeline_description: formData.timeline_description?.trim() || undefined,
+          other_funding_description: formData.other_funding_description?.trim() || undefined,
+          disbursement_notes: formData.disbursement_notes?.trim() || undefined,
+          promotional_video_url: formData.promotional_video_url?.trim() || undefined,
+          promotional_video_description: formData.promotional_video_description?.trim() || undefined,
+          
+          // Sanitize primary_impact_area - convert empty string to undefined
+          primary_impact_area: formData.primary_impact_area?.trim() || undefined,
+          
+          // Sanitize numeric fields - convert strings to numbers or undefined
+          estimated_beneficiaries: formData.estimated_beneficiaries ? 
+            (typeof formData.estimated_beneficiaries === 'string' ? 
+              parseInt(formData.estimated_beneficiaries) || undefined : 
+              formData.estimated_beneficiaries) : undefined,
+          duration_months: formData.duration_months ? 
+            (typeof formData.duration_months === 'string' ? 
+              parseInt(formData.duration_months) || undefined : 
+              formData.duration_months) : undefined,
+          total_amount_requested: formData.total_amount_requested ? 
+            (typeof formData.total_amount_requested === 'string' ? 
+              parseFloat(formData.total_amount_requested) || undefined : 
+              formData.total_amount_requested) : undefined,
+          other_funding_amount: formData.other_funding_amount ? 
+            (typeof formData.other_funding_amount === 'string' ? 
+              parseFloat(formData.other_funding_amount) || undefined : 
+              formData.other_funding_amount) : undefined,
+          
+          // Sanitize date fields - convert empty strings to undefined
+          start_date: formData.start_date?.trim() || undefined,
+          end_date: formData.end_date?.trim() || undefined,
+          
+          // Sanitize disbursement method - convert empty string to undefined
+          preferred_disbursement_method: formData.preferred_disbursement_method?.trim() || undefined,
+          
+          // Sanitize video platform - convert empty string to undefined
+          promotional_video_platform: formData.promotional_video_platform?.trim() || undefined,
+          promotional_video_embed_id: formData.promotional_video_embed_id?.trim() || undefined,
+          
+          // Filter out empty entries from arrays
+          specific_objectives: formData.specific_objectives?.filter(obj => obj?.trim()).map(obj => obj.trim()) || [],
+          success_indicators: formData.success_indicators?.filter(ind => ind?.trim()).map(ind => ind.trim()) || [],
+          sdgs: formData.sdgs?.filter(sdg => sdg?.trim()) || [],
+          
+          // Only include documents that are complete (have file + required fields) or already uploaded
+          documents: formData.documents?.filter(doc => {
+            // Include if already uploaded (has documentId)
+            if (doc.documentId) return true;
+            
+            // Include if has file AND required fields are filled
+            if (doc.file && doc.document_name?.trim() && doc.document_type?.trim()) {
+              return true;
+            }
+            
+            // Exclude incomplete documents to prevent empty records
+            return false;
+          }) || [],
+          
+          // Only include images that have files or are already uploaded
+          project_images: formData.project_images?.filter(img => 
+            img.file || img.imageId || (img.url && !img.hasFile)
+          ) || [],
+          
+          // Clean milestones - only include those with meaningful data and required fields
+          milestones: formData.milestones?.filter(milestone => 
+            milestone.milestone_name?.trim() && milestone.planned_date?.trim()
+          ).map(milestone => ({
+            milestone_name: milestone.milestone_name.trim(),
+            milestone_description: milestone.milestone_description?.trim() || undefined,
+            planned_date: milestone.planned_date.trim(),
+            notes: milestone.notes?.trim() || undefined,
+            deliverables: milestone.deliverables?.filter(d => d?.trim()).map(d => d.trim()) || []
+          })) || []
+        };
+        
         if (draftId) {
           // Update existing draft
-          await updateDraft(draftId, formData);
+          await updateDraft(draftId, cleanedFormData);
         } else {
           // Create new draft
-          await createDraft(formData);
-          // Note: The parent component should handle setting the new draft ID
+          const newDraft = await createDraft(cleanedFormData);
+          if (newDraft) {
+            setCreatedDraftId(newDraft.id);
+          }
         }
         
         // Update reference to prevent unnecessary saves
@@ -148,6 +328,7 @@ export const useAutoSaveDraft = (
         setLastSaved(new Date());
       } catch (error) {
         console.error('Auto-save failed:', error);
+        // Don't show error to user for auto-save failures to avoid interrupting their workflow
       } finally {
         setIsAutoSaving(false);
       }
@@ -156,8 +337,152 @@ export const useAutoSaveDraft = (
     return () => clearTimeout(timer);
   }, [serializedFormData, hasData, draftId, updateDraft, createDraft, delay]);
 
+  // Function to reset the createdDraftId after it's been consumed
+  const resetCreatedDraftId = useCallback(() => {
+    setCreatedDraftId(null);
+  }, []);
+
   return {
     isAutoSaving,
     lastSaved,
+    createdDraftId,
+    resetCreatedDraftId,
+  };
+};
+
+// Hook for editing submitted/approved projects (no auto-save, manual save with confirmation)
+export const useSubmittedProjectEdit = (
+  originalProject: ProjectResponse | null,
+  formData: Partial<CreateProjectData>
+): SubmittedProjectEditHookResult => {
+  const [isSaving, setIsSaving] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [originalFormData, setOriginalFormData] = useState<string>('');
+
+  // Track changes by comparing current form data with original
+  useEffect(() => {
+    if (originalProject) {
+      const originalData = JSON.stringify({
+        project_name: originalProject.name || '',
+        executive_summary: originalProject.executiveSummary || '',
+        general_objective: originalProject.generalObjective || '',
+        specific_objectives: originalProject.specificObjectives || [],
+        primary_impact_area: originalProject.primaryImpactArea || '',
+        sdgs: originalProject.sdgs || [],
+        project_city: originalProject.projectCity || '',
+        project_state: originalProject.projectState || '',
+        project_country: originalProject.projectCountry || '',
+        full_description: originalProject.description || '',
+        target_audience_profile: originalProject.targetAudienceProfile || '',
+        estimated_beneficiaries: originalProject.estimatedBeneficiaries ? String(originalProject.estimatedBeneficiaries) : '',
+        methodology: originalProject.methodology || '',
+        start_date: originalProject.startDate || '',
+        end_date: originalProject.endDate || '',
+        duration_months: originalProject.durationMonths ? String(originalProject.durationMonths) : '',
+        timeline_description: (originalProject as any).timelineDescription || '',
+        success_indicators: originalProject.successIndicators || [],
+        total_amount_requested: originalProject.totalAmountRequested ? String(originalProject.totalAmountRequested) : '',
+        has_other_funding_sources: originalProject.hasOtherFundingSources || false,
+        other_funding_description: originalProject.otherFundingDescription || '',
+        other_funding_amount: originalProject.otherFundingAmount ? String(originalProject.otherFundingAmount) : '',
+        preferred_disbursement_method: originalProject.preferredDisbursementMethod || '',
+        disbursement_notes: originalProject.disbursementNotes || '',
+        promotional_video_url: originalProject.promotionalVideoUrl || '',
+        promotional_video_platform: originalProject.promotionalVideoPlatform || '',
+        promotional_video_embed_id: originalProject.promotionalVideoEmbedId || '',
+        promotional_video_description: originalProject.promotionalVideoDescription || '',
+      });
+      setOriginalFormData(originalData);
+    }
+  }, [originalProject]);
+
+  // Check for unsaved changes
+  useEffect(() => {
+    if (originalFormData) {
+      const currentData = JSON.stringify({
+        project_name: formData.project_name || '',
+        executive_summary: formData.executive_summary || '',
+        general_objective: formData.general_objective || '',
+        specific_objectives: formData.specific_objectives || [],
+        primary_impact_area: formData.primary_impact_area || '',
+        sdgs: formData.sdgs || [],
+        project_city: formData.project_city || '',
+        project_state: formData.project_state || '',
+        project_country: formData.project_country || '',
+        full_description: formData.full_description || '',
+        target_audience_profile: formData.target_audience_profile || '',
+        estimated_beneficiaries: formData.estimated_beneficiaries || '',
+        methodology: formData.methodology || '',
+        start_date: formData.start_date || '',
+        end_date: formData.end_date || '',
+        duration_months: formData.duration_months || '',
+        timeline_description: formData.timeline_description || '',
+        success_indicators: formData.success_indicators || [],
+        total_amount_requested: formData.total_amount_requested || '',
+        has_other_funding_sources: formData.has_other_funding_sources || false,
+        other_funding_description: formData.other_funding_description || '',
+        other_funding_amount: formData.other_funding_amount || '',
+        preferred_disbursement_method: formData.preferred_disbursement_method || '',
+        disbursement_notes: formData.disbursement_notes || '',
+        promotional_video_url: formData.promotional_video_url || '',
+        promotional_video_platform: formData.promotional_video_platform || '',
+        promotional_video_embed_id: formData.promotional_video_embed_id || '',
+        promotional_video_description: formData.promotional_video_description || '',
+      });
+      
+      setHasUnsavedChanges(currentData !== originalFormData);
+    }
+  }, [formData, originalFormData]);
+
+  const saveProject = useCallback(async (id: number, data: Partial<CreateProjectData>): Promise<ProjectResponse | null> => {
+    try {
+      setIsSaving(true);
+      
+      // Confirm with user that project will be reverted to submitted status
+      const confirmSave = window.confirm(
+        'ATENÇÃO: Ao salvar este projeto, ele voltará para o status "Submetido" e precisará passar por nova avaliação. Deseja continuar?'
+      );
+      
+      if (!confirmSave) {
+        return null;
+      }
+
+      const updatedProject = await projectApi.updateSubmittedProject(id, data);
+      
+      // Reset unsaved changes flag
+      setHasUnsavedChanges(false);
+      setOriginalFormData(JSON.stringify(data));
+      
+      return updatedProject;
+    } catch (err) {
+      console.error('Error saving project:', err);
+      throw err;
+    } finally {
+      setIsSaving(false);
+    }
+  }, []);
+
+  const discardChanges = useCallback(async (): Promise<boolean> => {
+    if (!hasUnsavedChanges) {
+      return true;
+    }
+
+    const confirmDiscard = window.confirm(
+      'Você tem alterações não salvas. Deseja realmente descartar estas alterações e sair?'
+    );
+    
+    if (confirmDiscard) {
+      setHasUnsavedChanges(false);
+      return true;
+    }
+    
+    return false;
+  }, [hasUnsavedChanges]);
+
+  return {
+    isSaving,
+    hasUnsavedChanges,
+    saveProject,
+    discardChanges,
   };
 }; 

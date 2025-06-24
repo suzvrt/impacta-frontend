@@ -8,6 +8,9 @@ export interface ProjectFormData {
   specific_objectives: string[];
   primary_impact_area: string;
   
+  // SDG Selection - NEW
+  sdgs: string[]; // Array of SDG numbers as strings (e.g., ['1', '4', '10'])
+  
   // Location
   project_city: string;
   project_state: string;
@@ -65,13 +68,20 @@ export interface DocumentFormData {
   is_public: boolean;
   version: string;
   file?: File;
+  // Additional properties for handling existing documents
+  hasFile?: boolean;
+  documentId?: number;
 }
 
 export interface ImageFormData {
-  file: File;
+  file?: File; // Make file optional to handle existing images
   id: string;
   altText: string;
   isPrimary: boolean;
+  // Additional properties for handling existing images
+  url?: string;
+  hasFile?: boolean;
+  imageId?: number;
 }
 
 // Shared props interface for step components
@@ -112,7 +122,7 @@ export interface MilestoneStepProps extends StepComponentProps {
 
 export interface DocumentStepProps extends StepComponentProps {
   onDocumentChange: (index: number, field: keyof DocumentFormData, value: string | boolean | File) => void;
-  onAddDocument: () => void;
+  onAddDocument: (initialData?: Partial<DocumentFormData>) => void;
   onRemoveDocument: (index: number) => void;
 }
 

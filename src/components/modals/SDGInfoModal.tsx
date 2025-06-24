@@ -51,10 +51,10 @@ export const SDGInfoModal = ({ isOpen, sdg, onClose, onSdgChange }: SDGInfoModal
   };
 
   const tabs = [
-    { id: 'overview' as TabType, label: 'Visão Geral', shortLabel: 'Geral', icon: '📋' },
-    { id: 'targets' as TabType, label: 'Metas', shortLabel: 'Metas', icon: '🎯' },
-    { id: 'context' as TabType, label: 'Contexto', shortLabel: 'Contexto', icon: '🌍' },
-    { id: 'related' as TabType, label: 'ODSs Relacionados', shortLabel: 'Relacionados', icon: '🔗' }
+      { id: 'overview' as TabType, label: 'Visão Geral', shortLabel: 'Geral', icon: '○' },
+  { id: 'targets' as TabType, label: 'Metas', shortLabel: 'Metas', icon: '•' },
+  { id: 'context' as TabType, label: 'Contexto', shortLabel: 'Contexto', icon: '◐' },
+  { id: 'related' as TabType, label: 'ODSs Relacionados', shortLabel: 'Relacionados', icon: '◎' }
   ];
 
   const renderTabContent = () => {

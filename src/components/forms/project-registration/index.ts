@@ -1,5 +1,6 @@
 export { BasicInfoStep } from './BasicInfoStep';
 export { ObjectivesStep } from './ObjectivesStep';
+export { default as SDGStep } from './SDGStep';
 export { TargetAudienceStep } from './TargetAudienceStep';
 export { BudgetStep } from './BudgetStep';
 export { MilestoneStep } from './MilestoneStep';

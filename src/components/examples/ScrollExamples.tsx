@@ -146,4 +146,7 @@ export const ScrollHookExample = () => {
       </div>
     </div>
   );
-}; 
+};
+
+// Export the AlertModalExamples from this examples directory
+export { AlertModalExamples } from './AlertModalExamples'; 

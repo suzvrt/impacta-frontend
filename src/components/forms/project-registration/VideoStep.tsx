@@ -135,20 +135,20 @@ export const VideoStep = memo(({
         
         {isValidating && (
           <p className="text-sm text-secondary-500 mt-1">
-            🔍 Validando URL do vídeo...
+            Validando URL do vídeo...
           </p>
         )}
         
         {formData.promotional_video_url && !isValidating && !videoPreview && (
           <p className="text-sm text-red-600 mt-1">
-            ❌ URL inválida. Use links do YouTube ou TikTok.
+            URL inválida. Use links do YouTube ou TikTok.
           </p>
         )}
         
         {videoPreview && (
           <div className="mt-2 flex items-center gap-2">
             <span className="text-sm text-green-600">
-              ✅ {videoPreview.platform === 'youtube' ? 'YouTube' : 'TikTok'} detectado
+              {videoPreview.platform === 'youtube' ? 'YouTube' : 'TikTok'} detectado
             </span>
             <span className="text-xs text-secondary-500">
               ID: {videoPreview.videoId}
@@ -215,7 +215,7 @@ export const VideoStep = memo(({
       </div>
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <h4 className="font-medium text-blue-900 mb-2">💡 Dicas para um bom vídeo promocional:</h4>
+                  <h4 className="font-medium text-blue-900 mb-2">Dicas para um bom vídeo promocional:</h4>
         <ul className="text-sm text-blue-800 space-y-1">
           <li>• Mantenha o vídeo curto e objetivo (1-3 minutos)</li>
           <li>• Mostre o impacto real do projeto na comunidade</li>
@@ -226,7 +226,7 @@ export const VideoStep = memo(({
       </div>
 
       <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-        <h4 className="font-medium text-amber-900 mb-2">📋 Formatos suportados:</h4>
+                  <h4 className="font-medium text-amber-900 mb-2">Formatos suportados:</h4>
         <div className="text-sm text-amber-800 space-y-2">
           <div>
             <strong>YouTube:</strong>

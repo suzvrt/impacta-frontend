@@ -622,7 +622,7 @@ export const ProjectReview = () => {
                   disabled={actionLoading}
                   className="w-full"
                 >
-                  ✓ Aprovar
+                  Aprovar
                 </Button>
                 <Button
                   onClick={() => setRejectionModal(true)}
@@ -630,7 +630,7 @@ export const ProjectReview = () => {
                   disabled={actionLoading}
                   className="w-full"
                 >
-                  ✗ Rejeitar
+                  Rejeitar
                 </Button>
                 <Button
                   onClick={() => setChangesModal(true)}
@@ -638,7 +638,7 @@ export const ProjectReview = () => {
                   disabled={actionLoading}
                   className="w-full"
                 >
-                  📝 Solicitar Alterações
+                  Solicitar Alterações
                 </Button>
                 <Button
                   onClick={() => setPriorityModal(true)}
@@ -646,7 +646,7 @@ export const ProjectReview = () => {
                   disabled={actionLoading}
                   className="w-full"
                 >
-                  🔄 Alterar Prioridade
+                  Alterar Prioridade
                 </Button>
               </div>
             </div>

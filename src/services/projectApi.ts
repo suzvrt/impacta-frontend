@@ -7,6 +7,7 @@ export interface CreateProjectData {
   general_objective: string;
   specific_objectives: string[];
   primary_impact_area: string;
+  sdgs?: string[]; // SDG numbers as string array
   
   // Project Location
   project_city: string;
@@ -41,6 +42,9 @@ export interface CreateProjectData {
   // Project Documents
   documents?: CreateDocumentData[];
   
+  // Project Images
+  project_images?: CreateImageData[];
+  
   // Promotional Video
   promotional_video_url?: string;
   promotional_video_platform?: string;
@@ -62,6 +66,21 @@ export interface CreateDocumentData {
   description?: string;
   is_public?: boolean;
   version?: string;
+  // Add file property for handling file uploads during draft operations
+  file?: File;
+  hasFile?: boolean;
+  documentId?: number;
+}
+
+export interface CreateImageData {
+  id?: string;
+  file?: File;
+  altText?: string;
+  isPrimary?: boolean;
+  displayOrder?: number;
+  url?: string;
+  hasFile?: boolean;
+  imageId?: number;
 }
 
 export interface ProjectResponse {
@@ -71,6 +90,7 @@ export interface ProjectResponse {
   generalObjective: string;
   specificObjectives: string[];
   primaryImpactArea: string;
+  sdgs: string[]; // SDG numbers as string array
   projectCity: string;
   projectState: string;
   projectCountry: string;
@@ -253,6 +273,14 @@ export const projectApi = {
     },
   },
 
+  /**
+   * Update a submitted or approved project (reverts to submitted status)
+   */
+  updateSubmittedProject: async (id: number, projectData: Partial<CreateProjectData>): Promise<ProjectResponse> => {
+    const response = await api.patch<ProjectResponse>(`/projects/${id}/edit-submitted`, projectData);
+    return response.data;
+  },
+
   // Document-related API calls
   documents: {
     /**
@@ -281,6 +309,7 @@ export const projectApi = {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
+        timeout: 60000, // 60 seconds timeout for file uploads
       });
       return response.data;
     },
@@ -309,7 +338,27 @@ export const projectApi = {
       const response = await api.delete<{ message: string }>(`/projects/${projectId}/documents/${documentId}`);
       return response.data;
     },
-  },
+
+    /**
+     * Upload file for existing document
+     */
+    uploadFileForDocument: async (
+      projectId: number,
+      documentId: number,
+      file: File
+    ): Promise<DocumentResponse> => {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await api.post<DocumentResponse>(`/projects/${projectId}/documents/${documentId}/upload-file`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        timeout: 60000, // 60 seconds timeout for file uploads
+      });
+             return response.data;
+     },
+   },
 
   // Image Management Methods
   images: {
@@ -348,6 +397,7 @@ export const projectApi = {
           headers: {
             'Content-Type': 'multipart/form-data',
           },
+          timeout: 60000, // 60 seconds timeout for file uploads
         }
       );
       return response.data;
@@ -426,6 +476,29 @@ export const projectApi = {
       } catch (error) {
         return null;
       }
+    },
+
+    /**
+     * Upload file for existing image
+     */
+    uploadFileForImage: async (
+      projectId: number,
+      imageId: number,
+      file: File
+    ): Promise<ProjectImageResponse> => {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await api.post<ProjectImageResponse>(
+        `/projects/${projectId}/images/${imageId}/upload-file`,
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        }
+      );
+      return response.data;
     },
   },
 }; 
