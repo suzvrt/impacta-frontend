@@ -188,6 +188,16 @@ h1, h2, h3, h4, h5, h6 {
   padding-bottom: 0.1em;
 }
 
+/* Scrollbar hide utility for mobile */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
 /* Mobile-First Performance Optimizations */
 @media (prefers-reduced-motion: reduce) {
   *,
