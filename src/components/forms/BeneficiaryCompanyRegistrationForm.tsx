@@ -5,6 +5,7 @@ import { Input } from '../ui/Input';
 import { Select } from '../ui/Select';
 import { Textarea } from '../ui/Textarea';
 import { Alert } from '../ui/Alert';
+import { PageLoader } from '../common/PageLoader';
 import { messages } from '../../i18n/messages';
 import { designSystem } from '../../styles/components';
 import { registrationApi } from '../../services/api';
@@ -639,43 +640,46 @@ export const BeneficiaryCompanyRegistrationForm = ({ onSuccess }: Props) => {
   };
 
   return (
-    <Card className="max-w-4xl mx-auto">
-      {renderStepIndicator()}
-      
-      {submitError && (
-        <Alert variant="error" className="mb-6">
-          {submitError}
-        </Alert>
-      )}
+    <>
+      <Card className="max-w-4xl mx-auto">
+        {renderStepIndicator()}
+        
+        {submitError && (
+          <Alert variant="error" className="mb-6">
+            {submitError}
+          </Alert>
+        )}
 
-      {renderCurrentStep()}
+        {renderCurrentStep()}
 
-      <div className="flex flex-col sm:flex-row gap-4 justify-between mt-8 pt-6 border-t border-primary-200">
-        <Button
-          variant="secondary"
-          onClick={handlePrevious}
-          disabled={isFirstStep}
-          className={isFirstStep ? 'invisible' : ''}
-        >
-          {messages.auth.register.buttons.previous}
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-4 justify-between mt-8 pt-6 border-t border-primary-200">
+          <Button
+            variant="secondary"
+            onClick={handlePrevious}
+            disabled={isFirstStep}
+            className={isFirstStep ? 'invisible' : ''}
+          >
+            {messages.auth.register.buttons.previous}
+          </Button>
 
-        <div className="flex gap-4">
-          {isLastStep ? (
-            <Button
-              onClick={handleSubmit}
-              disabled={isSubmitting}
-              className="min-w-[180px]"
-            >
-              {isSubmitting ? messages.auth.register.buttons.registering : messages.auth.register.buttons.register}
-            </Button>
-          ) : (
-            <Button onClick={handleNext}>
-              {messages.auth.register.buttons.next}
-            </Button>
-          )}
+          <div className="flex gap-4">
+            {isLastStep ? (
+              <Button
+                onClick={handleSubmit}
+                disabled={isSubmitting}
+                className="min-w-[180px]"
+              >
+                {isSubmitting ? messages.auth.register.buttons.registering : messages.auth.register.buttons.register}
+              </Button>
+            ) : (
+              <Button onClick={handleNext}>
+                {messages.auth.register.buttons.next}
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
-    </Card>
+      </Card>
+      {isSubmitting && <PageLoader variant="overlay" message="Registrando..." />}
+    </>
   );
 }; 

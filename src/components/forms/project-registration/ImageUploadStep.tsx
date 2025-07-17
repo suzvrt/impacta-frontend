@@ -255,7 +255,7 @@ export const ImageUploadStep: React.FC<ImageUploadStepProps> = ({
                 type="button"
                 variant="outline"
                 onClick={(e) => {
-                  e.stopPropagation();
+                  e?.stopPropagation();
                   openFileDialog();
                 }}
                 disabled={isUploading}
@@ -312,7 +312,10 @@ export const ImageUploadStep: React.FC<ImageUploadStepProps> = ({
                     <Button
                       type="button"
                       size="small"
-                      onClick={() => removeImage(image.id)}
+                      onClick={(e) => {
+                        e?.stopPropagation();
+                        removeImage(image.id);
+                      }}
                       className="bg-red-500/90 text-white hover:bg-red-600 text-xs px-2 py-1 h-auto"
                     >
                       ✕
@@ -348,7 +351,10 @@ export const ImageUploadStep: React.FC<ImageUploadStepProps> = ({
                     type="button"
                     size="small"
                     variant="outline"
-                    onClick={() => removeImage(image.id)}
+                    onClick={(e) => {
+                      e?.stopPropagation();
+                      removeImage(image.id);
+                    }}
                     className="text-red-600 border-red-300 hover:bg-red-50 text-xs px-3"
                   >
                     Remover

@@ -312,7 +312,7 @@ export const DocumentStep: React.FC<DocumentStepProps> = ({
                 type="button"
                 variant="outline"
                 onClick={(e) => {
-                  e.stopPropagation();
+                  e?.stopPropagation();
                   openFileDialog();
                 }}
                 disabled={isUploading}
@@ -371,7 +371,10 @@ export const DocumentStep: React.FC<DocumentStepProps> = ({
                     type="button"
                     size="small"
                     variant="outline"
-                    onClick={() => removeDocument(document.id)}
+                    onClick={(e) => {
+                      e?.stopPropagation();
+                      removeDocument(document.id);
+                    }}
                     className="text-red-600 border-red-300 hover:bg-red-50"
                   >
                     Remover

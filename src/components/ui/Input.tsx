@@ -1,126 +1,138 @@
-import { forwardRef, ReactNode, memo } from 'react';
+import React, { ChangeEvent, forwardRef } from 'react';
 import { designSystem } from '../../styles/components';
 
 interface InputProps {
-  type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'date';
+  variant?: 'default' | 'error' | 'success' | 'dark';
+  size?: 'default' | 'large';
+  label?: string;
   placeholder?: string;
   value?: string;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
-  onFocus?: (e: React.FocusEvent<HTMLInputElement>) => void;
-  className?: string;
+  type?: string;
   disabled?: boolean;
-  readOnly?: boolean;
+  helperText?: string;
   required?: boolean;
-  autoComplete?: string;
-  autoFocus?: boolean;
+  className?: string;
   id?: string;
   name?: string;
-  'aria-label'?: string;
-  'aria-describedby'?: string;
-  error?: boolean;
-  success?: boolean;
-  fullWidth?: boolean;
-  size?: 'sm' | 'md' | 'lg';
-  leftIcon?: ReactNode;
-  rightIcon?: ReactNode;
   step?: string;
-  min?: string;
-  max?: string;
+  readOnly?: boolean;
+  error?: boolean;
+  autoComplete?: string;
+  leftIcon?: React.ReactElement;
+  rightIcon?: React.ReactElement;
+  'aria-describedby'?: string;
+  onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
 }
 
-export const Input = memo(forwardRef<HTMLInputElement, InputProps>(({
-  type = 'text',
+export const Input = forwardRef<HTMLInputElement, InputProps>(({
+  variant = 'default',
+  size = 'default',
+  label,
   placeholder,
   value,
-  onChange,
-  onBlur,
-  onFocus,
-  className = '',
+  type = 'text',
   disabled = false,
-  readOnly = false,
+  helperText,
   required = false,
-  autoComplete,
-  autoFocus = false,
+  className = '',
   id,
   name,
-  'aria-label': ariaLabel,
-  'aria-describedby': ariaDescribedBy,
+  step,
+  readOnly = false,
   error = false,
-  success = false,
-  fullWidth = true,
-  size = 'md',
+  autoComplete,
   leftIcon,
   rightIcon,
-  step,
-  min,
-  max
+  'aria-describedby': ariaDescribedBy,
+  onChange,
 }, ref) => {
-  const baseClasses = designSystem.input.base;
-  const stateClasses = error 
-    ? designSystem.input.error 
-    : success 
-    ? designSystem.input.success 
-    : '';
+  // Get base classes
+  let baseClasses = designSystem.input.base;
   
-  const sizeClasses = {
-    sm: 'px-3 py-2 text-sm',
-    md: 'px-4 py-3',
-    lg: 'px-5 py-4 text-lg'
-  };
+  // Apply variant classes
+  if (error || variant === 'error') {
+    baseClasses += ` ${designSystem.input.error}`;
+  } else if (variant === 'success') {
+    baseClasses += ` ${designSystem.input.success}`;
+  } else if (variant === 'dark') {
+    baseClasses += ` ${designSystem.input.dark}`;
+  }
   
-  const widthClasses = fullWidth ? 'w-full' : '';
-  const disabledClasses = disabled ? 'opacity-60 cursor-not-allowed' : '';
-  const paddingClasses = leftIcon && rightIcon 
-    ? 'pl-12 pr-12' 
-    : leftIcon 
-    ? 'pl-12' 
-    : rightIcon 
-    ? 'pr-12' 
-    : sizeClasses[size];
+  // Apply size classes
+  if (size === 'large') {
+    baseClasses += ` ${designSystem.input.large}`;
+  }
 
-  const inputElement = (
-    <input
-      ref={ref}
-      type={type}
-      placeholder={placeholder}
-      value={value}
-      onChange={onChange}
-      onBlur={onBlur}
-      onFocus={onFocus}
-      disabled={disabled}
-      readOnly={readOnly}
-      required={required}
-      autoComplete={autoComplete}
-      autoFocus={autoFocus}
-      id={id}
-      name={name}
-      aria-label={ariaLabel}
-      aria-describedby={ariaDescribedBy}
-      step={step}
-      min={min}
-      max={max}
-      className={`${baseClasses} ${stateClasses} ${paddingClasses} ${widthClasses} ${disabledClasses} ${className}`}
-    />
-  );
+  // Add micro-interactions and touch optimizations
+  baseClasses += ` ${designSystem.microInteractions.inputFocus}`;
+  baseClasses += ` ${designSystem.touchOptimization.touchMinimum}`;
+  baseClasses += ` touch-manipulation`;
 
-  if (leftIcon || rightIcon) {
-    return (
-      <div className={`relative ${fullWidth ? 'w-full' : ''}`}>
+  // Adjust padding for icons
+  if (leftIcon) {
+    baseClasses += ' pl-12';
+  }
+  if (rightIcon) {
+    baseClasses += ' pr-12';
+  }
+
+  const inputId = id || name || 'input';
+
+  return (
+    <div className="w-full">
+      {label && (
+        <label 
+          htmlFor={inputId}
+          className="block text-sm font-medium text-gray-700 mb-2"
+        >
+          {label}
+          {required && <span className="text-red-500 ml-1">*</span>}
+        </label>
+      )}
+      
+      <div className="relative">
         {leftIcon && (
-          <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-secondary-400">
+          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
             {leftIcon}
           </div>
         )}
-        {inputElement}
+        
+        <input
+          ref={ref}
+          id={inputId}
+          name={name}
+          type={type}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          disabled={disabled}
+          required={required}
+          readOnly={readOnly}
+          step={step}
+          autoComplete={autoComplete}
+          aria-describedby={ariaDescribedBy}
+          className={`${baseClasses} ${className} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+        />
+        
         {rightIcon && (
-          <div className="absolute right-4 top-1/2 transform -translate-y-1/2 text-secondary-400">
+          <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400">
             {rightIcon}
           </div>
         )}
       </div>
-    );
-  }
+      
+      {helperText && (
+        <p 
+          className={`mt-2 text-sm ${error || variant === 'error' ? 'text-red-600' : 'text-gray-500'}`}
+          id={ariaDescribedBy}
+        >
+          {helperText}
+        </p>
+      )}
+    </div>
+  );
+}); 
 
-  return inputElement;
-})); 
+Input.displayName = 'Input';
+
+export default Input;

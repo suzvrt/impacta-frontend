@@ -1,41 +1,98 @@
-import { ReactNode, memo, MouseEvent } from 'react';
+import React from 'react';
 import { designSystem } from '../../styles/components';
 
 interface ButtonProps {
-  children: ReactNode;
-  variant?: 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'outline' | 'accent' | 'success' | 'warning' | 'danger';
-  size?: 'small' | 'large';
-  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
-  className?: string;
-  disabled?: boolean;
+  variant?: 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'accent' | 'success' | 'warning' | 'danger' | 'outline' | 'outlineDark';
+  size?: 'default' | 'small' | 'large';
   type?: 'button' | 'submit' | 'reset';
-  fullWidth?: boolean;
+  children: React.ReactNode;
+  disabled?: boolean;
+  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  className?: string;
+  title?: string;
+  'aria-label'?: string;
+  loading?: boolean;
+  icon?: React.ReactNode;
+  iconPosition?: 'left' | 'right';
 }
 
-export const Button = memo(({ 
-  children, 
+export const Button: React.FC<ButtonProps> = ({
   variant = 'primary',
-  size,
-  onClick, 
-  className = '',
-  disabled = false,
+  size = 'default',
   type = 'button',
-  fullWidth = false
-}: ButtonProps) => {
-  // Use design system button classes
-  const baseClasses = designSystem.button[variant];
-  const sizeClasses = size ? designSystem.button[size] : '';
-  const disabledClasses = disabled ? 'opacity-50 cursor-not-allowed' : '';
-  const widthClasses = fullWidth ? 'w-full' : '';
-  
+  children,
+  disabled = false,
+  onClick,
+  className = '',
+  title,
+  'aria-label': ariaLabel,
+  loading = false,
+  icon,
+  iconPosition = 'left',
+}) => {
+  // Get button styles from design system
+  const getButtonStyles = () => {
+    const variantStyles = designSystem.button[variant];
+    const sizeStyles = size === 'small' ? designSystem.button.small : 
+                      size === 'large' ? designSystem.button.large : '';
+    const disabledStyles = disabled ? 'opacity-50 cursor-not-allowed' : '';
+    
+    return `${variantStyles} ${sizeStyles} ${disabledStyles}`;
+  };
+
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (disabled || loading) {
+      e.preventDefault();
+      return;
+    }
+    
+    if (onClick) {
+      onClick(e);
+    }
+  };
+
+  const renderContent = () => {
+    if (loading) {
+      return (
+        <div className="flex items-center justify-center">
+          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+          {children}
+        </div>
+      );
+    }
+
+    if (icon && iconPosition === 'left') {
+      return (
+        <div className="flex items-center justify-center">
+          <span className="mr-2">{icon}</span>
+          {children}
+        </div>
+      );
+    }
+
+    if (icon && iconPosition === 'right') {
+      return (
+        <div className="flex items-center justify-center">
+          {children}
+          <span className="ml-2">{icon}</span>
+        </div>
+      );
+    }
+
+    return children;
+  };
+
   return (
-    <button 
+    <button
       type={type}
-      className={`${baseClasses} ${sizeClasses} ${disabledClasses} ${widthClasses} ${className}`}
-      onClick={onClick}
-      disabled={disabled}
+      onClick={handleClick}
+      disabled={disabled || loading}
+      className={`${getButtonStyles()} ${className}`}
+      title={title}
+      aria-label={ariaLabel}
+      aria-disabled={disabled || loading}
     >
-      {children}
+      {renderContent()}
     </button>
   );
-});
+};

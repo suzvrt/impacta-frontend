@@ -14,13 +14,24 @@ const uploadFilesForDraft = async (draft: ProjectResponse, formData: Partial<Cre
         doc.file && 
         doc.document_name && 
         doc.document_type &&
+        !doc.documentId && // Skip documents that already have an ID (already uploaded)
         !existingDocumentNames.has(doc.document_name) // Skip already uploaded documents
       );
       
       if (documentsWithFiles.length > 0) {
         console.log(`📄 Found ${documentsWithFiles.length} new documents to upload`);
         
+        // Use a Set to track uploads in this session to prevent duplicates
+        const uploadedInThisSession = new Set<string>();
+        
         for (const docFormData of documentsWithFiles) {
+          const documentKey = `${docFormData.document_name}-${docFormData.document_type}`;
+          
+          if (uploadedInThisSession.has(documentKey)) {
+            console.log(`📄 Skipping duplicate upload: ${docFormData.document_name}`);
+            continue;
+          }
+          
           try {
             console.log(`📤 Uploading new document: ${docFormData.document_name}`);
             await projectApi.documents.upload(draft.id, docFormData.file!, {
@@ -30,9 +41,10 @@ const uploadFilesForDraft = async (draft: ProjectResponse, formData: Partial<Cre
               is_public: docFormData.is_public,
               version: docFormData.version,
             });
-            console.log(`Uploaded document: ${docFormData.document_name}`);
+            uploadedInThisSession.add(documentKey);
+            console.log(`✅ Uploaded document: ${docFormData.document_name}`);
           } catch (error) {
-            console.error(`Error uploading document ${docFormData.document_name}:`, error);
+            console.error(`❌ Error uploading document ${docFormData.document_name}:`, error);
           }
         }
       } else {
@@ -48,26 +60,39 @@ const uploadFilesForDraft = async (draft: ProjectResponse, formData: Partial<Cre
       const existingImageNames = new Set(existingImages.map(img => img.originalFilename));
       
       const imagesWithFiles = formData.project_images.filter(img => 
-        img.file && !existingImageNames.has(img.file.name)
+        img.file && 
+        !img.imageId && // Skip images that already have an ID (already uploaded)
+        !existingImageNames.has(img.file.name)
       );
       
       if (imagesWithFiles.length > 0) {
-        console.log(`Found ${imagesWithFiles.length} new images to upload`);
+        console.log(`🖼️ Found ${imagesWithFiles.length} new images to upload`);
+        
+        // Use a Set to track uploads in this session to prevent duplicates
+        const uploadedInThisSession = new Set<string>();
         
         for (const imgFormData of imagesWithFiles) {
+          const imageKey = imgFormData.file!.name;
+          
+          if (uploadedInThisSession.has(imageKey)) {
+            console.log(`🖼️ Skipping duplicate upload: ${imageKey}`);
+            continue;
+          }
+          
           try {
             await projectApi.images.upload(draft.id, [imgFormData.file!], [{
               altText: imgFormData.altText,
               isPrimary: imgFormData.isPrimary,
               displayOrder: imgFormData.displayOrder,
             }]);
-            console.log(`Uploaded image: ${imgFormData.file!.name}`);
+            uploadedInThisSession.add(imageKey);
+            console.log(`✅ Uploaded image: ${imgFormData.file!.name}`);
           } catch (error) {
-            console.error(`Error uploading image:`, error);
+            console.error(`❌ Error uploading image:`, error);
           }
         }
       } else {
-        console.log(`No new images to upload (${formData.project_images.length} total, ${existingImages.length} already exist)`);
+        console.log(`🖼️ No new images to upload (${formData.project_images.length} total, ${existingImages.length} already exist)`);
       }
     }
   } catch (error) {
@@ -106,8 +131,8 @@ export const useDrafts = (): DraftHookResult => {
       const userDrafts = await projectApi.drafts.getAll();
       setDrafts(userDrafts);
     } catch (err) {
-      console.error('Error fetching drafts:', err);
-      setError('Failed to load drafts');
+      console.error('Erro ao carregar rascunhos:', err);
+      setError('Falha ao carregar rascunhos');
     } finally {
       setIsLoading(false);
     }
@@ -124,8 +149,8 @@ export const useDrafts = (): DraftHookResult => {
       setDrafts(prev => [newDraft, ...prev]);
       return newDraft;
     } catch (err) {
-      console.error('Error creating draft:', err);
-      setError('Failed to create draft');
+      console.error('Erro ao criar rascunho:', err);
+      setError('Falha ao criar rascunho');
       return null;
     }
   }, []);
@@ -141,8 +166,8 @@ export const useDrafts = (): DraftHookResult => {
       setDrafts(prev => prev.map(draft => draft.id === id ? updatedDraft : draft));
       return updatedDraft;
     } catch (err) {
-      console.error('Error updating draft:', err);
-      setError('Failed to update draft');
+      console.error('Erro ao atualizar rascunho:', err);
+      setError('Falha ao atualizar rascunho');
       return null;
     }
   }, []);
@@ -154,8 +179,8 @@ export const useDrafts = (): DraftHookResult => {
       setDrafts(prev => prev.filter(draft => draft.id !== id));
       return true;
     } catch (err) {
-      console.error('Error deleting draft:', err);
-      setError('Failed to delete draft');
+      console.error('Erro ao deletar rascunho:', err);
+      setError('Falha ao deletar rascunho');
       return false;
     }
   }, []);
@@ -167,8 +192,8 @@ export const useDrafts = (): DraftHookResult => {
       setDrafts(prev => prev.filter(draft => draft.id !== id));
       return submittedProject;
     } catch (err) {
-      console.error('Error submitting draft:', err);
-      setError('Failed to submit draft');
+      console.error('Erro ao submeter rascunho:', err);
+      setError('Falha ao submeter rascunho');
       return null;
     }
   }, []);
@@ -327,7 +352,7 @@ export const useAutoSaveDraft = (
         previousFormDataRef.current = serializedFormData;
         setLastSaved(new Date());
       } catch (error) {
-        console.error('Auto-save failed:', error);
+        console.error('Falha ao salvar rascunho:', error);
         // Don't show error to user for auto-save failures to avoid interrupting their workflow
       } finally {
         setIsAutoSaving(false);
@@ -455,7 +480,7 @@ export const useSubmittedProjectEdit = (
       
       return updatedProject;
     } catch (err) {
-      console.error('Error saving project:', err);
+      console.error('Erro ao salvar projeto:', err);
       throw err;
     } finally {
       setIsSaving(false);

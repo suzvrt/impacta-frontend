@@ -33,7 +33,7 @@ export const InvestorCompanyRegistration = () => {
 
   if (showSuccessMessage) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-primary-900/5 via-primary-500/3 to-primary-500/5 relative">
+      <div className="min-h-screen  from-primary-900/5 via-primary-500/3 to-primary-500/5 relative">
         {/* Background decorative elements */}
         <div className="fixed inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-1/4 -right-32 w-96 h-96 bg-success-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
@@ -76,7 +76,7 @@ export const InvestorCompanyRegistration = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-900/5 via-primary-500/3 to-primary-500/5 relative">
+    <div className="min-h-screen  from-primary-900/5 via-primary-500/3 to-primary-500/5 relative">
       {/* Background decorative elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/4 -right-32 w-96 h-96 bg-primary-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
@@ -103,11 +103,11 @@ export const InvestorCompanyRegistration = () => {
             </Button>
 
             {/* Logo */}
-            <Link to="/" className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-brand-gradient shadow-brand hover:scale-105 transition-transform duration-200">
+            <a href="/" className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-brand-gradient shadow-brand hover:scale-105 transition-transform duration-200">
               <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 2L3 7v11a1 1 0 001 1h12a1 1 0 001-1V7l-7-5zM6 18v-6h8v6H6z" clipRule="evenodd" />
               </svg>
-            </Link>
+            </a>
 
             {/* Spacer to center the logo */}
             <div className="w-24"></div>

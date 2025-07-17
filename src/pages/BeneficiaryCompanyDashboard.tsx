@@ -2,13 +2,14 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { BeneficiaryDashboardSkeleton } from '../components/common';
 import { NavigationHeader } from '../components/common/NavigationHeader';
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
 import { authService, tokenManager } from '../services/authApi';
 import { API_CONFIG } from '../config/api';
 import { api } from '../services/api';
+import { Icon } from '../components/ui/Icon';
 
 interface DashboardStats {
   totalReceived: number;
@@ -115,23 +116,19 @@ export const BeneficiaryCompanyDashboard = () => {
   };
 
   if (isLoading) {
-    return (
-      <div className={designSystem.loading}>
-        <LoadingSpinner />
-      </div>
-    );
+    return <BeneficiaryDashboardSkeleton />;
   }
 
   // Navigation actions for the header
   const navigationActions = [
     {
       label: 'Criar Projeto',
-      onClick: () => navigate('/projects/new'),
+      onClick: () => navigate('/project-registration'),
       variant: 'primary' as const,
     },
     {
       label: 'Meus Rascunhos',
-      onClick: () => navigate('/projects/drafts'),
+      onClick: () => navigate('/my-drafts'),
       variant: 'outline' as const,
     },
   ];
@@ -166,11 +163,11 @@ export const BeneficiaryCompanyDashboard = () => {
       {/* Stats Grid */}
       <div className={`${designSystem.dashboard.grid} ${designSystem.section}`}>
         <Card className={designSystem.dashboard.statCard}>
-          <div className={`${designSystem.dashboard.statIcon} bg-success-100 text-success-600`}>
-            <svg className={designSystem.icon.lg} fill="currentColor" viewBox="0 0 20 20">
+          <Icon size="xl" variant="success" ariaLabel="Investimentos recebidos">
+            <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
               <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4zM18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" />
             </svg>
-          </div>
+          </Icon>
           <div className={designSystem.dashboard.statValue}>
             {stats ? formatCurrency(stats.totalReceived) : '-'}
           </div>
@@ -180,11 +177,11 @@ export const BeneficiaryCompanyDashboard = () => {
         </Card>
 
         <Card className={designSystem.dashboard.statCard}>
-          <div className={`${designSystem.dashboard.statIcon} bg-primary-100 text-primary-600`}>
-            <svg className={designSystem.icon.lg} fill="currentColor" viewBox="0 0 20 20">
+          <Icon size="xl" variant="primary" ariaLabel="Investimentos ativos">
+            <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
             </svg>
-          </div>
+          </Icon>
           <div className={designSystem.dashboard.statValue}>
             {stats?.activeInvestments || 0}
           </div>
@@ -194,11 +191,11 @@ export const BeneficiaryCompanyDashboard = () => {
         </Card>
 
         <Card className={designSystem.dashboard.statCard}>
-          <div className={`${designSystem.dashboard.statIcon} bg-accent-100 text-accent-600`}>
-            <svg className={designSystem.icon.lg} fill="currentColor" viewBox="0 0 20 20">
+          <Icon size="xl" variant="accent" ariaLabel="Total de investidores">
+            <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
               <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-          </div>
+          </Icon>
           <div className={designSystem.dashboard.statValue}>
             {stats?.totalInvestorCompanies || 0}
           </div>
@@ -208,11 +205,11 @@ export const BeneficiaryCompanyDashboard = () => {
         </Card>
 
         <Card className={designSystem.dashboard.statCard}>
-          <div className={`${designSystem.dashboard.statIcon} bg-warning-100 text-warning-600`}>
-            <svg className={designSystem.icon.lg} fill="currentColor" viewBox="0 0 20 20">
+          <Icon size="xl" variant="warning" ariaLabel="Projetos ativos">
+            <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
             </svg>
-          </div>
+          </Icon>
           <div className={designSystem.dashboard.statValue}>
             {stats?.activeProjects || 0}
           </div>
@@ -420,7 +417,7 @@ export const BeneficiaryCompanyDashboard = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="p-6 text-center hover:shadow-brand-lg transition-all duration-200">
             <div className={`${designSystem.dashboard.statIcon} bg-primary-100 text-primary-600 mx-auto`}>
-              <svg className={designSystem.icon.lg} fill="currentColor" viewBox="0 0 20 20">
+              <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clipRule="evenodd" />
               </svg>
             </div>
@@ -437,7 +434,7 @@ export const BeneficiaryCompanyDashboard = () => {
 
           <Card className="p-6 text-center hover:shadow-brand-lg transition-all duration-200">
             <div className={`${designSystem.dashboard.statIcon} bg-accent-100 text-accent-600 mx-auto`}>
-              <svg className={designSystem.icon.lg} fill="currentColor" viewBox="0 0 20 20">
+              <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
               </svg>
             </div>
@@ -454,7 +451,7 @@ export const BeneficiaryCompanyDashboard = () => {
 
           <Card className="p-6 text-center hover:shadow-brand-lg transition-all duration-200">
             <div className={`${designSystem.dashboard.statIcon} bg-success-100 text-success-600 mx-auto`}>
-              <svg className={designSystem.icon.lg} fill="currentColor" viewBox="0 0 20 20">
+              <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
               </svg>
             </div>

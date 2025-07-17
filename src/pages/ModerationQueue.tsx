@@ -490,17 +490,6 @@ export const ModerationQueue = () => {
     setFilters(prev => ({ ...prev, [key]: value, page: 1 }));
   };
 
-  if (loading && projects.length === 0) {
-    return (
-      <PageLayout title={messages.moderation.queue.title}>
-        <div className={designSystem.loading}>
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-navy"></div>
-          <p className="mt-4 text-navy">{messages.common.loading}</p>
-        </div>
-      </PageLayout>
-    );
-  }
-
   return (
     <PageLayout 
       title={messages.moderation.queue.title}
@@ -538,12 +527,12 @@ export const ModerationQueue = () => {
 
         {/* Filters */}
         <div className={designSystem.moderation.filterPanel}>
-          <h3 className="font-semibold text-navy mb-4">
+          <h3 className="font-semibold text-divino-500 mb-4">
             {messages.moderation.queue.filters.title}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-              <label className="block text-sm font-medium text-navy mb-2">
+              <label className="block text-sm font-medium text-divino-500 mb-2">
                 {messages.moderation.queue.filters.status}
               </label>
               <Select
@@ -561,7 +550,7 @@ export const ModerationQueue = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-navy mb-2">
+              <label className="block text-sm font-medium text-divino-500 mb-2">
                 {messages.moderation.queue.filters.priority}
               </label>
               <Select
@@ -578,7 +567,7 @@ export const ModerationQueue = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-navy mb-2">
+              <label className="block text-sm font-medium text-divino-500 mb-2">
                 Ordenar por
               </label>
               <Select
@@ -594,7 +583,7 @@ export const ModerationQueue = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-navy mb-2">
+              <label className="block text-sm font-medium text-divino-500 mb-2">
                 Ordem
               </label>
               <Select
@@ -630,8 +619,8 @@ export const ModerationQueue = () => {
 
         {/* Empty State */}
         {!loading && projects.length === 0 && !error && (
-          <div className={designSystem.empty}>
-            <h3 className="text-lg font-semibold text-navy mb-2">
+          <div className={designSystem.empty.container}>
+            <h3 className="text-lg font-semibold text-divino-500 mb-2">
               {messages.moderation.queue.empty}
             </h3>
             <p className="text-gray-600">

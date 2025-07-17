@@ -236,7 +236,7 @@ export const projectApi = {
      * Create a new project draft
      */
     create: async (projectData: Partial<CreateProjectData>): Promise<ProjectResponse> => {
-      const response = await api.post<ProjectResponse>('/projects/drafts', projectData);
+      const response = await api.post<ProjectResponse>('/my-drafts', projectData);
       return response.data;
     },
 
@@ -244,7 +244,7 @@ export const projectApi = {
      * Get all user drafts
      */
     getAll: async (): Promise<ProjectResponse[]> => {
-      const response = await api.get<ProjectResponse[]>('/projects/drafts');
+      const response = await api.get<ProjectResponse[]>('/my-drafts');
       return response.data;
     },
 
@@ -252,7 +252,7 @@ export const projectApi = {
      * Update a draft
      */
     update: async (id: number, projectData: Partial<CreateProjectData>): Promise<ProjectResponse> => {
-      const response = await api.patch<ProjectResponse>(`/projects/drafts/${id}`, projectData);
+      const response = await api.patch<ProjectResponse>(`/my-drafts/${id}`, projectData);
       return response.data;
     },
 
@@ -260,7 +260,7 @@ export const projectApi = {
      * Submit a draft for review
      */
     submit: async (id: number): Promise<ProjectResponse> => {
-      const response = await api.post<ProjectResponse>(`/projects/drafts/${id}/submit`);
+      const response = await api.post<ProjectResponse>(`/my-drafts/${id}/submit`);
       return response.data;
     },
 
@@ -268,7 +268,7 @@ export const projectApi = {
      * Delete a draft
      */
     delete: async (id: number): Promise<{ message: string }> => {
-      const response = await api.delete<{ message: string }>(`/projects/drafts/${id}`);
+      const response = await api.delete<{ message: string }>(`/my-drafts/${id}`);
       return response.data;
     },
   },

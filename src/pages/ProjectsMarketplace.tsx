@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Layout } from '../components/layout/Layout';
 import { ProjectCard } from '../components/projects/ProjectCard';
 import { SearchBar } from '../components/common/SearchBar';
 import { FilterAccordion } from '../components/common/FilterAccordion';
@@ -11,7 +10,7 @@ import { projectsApi } from '../services/api';
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
 import type { ProjectWithLegacy } from '../interfaces/Project';
-import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { ProjectsMarketplaceSkeleton } from '../components/common/ProjectsMarketplaceSkeleton';
 import { NavigationHeader } from '../components/common/NavigationHeader';
 
 export const ProjectsMarketplace = () => {
@@ -183,30 +182,22 @@ export const ProjectsMarketplace = () => {
   const activeFiltersCount = getActiveFiltersCount();
 
   if (loading) {
-    return (
-      <Layout>
-        <div className={designSystem.loading}>
-          <LoadingSpinner />
-        </div>
-      </Layout>
-    );
+    return <ProjectsMarketplaceSkeleton itemCount={9} />;
   }
 
   if (error) {
     return (
-      <Layout>
-        <PageLayout
-          title={messages.marketplace.title}
-          subtitle={messages.marketplace.subtitle}
-        >
-          <div className="text-center py-12">
-            <p className="text-error-600 mb-4">{error}</p>
-            <Button onClick={() => window.location.reload()} variant="primary">
-              {messages.common.tryAgain}
-            </Button>
-          </div>
-        </PageLayout>
-      </Layout>
+      <PageLayout
+        title={messages.marketplace.title}
+        subtitle={messages.marketplace.subtitle}
+      >
+        <div className="text-center py-12">
+          <p className="text-error-600 mb-4">{error}</p>
+          <Button onClick={() => window.location.reload()} variant="primary">
+            {messages.common.tryAgain}
+          </Button>
+        </div>
+      </PageLayout>
     );
   }
 
@@ -220,16 +211,15 @@ export const ProjectsMarketplace = () => {
   ];
 
   return (
-    <Layout>
-      <PageLayout
-        title={messages.marketplace.title}
-        subtitle={messages.marketplace.subtitle}
-      >
-        {/* Navigation Header */}
-        <NavigationHeader
-          showBack={true}
-          actions={navigationActions}
-        />
+    <PageLayout
+      title={messages.marketplace.title}
+      subtitle={messages.marketplace.subtitle}
+    >
+      {/* Navigation Header */}
+      <NavigationHeader
+        showBack={true}
+        actions={navigationActions}
+      />
 
         <div className="space-y-6">
           {/* Search and Filters */}
@@ -245,7 +235,7 @@ export const ProjectsMarketplace = () => {
               {/* Mobile Filter Button */}
               {isMobile ? (
                 <button
-                  className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg font-medium shadow-md sm:hidden"
+                  className="flex items-center gap-2 px-4 py-2 bg-divino-blue text-white rounded-lg font-medium shadow-md sm:hidden"
                   onClick={() => setIsMobileFilterOpen(true)}
                   aria-label="Abrir filtros"
                 >
@@ -253,17 +243,17 @@ export const ProjectsMarketplace = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707l-6.414 6.414A1 1 0 0013 14.414V19a1 1 0 01-1.447.894l-4-2A1 1 0 017 17v-2.586a1 1 0 00-.293-.707L3.293 6.707A1 1 0 013 6V4z" />
                   </svg>
                   Filtrar{activeFiltersCount > 0 && (
-                    <span className="ml-1 bg-white text-primary-600 rounded-full px-2 py-0.5 text-xs font-bold">{activeFiltersCount}</span>
+                    <span className="ml-1 bg-white text-divino-blue rounded-full px-2 py-0.5 text-xs font-bold">{activeFiltersCount}</span>
                   )}
                 </button>
               ) : (
                 /* Desktop Filter Toggle Button */
                 <button
                   onClick={() => setIsFiltersExpanded(!isFiltersExpanded)}
-                  className="flex-shrink-0 min-h-[48px] w-12 bg-white/50 backdrop-blur-sm border border-primary-200 rounded-xl hover:bg-primary-50/50 transition-all duration-200 flex items-center justify-center relative"
+                  className="flex-shrink-0 min-h-[48px] w-12 bg-white/50 backdrop-blur-sm border border-divino-blue/20 rounded-xl hover:bg-divino-blue/5 transition-all duration-200 flex items-center justify-center relative"
                 >
                   <svg
-                    className="h-5 w-5 text-primary-900/60"
+                    className="h-5 w-5 text-divino-blue/60"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -276,7 +266,7 @@ export const ProjectsMarketplace = () => {
                     />
                   </svg>
                   {activeFiltersCount > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-primary-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                    <span className="absolute -top-2 -right-2 bg-divino-blue text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
                       {activeFiltersCount}
                     </span>
                   )}
@@ -321,14 +311,14 @@ export const ProjectsMarketplace = () => {
               {/* Sidebar from bottom with animation */}
               <div className="fixed inset-0 z-50 flex items-end sm:hidden">
                 <div className="w-full bg-white rounded-t-2xl shadow-2xl max-h-[90vh] overflow-hidden transition-transform duration-300 ease-in-out transform relative flex flex-col">
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-primary-100 flex-shrink-0">
-                    <span className="text-lg font-semibold text-primary-900">Filtros</span>
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-divino-blue/10 flex-shrink-0">
+                    <span className="text-lg font-semibold text-divino-blue">Filtros</span>
                     <button
-                      className="p-2 rounded-full hover:bg-primary-50"
+                      className="p-2 rounded-full hover:bg-divino-blue/5"
                       onClick={() => setIsMobileFilterOpen(false)}
                       aria-label="Fechar filtros"
                     >
-                      <svg className="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-6 h-6 text-divino-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                       </svg>
                     </button>
@@ -367,7 +357,7 @@ export const ProjectsMarketplace = () => {
                       Limpar
                     </button>
                     <button
-                      className="flex-1 py-3 rounded-lg bg-primary-600 text-white font-semibold shadow-md"
+                                                  className="flex-1 py-3 rounded-lg bg-divino-blue text-white font-semibold shadow-md"
                       onClick={() => setIsMobileFilterOpen(false)}
                     >
                       Aplicar filtros
@@ -397,7 +387,7 @@ export const ProjectsMarketplace = () => {
 
           {/* Projects Grid */}
           {filteredProjects.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className={designSystem.responsive.gridCards}>
               {filteredProjects.map((project) => (
                 <ProjectCard key={project.id} project={project} />
               ))}
@@ -425,6 +415,5 @@ export const ProjectsMarketplace = () => {
           )}
         </div>
       </PageLayout>
-    </Layout>
   );
 }; 

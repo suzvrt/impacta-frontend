@@ -1,11 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Layout } from '../components/layout/Layout';
 import { PageLayout } from '../components/ui/PageLayout';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
-import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { PageLoader } from '../components/common/PageLoader';
 import { Alert } from '../components/ui/Alert';
 import { ProfileSettings } from '../components/profile/ProfileSettings';
 import { designSystem } from '../styles/components';
@@ -525,23 +524,20 @@ export const Settings = () => {
 
   if (loading) {
     return (
-      <Layout>
-        <div className={designSystem.loading}>
-          <LoadingSpinner />
-        </div>
-      </Layout>
+      <PageLoader 
+        message="Carregando configurações..."
+        variant="page"
+      />
     );
   }
 
   if (error || !user) {
     return (
-      <Layout>
-        <PageLayout title="Configurações">
-          <Alert variant="error" title="Erro">
-            {error || 'Não foi possível carregar as configurações'}
-          </Alert>
-        </PageLayout>
-      </Layout>
+      <PageLayout title="Configurações">
+        <Alert variant="error" title="Erro">
+          {error || 'Não foi possível carregar as configurações'}
+        </Alert>
+      </PageLayout>
     );
   }
 
@@ -555,46 +551,44 @@ export const Settings = () => {
   ];
 
   return (
-    <Layout>
-      <PageLayout
-        title="Configurações"
-        subtitle="Gerencie suas preferências e configurações da conta"
-      >
-        {/* Navigation Header */}
-        <NavigationHeader
-          showBack={true}
-          actions={navigationActions}
-        />
+    <PageLayout
+      title="Configurações"
+      subtitle="Gerencie suas preferências e configurações da conta"
+    >
+      {/* Navigation Header */}
+      <NavigationHeader
+        showBack={true}
+        actions={navigationActions}
+      />
 
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Settings Navigation */}
-          <div className="lg:w-64 flex-shrink-0">
-            <Card>
-              <nav className="space-y-1">
-                {SETTINGS_TABS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`${designSystem.nav.link} ${
-                      activeTab === tab.id
-                        ? `${designSystem.nav.activeLink} bg-primary-50 border border-primary-200`
-                        : ''
-                    }`}
-                  >
-                    {renderTabIcon(tab.icon)}
-                    <span className="font-medium">{tab.name}</span>
-                  </button>
-                ))}
-              </nav>
-            </Card>
-          </div>
-
-          {/* Settings Content */}
-          <div className="flex-1 min-w-0">
-            {renderTabContent()}
-          </div>
+      <div className="flex flex-col lg:flex-row gap-8">
+        {/* Settings Navigation */}
+        <div className="lg:w-64 flex-shrink-0">
+          <Card>
+            <nav className="space-y-1">
+              {SETTINGS_TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`${designSystem.nav.link} ${
+                    activeTab === tab.id
+                      ? `${designSystem.nav.activeLink} bg-primary-50 border border-primary-200`
+                      : ''
+                  }`}
+                >
+                  {renderTabIcon(tab.icon)}
+                  <span className="font-medium">{tab.name}</span>
+                </button>
+              ))}
+            </nav>
+          </Card>
         </div>
-      </PageLayout>
-    </Layout>
+
+        {/* Settings Content */}
+        <div className="flex-1 min-w-0">
+          {renderTabContent()}
+        </div>
+      </div>
+    </PageLayout>
   );
 };

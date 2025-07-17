@@ -139,7 +139,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
               </div>
               <div className="mt-1 bg-gray-200 rounded-full h-2">
                 <div 
-                  className="bg-primary-600 h-2 rounded-full transition-all"
+                  className="bg-divino-blue h-2 rounded-full transition-all"
                   style={{ width: `${Math.min(100, Math.max(0, progress.progress))}%` }}
                 />
               </div>

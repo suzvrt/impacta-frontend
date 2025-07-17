@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import React from 'react';
+
 
 // Import all SDG icons
 import sdg01 from '../../assets/sdg_icons/SDG-1.svg';

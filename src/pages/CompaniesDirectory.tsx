@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Layout } from '../components/layout/Layout';
 import { Card } from '../components/ui/Card';
 import { PageLayout } from '../components/ui/PageLayout';
 import { Badge } from '../components/ui/Badge';
@@ -145,23 +144,19 @@ export const CompaniesDirectory = () => {
 
   if (loading) {
     return (
-      <Layout>
-        <div className={designSystem.loading}>
-          <LoadingSpinner />
-        </div>
-      </Layout>
+      <div className={designSystem.loading.container}>
+        <LoadingSpinner />
+      </div>
     );
   }
 
   if (error) {
     return (
-      <Layout>
-        <PageLayout title="Diretório de Empresas">
-          <div className="text-center py-12">
-            <p className={designSystem.heading.h3}>{error}</p>
-          </div>
-        </PageLayout>
-      </Layout>
+      <PageLayout title="Diretório de Empresas">
+        <div className="text-center py-12">
+          <p className={designSystem.heading.h3}>{error}</p>
+        </div>
+      </PageLayout>
     );
   }
 
@@ -175,132 +170,130 @@ export const CompaniesDirectory = () => {
   ];
 
   return (
-    <Layout>
-      <PageLayout
-        title="Diretório de Empresas"
-        subtitle="Descubra organizações beneficiárias e empresas investidoras em nossa plataforma"
-      >
-        {/* Navigation Header */}
-        <NavigationHeader
-          showBack={true}
-          actions={navigationActions}
-        />
+    <PageLayout
+      title="Diretório de Empresas"
+      subtitle="Descubra organizações beneficiárias e empresas investidoras em nossa plataforma"
+    >
+      {/* Navigation Header */}
+      <NavigationHeader
+        showBack={true}
+        actions={navigationActions}
+      />
 
-        {/* Search and Filter Header */}
-        <div className="mb-8">
-          <Card>
-            <div className="space-y-4">
-              <div className="w-full max-w-md">
-                <SearchBar
-                  value={searchTerm}
-                  onChange={setSearchTerm}
-                  placeholder="Buscar empresas..."
-                />
-              </div>
-              
-              <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={() => setSelectedType('all')}
-                  className={selectedType === 'all' ? designSystem.button.primary : designSystem.button.secondary}
-                >
-                  Todas
-                </button>
-                <button
-                  onClick={() => setSelectedType('beneficiary')}
-                  className={selectedType === 'beneficiary' ? designSystem.button.primary : designSystem.button.secondary}
-                >
-                  Organizações Beneficiárias
-                </button>
-                <button
-                  onClick={() => setSelectedType('investor')}
-                  className={selectedType === 'investor' ? designSystem.button.primary : designSystem.button.secondary}
-                >
-                  Empresas Investidoras
-                </button>
-              </div>
+      {/* Search and Filter Header */}
+      <div className="mb-8">
+        <Card>
+          <div className="space-y-4">
+            <div className="w-full max-w-md">
+              <SearchBar
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="Buscar empresas..."
+              />
             </div>
-          </Card>
-        </div>
-
-        {/* Companies Grid */}
-        {filteredCompanies.length === 0 ? (
-          <div className="text-center py-12">
-            <div className={designSystem.empty}>
-              <BuildingOfficeIcon className="mx-auto h-16 w-16 text-primary-900/40 mb-4" />
-              <p className="text-primary-900/70 text-lg font-medium mb-2">Nenhuma empresa encontrada</p>
-              <p className="text-primary-900/50 text-sm">Tente ajustar os filtros de busca</p>
+            
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => setSelectedType('all')}
+                className={selectedType === 'all' ? designSystem.button.primary : designSystem.button.secondary}
+              >
+                Todas
+              </button>
+              <button
+                onClick={() => setSelectedType('beneficiary')}
+                className={selectedType === 'beneficiary' ? designSystem.button.primary : designSystem.button.secondary}
+              >
+                Organizações Beneficiárias
+              </button>
+              <button
+                onClick={() => setSelectedType('investor')}
+                className={selectedType === 'investor' ? designSystem.button.primary : designSystem.button.secondary}
+              >
+                Empresas Investidoras
+              </button>
             </div>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCompanies.map(company => (
-              <Link 
-                key={`${company.type}-${company.id}`} 
-                to={`/companies/${company.type}/${company.id}`}
-                className="block"
-              >
-                <Card interactive className="h-full">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <BuildingOfficeIcon className="h-8 w-8 text-primary-600" />
-                      <div>
-                        <h3 className="font-semibold text-lg text-gray-900 line-clamp-1">
-                          {company.name}
-                        </h3>
-                        <p className="text-sm text-gray-600">
-                          {company.type === 'beneficiary' ? 'Organização Beneficiária' : 'Empresa Investidora'}
-                        </p>
-                      </div>
+        </Card>
+      </div>
+
+      {/* Companies Grid */}
+      {filteredCompanies.length === 0 ? (
+        <div className="text-center py-12">
+          <div className={designSystem.empty.container}>
+            <BuildingOfficeIcon className="mx-auto h-16 w-16 text-primary-900/40 mb-4" />
+            <p className="text-primary-900/70 text-lg font-medium mb-2">Nenhuma empresa encontrada</p>
+            <p className="text-primary-900/50 text-sm">Tente ajustar os filtros de busca</p>
+          </div>
+        </div>
+      ) : (
+        <div className={designSystem.responsive.gridCards}>
+          {filteredCompanies.map(company => (
+            <Link 
+              key={`${company.type}-${company.id}`} 
+              to={`/companies/${company.type}/${company.id}`}
+              className="block"
+            >
+              <Card interactive className="h-full">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <BuildingOfficeIcon className="h-8 w-8 text-primary-600" />
+                    <div>
+                      <h3 className="font-semibold text-lg text-gray-900 line-clamp-1">
+                        {company.name}
+                      </h3>
+                      <p className="text-sm text-gray-600">
+                        {company.type === 'beneficiary' ? 'Organização Beneficiária' : 'Empresa Investidora'}
+                      </p>
                     </div>
                   </div>
+                </div>
 
-                  <div className="flex flex-wrap items-center gap-2 mb-4">
-                    {company.type === 'beneficiary' && company.verificationStatus && 
-                      getVerificationBadge(company.verificationStatus)
-                    }
-                    {company.type === 'investor' && company.complianceStatus && 
-                      getComplianceBadge(company.complianceStatus)
-                    }
-                    {company.sector && (
-                      <Badge variant="secondary" size="sm">{getSectorText(company.sector)}</Badge>
-                    )}
-                    {company.category && (
-                      <Badge variant="secondary" size="sm">{getCategoryText(company.category)}</Badge>
-                    )}
-                  </div>
-
-                  {company.description && (
-                    <p className="text-gray-600 text-sm mb-4 line-clamp-3">
-                      {company.description}
-                    </p>
+                <div className="flex flex-wrap items-center gap-2 mb-4">
+                  {company.type === 'beneficiary' && company.verificationStatus && 
+                    getVerificationBadge(company.verificationStatus)
+                  }
+                  {company.type === 'investor' && company.complianceStatus && 
+                    getComplianceBadge(company.complianceStatus)
+                  }
+                  {company.sector && (
+                    <Badge variant="secondary" size="sm">{getSectorText(company.sector)}</Badge>
                   )}
+                  {company.category && (
+                    <Badge variant="secondary" size="sm">{getCategoryText(company.category)}</Badge>
+                  )}
+                </div>
 
-                  <div className="space-y-2 text-sm text-gray-500">
-                    {(company.city || company.state) && (
-                      <div className="flex items-center gap-2">
-                        <MapPinIcon className="h-4 w-4" />
-                        <span>{company.city}{company.city && company.state && ', '}{company.state}</span>
-                      </div>
-                    )}
-                    {company.foundedAt && (
-                      <div className="flex items-center gap-2">
-                        <CalendarIcon className="h-4 w-4" />
-                        <span>Fundada em {formatDate(company.foundedAt)}</span>
-                      </div>
-                    )}
-                    {company.website && (
-                      <div className="flex items-center gap-2">
-                        <GlobeAltIcon className="h-4 w-4" />
-                        <span className="truncate">{company.website}</span>
-                      </div>
-                    )}
-                  </div>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        )}
-      </PageLayout>
-    </Layout>
+                {company.description && (
+                  <p className="text-gray-600 text-sm mb-4 line-clamp-3">
+                    {company.description}
+                  </p>
+                )}
+
+                <div className="space-y-2 text-sm text-gray-500">
+                  {(company.city || company.state) && (
+                    <div className="flex items-center gap-2">
+                      <MapPinIcon className="h-4 w-4" />
+                      <span>{company.city}{company.city && company.state && ', '}{company.state}</span>
+                    </div>
+                  )}
+                  {company.foundedAt && (
+                    <div className="flex items-center gap-2">
+                      <CalendarIcon className="h-4 w-4" />
+                      <span>Fundada em {formatDate(company.foundedAt)}</span>
+                    </div>
+                  )}
+                  {company.website && (
+                    <div className="flex items-center gap-2">
+                      <GlobeAltIcon className="h-4 w-4" />
+                      <span className="truncate">{company.website}</span>
+                    </div>
+                  )}
+                </div>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      )}
+    </PageLayout>
   );
 }; 

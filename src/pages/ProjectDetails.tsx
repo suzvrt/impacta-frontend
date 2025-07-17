@@ -4,10 +4,9 @@ import { projectsApi } from '../services/api';
 import type { ProjectWithStats, VideoPlatform } from '../interfaces/Project';
 import type { BeneficiaryCompany } from '../interfaces/Company';
 import type { User } from '../interfaces/Auth';
-import { LoadingSpinner } from '../components/common/LoadingSpinner';
-import { Layout } from "../components/layout/Layout";
-import { Card } from '../components/ui/Card';
+import { PageLoader } from '../components/common/PageLoader';
 import { PageLayout } from '../components/ui/PageLayout';
+import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { ImpactScoreBar } from '../components/ui/ImpactScoreBar';
@@ -41,7 +40,7 @@ export const ProjectDetails = () => {
   useEffect(() => {
     const fetchProjectDetails = async () => {
       if (!id) return;
-      
+
       setLoading(true);
       try {
         const parsedId = parseInt(id);
@@ -49,9 +48,9 @@ export const ProjectDetails = () => {
           setError('ID de projeto inválido');
           return;
         }
-        
+
         const response = await projectsApi.getById(parsedId);
-        
+
         if (response) {
           setProject(response.project);
           setCompany(response.company);
@@ -76,31 +75,22 @@ export const ProjectDetails = () => {
   // Helper functions
   const formatImpactArea = (area: string) => {
     return messages.projectDetails.impactAreas[area as keyof typeof messages.projectDetails.impactAreas] ||
-           area.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+      area.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   };
 
   const formatDisbursementMethod = (method: string) => {
     return messages.projectDetails.disbursementMethods[method as keyof typeof messages.projectDetails.disbursementMethods] ||
-           method.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+      method.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'active': return 'bg-green-100 text-green-800 border border-green-200';
-      case 'draft': return 'bg-gray-200 text-gray-800 border border-gray-300';
-      case 'submitted': return 'bg-blue-100 text-blue-800 border border-blue-200';
-      case 'under_review': return 'bg-amber-100 text-amber-800 border border-amber-200';
-      case 'approved': return 'bg-green-100 text-green-800 border border-green-200';
-      case 'completed': return 'bg-green-100 text-green-800 border border-green-200';
-      case 'cancelled': return 'bg-red-100 text-red-800 border border-red-200';
-      case 'suspended': return 'bg-amber-100 text-amber-800 border border-amber-200';
-      default: return 'bg-gray-200 text-gray-800 border border-gray-300';
-    }
+  const getProjectStatusStyle = (status: string) => {
+    return designSystem.projectStatus[status as keyof typeof designSystem.projectStatus] || 
+           designSystem.projectStatus.draft;
   };
 
   const getStatusText = (status: string) => {
     return messages.projectDetails.status[status as keyof typeof messages.projectDetails.status] ||
-           status.replace(/_/g, ' ').toUpperCase();
+      status.replace(/_/g, ' ').toUpperCase();
   };
 
   const formatDate = (dateString?: string) => {
@@ -111,19 +101,19 @@ export const ProjectDetails = () => {
   // Check if current user can edit this project
   const canEditProject = () => {
     if (!currentUser || !project) return false;
-    
+
     // Admins and super admins can edit any project
     if (currentUser.role === 'admin' || currentUser.role === 'super_admin') {
       return true;
     }
-    
+
     // Company users can edit their own projects in specific statuses
     if (currentUser.role === 'company' && project.beneficiaryCompanyId === currentUser.companyId) {
       // Can edit drafts, submitted, approved, under_review, and rejected projects
       const editableStatuses = ['draft', 'submitted', 'approved', 'under_review', 'rejected'];
       return editableStatuses.includes(project.status);
     }
-    
+
     return false;
   };
 
@@ -143,33 +133,29 @@ export const ProjectDetails = () => {
 
   if (loading) {
     return (
-      <Layout>
-        <div className={designSystem.loading}>
-          <LoadingSpinner />
-        </div>
-      </Layout>
+      <PageLoader
+        message="Carregando detalhes do projeto..."
+        variant="page"
+      />
     );
   }
 
   if (error || !project) {
     return (
-      <Layout>
-        <PageLayout
-          title={messages.projectDetails.aboutProject}
-        >
-          <div className="text-center py-12">
-            <p className={designSystem.heading.h3}>{error || messages.projectDetails.projectNotFound}</p>
-          </div>
-        </PageLayout>
-      </Layout>
+      <PageLayout
+        title={messages.projectDetails.aboutProject}
+      >
+        <div className="text-center py-12">
+          <p className={designSystem.heading.h3}>{error || messages.projectDetails.projectNotFound}</p>
+        </div>
+      </PageLayout>
     );
   }
 
   return (
-    <Layout>
-      <PageLayout
-        title={project.name}
-      >
+    <PageLayout
+      title={project.name}
+    >
         {/* Hero Section */}
         <div className="relative rounded-xl overflow-hidden mb-8">
           <ProjectImagePlaceholder
@@ -182,25 +168,25 @@ export const ProjectDetails = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-primary-900/90 to-transparent">
             <div className="absolute bottom-0 left-0 right-0 p-6">
               <div className="flex items-center gap-3 mb-2">
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/90 text-navy border border-white/40 shadow-sm">
+                <span className={designSystem.badge.primary}>
                   {formatImpactArea(project.primaryImpactArea)}
                 </span>
-                <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(project.status)}`}>
+                <span className={getProjectStatusStyle(project.status)}>
                   {getStatusText(project.status)}
                 </span>
                 {/* Editable Status Indicators */}
                 {project.status === 'draft' && canEditProject() && (
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-200">
+                  <span className={designSystem.badge.draft}>
                     Rascunho - Editável
                   </span>
                 )}
                 {isNonDraftEditable() && canEditProject() && (
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800 border border-orange-200">
+                  <span className={designSystem.badge.editable}>
                     Editável (volta para análise)
                   </span>
                 )}
               </div>
-              <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">{project.name}</h1>
+              <h1 className={`${designSystem.responsive.textTitle} text-white mb-2`}>{project.name}</h1>
               <p className="text-white/90 text-lg">{project.projectCity}, {project.projectState}</p>
             </div>
           </div>
@@ -275,7 +261,7 @@ export const ProjectDetails = () => {
         {project.images && project.images.length > 1 && (
           <Card className="mb-8">
             <h3 className={`${designSystem.heading.h3} mb-4`}>Galeria de Imagens</h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className={designSystem.responsive.gridGallery}>
               {project.images
                 .filter(image => !image.isPrimary) // Don't show primary image again
                 .map((image, index) => (
@@ -310,33 +296,33 @@ export const ProjectDetails = () => {
 
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-xl p-4 border-2 border-navy/10 shadow-sm">
-            <p className="text-sm text-navy/80 font-medium mb-1">{messages.projectDetails.investmentTarget}</p>
-            <p className="text-2xl font-bold text-navy">
+          <div className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
+            <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.investmentTarget}</p>
+            <p className="text-2xl font-bold text-divino-500">
               {formatCurrency(project.totalAmountRequested)}
             </p>
           </div>
-          
+
           {project.estimatedBeneficiaries && (
-            <div className="bg-white rounded-xl p-4 border-2 border-navy/10 shadow-sm">
-              <p className="text-sm text-navy/80 font-medium mb-1">{messages.projectDetails.estimatedBeneficiaries}</p>
+            <div className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
+              <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.estimatedBeneficiaries}</p>
               <p className="text-2xl font-bold text-blue-600">
                 {formatNumber(project.estimatedBeneficiaries)}
               </p>
             </div>
           )}
-          
+
           {project.durationMonths && (
-            <div className="bg-white rounded-xl p-4 border-2 border-navy/10 shadow-sm">
-              <p className="text-sm text-navy/80 font-medium mb-1">{messages.projectDetails.duration}</p>
+            <div className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
+              <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.duration}</p>
               <p className="text-2xl font-bold text-blue-600">
                 {project.durationMonths} {messages.projectDetails.months}
               </p>
             </div>
           )}
-          
-          <div className="bg-white rounded-xl p-4 border-2 border-navy/10 shadow-sm">
-            <p className="text-sm text-navy/80 font-medium mb-1">{messages.projectDetails.disbursementMethod}</p>
+
+          <div className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
+            <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.disbursementMethod}</p>
             <p className="text-2xl font-bold text-blue-600">
               {formatDisbursementMethod(project.preferredDisbursementMethod)}
             </p>
@@ -347,7 +333,7 @@ export const ProjectDetails = () => {
         <Card className="mb-8">
           <h3 className={`${designSystem.heading.h3} mb-6`}>{messages.projectDetails.impactScore}</h3>
           <div className="space-y-4">
-            <ImpactScoreBar 
+            <ImpactScoreBar
               score={impactScore}
               size="lg"
               showText={true}
@@ -357,28 +343,28 @@ export const ProjectDetails = () => {
               onInfoClick={() => setShowImpactInfo(true)}
             />
             <div className="flex items-center justify-between">
-              <span className="text-lg font-semibold text-navy-700">
+              <span className="text-lg font-semibold text-divino-500">
                 Pontuação Total: {Math.round(impactScore)}/100
               </span>
-              <Badge 
+              <Badge
                 variant={
-                  impactScore >= 81 ? 'success' : 
-                  impactScore >= 61 ? 'secondary' : 
-                  impactScore >= 31 ? 'warning' : 'error'
+                  impactScore >= 81 ? 'success' :
+                    impactScore >= 61 ? 'secondary' :
+                      impactScore >= 31 ? 'warning' : 'error'
                 }
                 size="lg"
               >
                 {getImpactScoreLabel(impactScore)}
               </Badge>
             </div>
-            <p className={`${designSystem.heading.body} text-navy-600`}>
+            <p className={`${designSystem.heading.bodyDark}`}>
               {messages.projectDetails.impactScoreDescription}
             </p>
           </div>
         </Card>
 
         {/* Project Details Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <div className={`${designSystem.responsive.gridTwoCol} mb-8`}>
           {/* Objectives */}
           <Card>
             <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.objectives}</h3>
@@ -425,7 +411,7 @@ export const ProjectDetails = () => {
 
         {/* Documents - Only show if documents exist */}
         {project.documents && project.documents.length > 0 && (
-          <DocumentCard 
+          <DocumentCard
             documents={project.documents}
             projectOwnerId={project.beneficiaryCompanyId}
             className="mb-8"
@@ -475,13 +461,13 @@ export const ProjectDetails = () => {
           <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.sustainableDevelopmentGoals}</h3>
           {project.sdgs && project.sdgs.length > 0 ? (
             <div>
-              <div className="flex flex-wrap gap-3 mb-6">
+              <div className={`${designSystem.responsive.flexWrap} mb-6`}>
                 {project.sdgs.map((sdg) => (
-                  <SDGBadge 
-                    key={sdg} 
-                    sdg={Number(sdg)} 
-                    variant="combined" 
-                    size="lg" 
+                  <SDGBadge
+                    key={sdg}
+                    sdg={Number(sdg)}
+                    variant="combined"
+                    size="lg"
                     onClick={() => setSelectedSDG(Number(sdg))}
                   />
                 ))}
@@ -570,11 +556,10 @@ export const ProjectDetails = () => {
         />
 
         {/* Impact Score Info Modal */}
-        <ImpactScoreInfoModal 
+        <ImpactScoreInfoModal
           isOpen={showImpactInfo}
           onClose={() => setShowImpactInfo(false)}
         />
       </PageLayout>
-    </Layout>
-  );
-}; 
+    );
+  }; 

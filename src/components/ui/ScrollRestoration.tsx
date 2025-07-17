@@ -125,8 +125,8 @@ export const DefaultScrollRestoration = () => {
       alwaysScrollTopRoutes={[
         '/login', 
         '/profile', 
-        '/register/beneficiary-company', 
-        '/register/investor-company',
+        '/register/beneficiary', 
+        '/register/investor',
         '/project-registration'
       ]}
       

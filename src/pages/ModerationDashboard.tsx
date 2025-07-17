@@ -6,6 +6,7 @@ import { Alert } from '../components/ui/Alert';
 import { designSystem } from '../styles/components';
 import { messages } from '../i18n/messages';
 import { moderationApi, ModerationStats, ModeratorWorkload } from '../services/moderationApi';
+import { PageLoader } from '../components/common/PageLoader';
 
 // Icons (you can replace with actual icon library)
 const ClockIcon = () => (
@@ -126,12 +127,11 @@ export const ModerationDashboard = () => {
 
   if (loading) {
     return (
-      <PageLayout title={messages.moderation.dashboard.title}>
-        <div className={designSystem.loading}>
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-navy"></div>
-          <p className="mt-4 text-navy">{messages.common.loading}</p>
-        </div>
-      </PageLayout>
+      <PageLoader 
+        message={messages.common.loading}
+        variant="page"
+        size="lg"
+      />
     );
   }
 
@@ -242,18 +242,18 @@ export const ModerationDashboard = () => {
         {/* Moderator Workload */}
         {workload.length > 0 && (
           <div className={designSystem.moderation.workloadCard}>
-            <h2 className={`${designSystem.heading.h3} text-navy`}>
+            <h2 className={`${designSystem.heading.h3} text-divino-500`}>
               {messages.moderation.workload.title}
             </h2>
             <div className="space-y-4 mt-6">
               {workload.map((moderator) => (
                 <div 
                   key={moderator.moderatorId} 
-                  className="p-4 border border-navy/20 rounded-xl hover:bg-navy/5 transition-colors duration-200"
+                  className="p-4 border border-divino-500/20 rounded-xl hover:bg-divino-500/5 transition-colors duration-200"
                 >
                   <div className="flex justify-between items-start mb-4">
                     <div>
-                      <h3 className="font-semibold text-navy">{moderator.moderatorName}</h3>
+                      <h3 className="font-semibold text-divino-500">{moderator.moderatorName}</h3>
                       <p className="text-sm text-gray-600">ID: {moderator.moderatorId}</p>
                     </div>
                     <div className={`px-3 py-1 rounded-full text-sm font-medium ${
@@ -272,10 +272,10 @@ export const ModerationDashboard = () => {
                     </div>
                   </div>
                   
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                  <div className={`${designSystem.responsive.gridTwoCol} mb-6`}>
                     <div>
                       <div className="text-gray-600">{messages.moderation.fields.activeReviews}</div>
-                      <div className="font-semibold text-navy">{moderator.activeReviews}</div>
+                      <div className="font-semibold text-divino-500">{moderator.activeReviews}</div>
                     </div>
                     <div>
                       <div className="text-gray-600">{messages.moderation.fields.overdue_}</div>
@@ -283,13 +283,16 @@ export const ModerationDashboard = () => {
                         {moderator.overdueProjects}
                       </div>
                     </div>
+                  </div>
+                  
+                  <div className={`${designSystem.responsive.gridTwoCol} mb-6`}>
                     <div>
                       <div className="text-gray-600">{messages.moderation.fields.punctuality}</div>
-                      <div className="font-semibold text-navy">{formatPercentage(moderator.onTimePercentage)}</div>
+                      <div className="font-semibold text-divino-500">{formatPercentage(moderator.onTimePercentage)}</div>
                     </div>
                     <div>
                       <div className="text-gray-600">{messages.moderation.fields.avgTime}</div>
-                      <div className="font-semibold text-navy">{formatHours(moderator.avgReviewTimeHours || 0)}</div>
+                      <div className="font-semibold text-divino-500">{formatHours(moderator.avgReviewTimeHours || 0)}</div>
                     </div>
                   </div>
                   
@@ -311,11 +314,11 @@ export const ModerationDashboard = () => {
 
         {/* Quick Actions */}
         <div className={designSystem.moderation.filterPanel}>
-          <h2 className={`${designSystem.heading.h3} text-navy`}>{messages.moderation.fields.quickActions}</h2>
+          <h2 className={`${designSystem.heading.h3} text-divino-500`}>{messages.moderation.fields.quickActions}</h2>
           <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
             <Link to="/moderation/queue" className="group">
-              <div className="p-4 border border-navy/20 rounded-xl hover:bg-navy/5 transition-colors duration-200">
-                <h3 className="font-semibold text-navy group-hover:text-navy/80">
+              <div className="p-4 border border-divino-500/20 rounded-xl hover:bg-divino-500/5 transition-colors duration-200">
+                <h3 className="font-semibold text-divino-500 group-hover:text-divino-500/80">
                   Fila de Moderação
                 </h3>
                 <p className="text-sm text-gray-600 mt-1">
@@ -324,8 +327,8 @@ export const ModerationDashboard = () => {
               </div>
             </Link>
             <Link to="/moderation/analytics" className="group">
-              <div className="p-4 border border-navy/20 rounded-xl hover:bg-navy/5 transition-colors duration-200">
-                <h3 className="font-semibold text-navy group-hover:text-navy/80">
+              <div className="p-4 border border-divino-500/20 rounded-xl hover:bg-divino-500/5 transition-colors duration-200">
+                <h3 className="font-semibold text-divino-500 group-hover:text-divino-500/80">
                   Relatórios
                 </h3>
                 <p className="text-sm text-gray-600 mt-1">
@@ -334,8 +337,8 @@ export const ModerationDashboard = () => {
               </div>
             </Link>
             <Link to="/moderation/settings" className="group">
-              <div className="p-4 border border-navy/20 rounded-xl hover:bg-navy/5 transition-colors duration-200">
-                <h3 className="font-semibold text-navy group-hover:text-navy/80">
+              <div className="p-4 border border-divino-500/20 rounded-xl hover:bg-divino-500/5 transition-colors duration-200">
+                <h3 className="font-semibold text-divino-500 group-hover:text-divino-500/80">
                   Configurações
                 </h3>
                 <p className="text-sm text-gray-600 mt-1">

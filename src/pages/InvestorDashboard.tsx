@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { InvestorDashboardSkeleton } from '../components/common';
 import { NavigationHeader } from '../components/common/NavigationHeader';
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
@@ -85,11 +85,7 @@ export const InvestorDashboard = () => {
   };
 
   if (isLoading) {
-    return (
-      <div className={designSystem.loading}>
-        <LoadingSpinner />
-      </div>
-    );
+    return <InvestorDashboardSkeleton />;
   }
 
   // Navigation actions for the header
@@ -273,7 +269,7 @@ export const InvestorDashboard = () => {
         <h2 className={`${designSystem.heading.h3} mb-6`}>
           {messages.common.actions}
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className={designSystem.responsive.gridThreeCol}>
           <Card className="p-6 text-center hover:shadow-brand-lg transition-all duration-200">
             <div className={`${designSystem.dashboard.statIcon} bg-primary-100 text-primary-600 mx-auto`}>
               <svg className={designSystem.icon.lg} fill="currentColor" viewBox="0 0 20 20">

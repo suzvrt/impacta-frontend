@@ -30,6 +30,31 @@ export default {
         'text-impact-800',
         'border-impact-200',
         'border-impact-300',
+        // New divino color variants
+        'bg-divino-50',
+        'bg-divino-100',
+        'bg-divino-500',
+        'bg-divino-600',
+        'text-divino-600',
+        'text-divino-700',
+        'border-divino-300',
+        'border-divino-500',
+        // Cyan accent variants
+        'bg-cyan-accent-50',
+        'bg-cyan-accent-100',
+        'bg-cyan-accent-500',
+        'text-cyan-accent-600',
+        'text-cyan-accent-700',
+        'border-cyan-accent-300',
+        // Exact Astro color classes
+        'bg-divino-blue',
+        'text-divino-blue',
+        'text-divino-cyan',
+        'bg-divino-dark-blue',
+        'hover:bg-divino-dark-blue',
+        'hover:text-divino-blue',
+        'border-divino-blue',
+        'hover:border-divino-blue',
     ],
     theme: {
         screens: {
@@ -42,30 +67,63 @@ export default {
         },
         extend: {
             fontFamily: {
-                sans: ['Poppins', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans', 'sans-serif'],
-                poppins: ['Poppins', 'sans-serif'],
+                sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans', 'sans-serif'],
+                inter: ['Inter', 'sans-serif'],
             },
             colors: {
-                // Brand colors - Updated blue palette with exact navy #03244d
+                // Brand colors - Updated with new É Divino colors
                 primary: {
                     50: '#f0f8ff',
                     100: '#e0f2fe',
                     200: '#bae6fd',
                     300: '#7dd3fc',
                     400: '#38bdf8',
-                    500: '#0070be', // Main brand blue
-                    600: '#005fa3',
-                    700: '#004d87',
-                    800: '#003b6b',
-                    900: '#03244d', // Exact navy blue as specified
+                    500: '#001b52', // New divino-blue as primary
+                    600: '#001647',
+                    700: '#001340',
+                    800: '#001038',
+                    900: '#000d30',
                 },
-                // Custom navy blue for direct usage
+                // Updated navy blue with new divino-blue color
                 navy: {
-                    DEFAULT: '#03244d',
-                    light: '#03244d80', // 50% opacity
-                    lighter: '#03244d33', // 20% opacity
-                    dark: '#032340', // Slightly darker for hover states
+                    DEFAULT: '#001b52', // New divino-blue
+                    light: '#001b5280', // 50% opacity
+                    lighter: '#001b5233', // 20% opacity
+                    dark: '#001541', // divino-dark-blue for hover states
                 },
+                // New divino blue palette for comprehensive usage
+                divino: {
+                    DEFAULT: '#001b52', // divino-blue
+                    50: '#f0f5ff',
+                    100: '#e0ebff',
+                    200: '#c7d8ff',
+                    300: '#a3bdff',
+                    400: '#8299ff',
+                    500: '#001b52', // Main divino-blue
+                    600: '#001647',
+                    700: '#001340',
+                    800: '#001038',
+                    900: '#000d30',
+                    dark: '#001541', // divino-dark-blue
+                },
+                // New cyan accent color from Astro design
+                'cyan-accent': {
+                    DEFAULT: '#00bfb2', // divino-cyan
+                    50: '#f0fffe',
+                    100: '#ccfffe',
+                    200: '#99fffd',
+                    300: '#5efdfa',
+                    400: '#2cebf0',
+                    500: '#00bfb2', // Main divino-cyan
+                    600: '#009e94',
+                    700: '#007d76',
+                    800: '#006359',
+                    900: '#005049',
+                },
+                // Exact Astro color mappings for compatibility
+                'divino-blue': '#001b52',
+                'divino-cyan': '#00bfb2', 
+                'divino-dark-blue': '#001541',
                 secondary: {
                     50: '#f8fafc',
                     100: '#f1f5f9',
@@ -145,9 +203,18 @@ export default {
             animation: {
                 blob: "blob 7s infinite",
                 'fade-in': 'fadeIn 0.5s ease-in-out',
+                'fadeIn': 'fadeIn 0.5s ease-in-out',
                 'slide-up': 'slideUp 0.3s ease-out',
             },
             keyframes: {
+                fadeIn: {
+                    '0%': { opacity: '0', transform: 'translateY(10px)' },
+                    '100%': { opacity: '1', transform: 'translateY(0px)' },
+                },
+                slideUp: {
+                    '0%': { transform: 'translateY(100%)' },
+                    '100%': { transform: 'translateY(0%)' },
+                },
                 blob: {
                     "0%": {
                         transform: "translate(0px, 0px) scale(1)",
@@ -173,15 +240,16 @@ export default {
             },
             backgroundImage: {
                 'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-                'brand-gradient': 'linear-gradient(135deg, #03244d 0%, #0070be 100%)',
-                'brand-gradient-reverse': 'linear-gradient(135deg, #0070be 0%, #03244d 100%)',
-                'brand-gradient-light': 'linear-gradient(135deg, #f0f8ff 0%, #e0f2fe 100%)',
+                'brand-gradient': 'linear-gradient(135deg, #001b52 0%, #00bfb2 100%)', // Updated with new colors
+                'brand-gradient-reverse': 'linear-gradient(135deg, #00bfb2 0%, #001b52 100%)', // Updated with new colors
+                'brand-gradient-light': 'linear-gradient(135deg, #f0f5ff 0%, #e0ebff 100%)', // Updated with new colors
+                'hero-gradient': 'linear-gradient(rgba(0, 29, 90, 0.85), rgba(0, 29, 90, 0.95))', // From Astro design
             },
             boxShadow: {
-                'brand': '0 10px 25px -3px rgba(3, 36, 77, 0.1), 0 4px 6px -2px rgba(3, 36, 77, 0.05)',
-                'brand-lg': '0 20px 25px -5px rgba(3, 36, 77, 0.1), 0 10px 10px -5px rgba(3, 36, 77, 0.04)',
-                'brand-xl': '0 25px 50px -12px rgba(3, 36, 77, 0.25)',
-                'accent': '0 10px 25px -3px rgba(0, 112, 190, 0.1), 0 4px 6px -2px rgba(0, 112, 190, 0.05)',
+                'brand': '0 10px 25px -3px rgba(0, 27, 82, 0.1), 0 4px 6px -2px rgba(0, 27, 82, 0.05)', // Updated with new color
+                'brand-lg': '0 20px 25px -5px rgba(0, 27, 82, 0.1), 0 10px 10px -5px rgba(0, 27, 82, 0.04)', // Updated with new color
+                'brand-xl': '0 25px 50px -12px rgba(0, 27, 82, 0.25)', // Updated with new color
+                'accent': '0 10px 25px -3px rgba(0, 191, 178, 0.1), 0 4px 6px -2px rgba(0, 191, 178, 0.05)', // Updated with cyan accent
             }
         },
     },

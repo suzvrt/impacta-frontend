@@ -217,7 +217,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
                   {document.documentUrl && document.documentUrl !== '' ? (
                     <Button
                       size="small"
-                      variant="outline"
+                      variant="secondary"
                       onClick={() => handleDownload(document)}
                       className="w-full sm:w-auto flex items-center justify-center"
                     >

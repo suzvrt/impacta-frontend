@@ -136,18 +136,22 @@ export class ScrollMemory {
  * @param delay - Debounce delay in milliseconds
  * @returns Cleanup function
  */
-export const onScrollDebounced = (callback: () => void, delay: number = 100) => {
-  let timeoutId: number;
+export const onScrollDebounced = (callback: (event: Event) => void, delay: number = 100) => {
+  let timeoutId: NodeJS.Timeout | null = null;
   
-  const debouncedHandler = () => {
-    clearTimeout(timeoutId);
-    timeoutId = setTimeout(callback, delay);
+  const debouncedCallback = (event: Event) => {
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+    }
+    timeoutId = setTimeout(() => callback(event), delay);
   };
 
-  window.addEventListener('scroll', debouncedHandler);
+  window.addEventListener('scroll', debouncedCallback);
   
   return () => {
-    clearTimeout(timeoutId);
-    window.removeEventListener('scroll', debouncedHandler);
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+    }
+    window.removeEventListener('scroll', debouncedCallback);
   };
 }; 

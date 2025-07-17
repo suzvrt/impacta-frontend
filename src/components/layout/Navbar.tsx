@@ -5,6 +5,7 @@ import { authService, tokenManager } from "../../services/authApi";
 import { ROLE_CONFIGS, type User } from "../../interfaces/Auth";
 import { useModerationStats } from "../../hooks/useModerationStats";
 import { designSystem, mobileStyles } from "../../styles/components";
+import { PreloadWrapper } from "../common/PreloadWrapper";
 
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -117,8 +118,8 @@ export const Navbar = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
             <div className="flex items-center">
-              <Link 
-                to="/" 
+              <a 
+                href="/" 
                 className="flex items-center gap-1.5 sm:gap-2"
                 onClick={() => setIsMenuOpen(false)}
               >
@@ -128,75 +129,87 @@ export const Navbar = () => {
                 <span className="text-lg sm:text-xl font-bold text-navy">
                   {messages.app.nameWithHash}
                 </span>
-              </Link>
+              </a>
             </div>
             
             {/* Desktop Navigation */}
             <div className="hidden sm:flex items-center gap-8">
-              <Link
-                to="/projects"
-                className="text-gray-600 hover:text-navy font-medium transition-colors"
-              >
-                {messages.navbar.projects}
-              </Link>
+              <PreloadWrapper preloadComponents={['ProjectsMarketplace', 'ProjectDetails']}>
+                <Link
+                  to="/projects"
+                  className={`text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
+                >
+                  {messages.navbar.projects}
+                </Link>
+              </PreloadWrapper>
               
-              <Link
-                to="/companies"
-                className="text-gray-600 hover:text-navy font-medium transition-colors"
-              >
-                Empresas
-              </Link>
+              <PreloadWrapper preloadComponents={['CompanyProfile']}>
+                <Link
+                  to="/companies"
+                  className={`text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
+                >
+                  Empresas
+                </Link>
+              </PreloadWrapper>
               
               {isAuthenticated && user ? (
                 <>
                   {/* Role-specific navigation */}
                   {user.role === 'company' && (
-                    <Link
-                      to="/beneficiary/dashboard"
-                      className="text-gray-600 hover:text-navy font-medium transition-colors"
-                    >
-                      {messages.navbar.beneficiaryCompany}
-                    </Link>
+                    <PreloadWrapper preloadComponents={['BeneficiaryCompanyDashboard', 'ProjectRegistration']}>
+                      <Link
+                        to="/beneficiary/dashboard"
+                        className={`text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
+                      >
+                        {messages.navbar.beneficiaryCompany}
+                      </Link>
+                    </PreloadWrapper>
                   )}
                   
                   {user.role === 'investor_company' && (
-                    <Link
-                      to="/investor/dashboard"
-                      className="text-gray-600 hover:text-navy font-medium transition-colors"
-                    >
-                      {messages.navbar.investorCompany}
-                    </Link>
+                    <PreloadWrapper preloadComponents={['InvestorDashboard', 'ProjectsMarketplace']}>
+                      <Link
+                        to="/investor/dashboard"
+                        className={`text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
+                      >
+                        {messages.navbar.investorCompany}
+                      </Link>
+                    </PreloadWrapper>
                   )}
                   
                   {(user.role === 'admin' || user.role === 'super_admin') && (
                     <>
                       <Link
                         to="/admin/dashboard"
-                        className="text-gray-600 hover:text-navy font-medium transition-colors"
+                        className={`text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
                       >
                         Admin
                       </Link>
-                      <Link
-                        to="/moderation"
-                        className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-medium transition-all duration-200 transform hover:scale-105 flex items-center gap-2 relative"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        Moderação
-                        {stats && renderModerationBadge(stats.totalInQueue)}
-                      </Link>
+                      <PreloadWrapper preloadComponents={['ModerationDashboard', 'ModerationQueue', 'ProjectReview']}>
+                        <Link
+                          to="/moderation"
+                          className={`${designSystem.touchOptimization.buttonTouchMedium} bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-medium transition-all duration-200 ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick} ${designSystem.microInteractions.buttonGlow} flex items-center gap-2 relative`}
+                        >
+                          <svg className={`w-4 h-4 ${designSystem.microInteractions.iconScale}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                          Moderação
+                          {stats && renderModerationBadge(stats.totalInQueue)}
+                        </Link>
+                      </PreloadWrapper>
                     </>
                   )}
 
                   {/* Create Project Button for companies */}
                   {user.role === 'company' && (
-                    <Link
-                      to="/projects/new"
-                      className="px-5 py-2.5 bg-navy text-white rounded-xl font-medium hover:bg-navy-dark hover:shadow-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-navy/50 focus:ring-offset-2"
-                    >
-                      {messages.navbar.startProject}
-                    </Link>
+                    <PreloadWrapper preloadComponents={['ProjectRegistration', 'DocumentStep', 'ImageUploadStep']}>
+                      <Link
+                        to="/project-registration"
+                        className={`${designSystem.touchOptimization.buttonTouchMedium} bg-navy text-white rounded-xl font-medium hover:bg-navy-dark hover:shadow-lg transition-all duration-200 ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick} ${designSystem.microInteractions.buttonGlow} ${designSystem.microInteractions.focusVisible}`}
+                      >
+                        {messages.navbar.startProject}
+                      </Link>
+                    </PreloadWrapper>
                   )}
                   
                   <div className="h-4 w-px bg-gray-200" />
@@ -206,9 +219,9 @@ export const Navbar = () => {
                     <button
                       id="profile-button"
                       onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-                      className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                      className={`flex items-center gap-3 ${designSystem.touchOptimization.buttonTouchMedium} rounded-lg hover:bg-gray-100 transition-colors ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick} ${designSystem.microInteractions.focusVisible}`}
                     >
-                      <div className="w-8 h-8 rounded-full bg-navy flex items-center justify-center text-white font-medium text-sm">
+                      <div className={`w-8 h-8 rounded-full bg-navy flex items-center justify-center text-white font-medium text-sm ${designSystem.microInteractions.iconScale}`}>
                         {user.profileImage ? (
                           <img 
                             src={user.profileImage} 
@@ -223,7 +236,7 @@ export const Navbar = () => {
                         <div className="text-sm font-medium text-gray-900">{user.name}</div>
                         <div className="text-xs text-gray-500">{getRoleDisplayName(user.role)}</div>
                       </div>
-                      <svg className="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                      <svg className={`w-4 h-4 text-gray-400 ${designSystem.microInteractions.iconRotate}`} fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
                       </svg>
                     </button>
@@ -296,10 +309,10 @@ export const Navbar = () => {
                   </Link>
                   <div className="h-4 w-px bg-gray-200" />
                   <Link
-                    to="/projects/new"
+                    to="/register/beneficiary"
                     className="px-5 py-2.5 bg-navy text-white rounded-xl font-medium hover:bg-navy-dark hover:shadow-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-navy/50 focus:ring-offset-2"
                   >
-                    {messages.navbar.startProject}
+                    Cadastrar Organização
                   </Link>
                 </>
               )}
@@ -309,7 +322,7 @@ export const Navbar = () => {
             <button
               id="menu-button"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className={`sm:hidden ${designSystem.touch.menuButton}`}
+              className={`sm:hidden ${designSystem.touchOptimization.buttonTouchMedium} ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick} ${designSystem.microInteractions.focusVisible} rounded-lg`}
               style={mobileStyles.noTapHighlight}
               aria-label="Toggle menu"
             >
@@ -365,10 +378,10 @@ export const Navbar = () => {
             </div>
             <button
               onClick={() => setIsMenuOpen(false)}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              className={`${designSystem.touchOptimization.buttonTouchMedium} rounded-lg hover:bg-gray-100 transition-colors ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick} ${designSystem.microInteractions.focusVisible}`}
               aria-label="Close menu"
             >
-              <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className={`w-6 h-6 text-gray-600 ${designSystem.microInteractions.iconScale}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
@@ -398,13 +411,15 @@ export const Navbar = () => {
               </>
             )}
             
-            <Link
-              to="/projects"
-              className="block text-lg text-gray-600 hover:text-navy font-medium transition-colors"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              {messages.navbar.projects}
-            </Link>
+            {isAuthenticated && user && (
+              <Link
+                to="/projects"
+                className={`block text-lg text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.touchOptimization.touchLarge} ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.listItemHover} rounded-lg px-3 py-2`}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                {messages.navbar.projects}
+              </Link>
+            )}
             
             {isAuthenticated && user ? (
               <>
@@ -412,7 +427,7 @@ export const Navbar = () => {
                 {user.role === 'company' && (
                   <Link
                     to="/beneficiary/dashboard"
-                    className="block text-lg text-gray-600 hover:text-navy font-medium transition-colors"
+                    className={`block text-lg text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.touchOptimization.touchLarge} ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.listItemHover} rounded-lg px-3 py-2`}
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {messages.navbar.beneficiaryCompany}
@@ -422,7 +437,7 @@ export const Navbar = () => {
                 {user.role === 'investor_company' && (
                   <Link
                     to="/investor/dashboard"
-                    className="block text-lg text-gray-600 hover:text-navy font-medium transition-colors"
+                    className={`block text-lg text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.touchOptimization.touchLarge} ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.listItemHover} rounded-lg px-3 py-2`}
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {messages.navbar.investorCompany}
@@ -433,17 +448,17 @@ export const Navbar = () => {
                   <>
                     <Link
                       to="/admin/dashboard"
-                      className="block text-lg text-gray-600 hover:text-navy font-medium transition-colors"
+                      className={`block text-lg text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.touchOptimization.touchLarge} ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.listItemHover} rounded-lg px-3 py-2`}
                       onClick={() => setIsMenuOpen(false)}
                     >
                       Admin
                     </Link>
                     <Link
                       to="/moderation"
-                      className="block w-full text-center px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-medium transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 mb-4 flex items-center justify-center gap-2 relative"
+                      className={`block w-full text-center ${designSystem.touchOptimization.buttonTouchLarge} bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-medium transition-all duration-200 ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick} ${designSystem.microInteractions.buttonGlow} ${designSystem.microInteractions.focusVisible} mb-4 flex items-center justify-center gap-2 relative`}
                       onClick={() => setIsMenuOpen(false)}
                     >
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className={`w-5 h-5 ${designSystem.microInteractions.iconScale}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       Painel de Moderação
@@ -458,7 +473,7 @@ export const Navbar = () => {
                 
                 <Link
                   to="/profile"
-                  className="block text-lg text-gray-600 hover:text-navy font-medium transition-colors"
+                  className={`block text-lg text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.touchOptimization.touchLarge} ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.listItemHover} rounded-lg px-3 py-2`}
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Perfil
@@ -466,7 +481,7 @@ export const Navbar = () => {
                 
                 <Link
                   to="/settings"
-                  className="block text-lg text-gray-600 hover:text-navy font-medium transition-colors"
+                  className={`block text-lg text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.touchOptimization.touchLarge} ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.listItemHover} rounded-lg px-3 py-2`}
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Configurações
@@ -476,8 +491,8 @@ export const Navbar = () => {
                 
                 {user.role === 'company' && (
                   <Link
-                    to="/projects/new"
-                    className="block w-full text-center px-6 py-3 bg-brand-gradient text-white rounded-xl font-medium hover:shadow-brand-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 mb-4"
+                    to="/project-registration"
+                    className={`block w-full text-center ${designSystem.touchOptimization.buttonTouchLarge} bg-brand-gradient text-white rounded-xl font-medium hover:shadow-brand-lg transition-all duration-200 ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick} ${designSystem.microInteractions.buttonGlow} ${designSystem.microInteractions.focusVisible} mb-4`}
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {messages.navbar.startProject}
@@ -486,8 +501,7 @@ export const Navbar = () => {
                 
                 <button
                   onClick={handleLogout}
-                  className="block w-full text-center px-6 py-3 rounded-xl bg-red-50 text-red-700 font-medium 
-                    hover:bg-red-100 transition-all duration-200"
+                  className={`block w-full text-center ${designSystem.touchOptimization.buttonTouchLarge} rounded-xl bg-red-50 text-red-700 font-medium hover:bg-red-100 transition-all duration-200 ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick} ${designSystem.microInteractions.focusVisible}`}
                 >
                   Sair
                 </button>
@@ -496,18 +510,25 @@ export const Navbar = () => {
               <>
                 <Link
                   to="/login"
-                  className="block text-lg text-gray-600 hover:text-blue-600 font-medium transition-colors"
+                  className={`block text-lg text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.touchOptimization.touchLarge} ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.listItemHover} rounded-lg px-3 py-2`}
                   onClick={() => setIsMenuOpen(false)}
                 >
                   {messages.navbar.login}
                 </Link>
                 <div className="h-px bg-gray-100 my-6" />
                 <Link
-                  to="/projects/new"
-                  className="block w-full text-center px-6 py-3 bg-brand-gradient text-white rounded-xl font-medium hover:shadow-brand-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                  to="/register/beneficiary"
+                  className={`block w-full text-center ${designSystem.touchOptimization.buttonTouchLarge} bg-navy text-white rounded-xl font-medium hover:bg-navy-dark hover:shadow-lg transition-all duration-200 ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick} ${designSystem.microInteractions.buttonGlow} ${designSystem.microInteractions.focusVisible} mb-4`}
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  {messages.navbar.startProject}
+                  Cadastrar Organização
+                </Link>
+                <Link
+                  to="/register/investor"
+                  className={`block w-full text-center ${designSystem.touchOptimization.buttonTouchLarge} bg-transparent border-2 border-navy text-navy rounded-xl font-medium hover:bg-navy hover:text-white transition-all duration-200 ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick} ${designSystem.microInteractions.focusVisible}`}
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Cadastrar Investidor
                 </Link>
               </>
             )}

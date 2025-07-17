@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../ui/Button';
+import { designSystem } from '../../styles/components';
 
 interface NavigationAction {
   label: string;
@@ -38,7 +39,7 @@ const BackIcon = () => (
  * <NavigationHeader 
  *   showBack={true}
  *   actions={[
- *     { label: 'Create Project', onClick: () => navigate('/projects/new'), variant: 'primary' },
+ *     { label: 'Create Project', onClick: () => navigate('/project-registration'), variant: 'primary' },
  *     { label: 'View All', onClick: () => navigate('/projects'), variant: 'outline' }
  *   ]}
  * />
@@ -55,14 +56,14 @@ export const NavigationHeader: React.FC<NavigationHeaderProps> = ({
   };
 
   return (
-    <div className={`flex items-center justify-between mb-6 ${className}`}>
+    <div className={`${designSystem.navigation.header} ${className}`}>
       {/* Left Side - Navigation Button */}
       <div className="flex items-center">
         {showBack && (
           <Button
-            variant={'outline'}
+            variant={'secondary'}
             onClick={handleBack}
-            className="flex items-center space-x-2 text-gray-600 hover:text-gray-900"
+            className="flex items-center space-x-2"
             aria-label="Ir para página anterior"
           >
             <BackIcon />
