@@ -127,24 +127,41 @@ export const Landing = () => {
 
       {/* Main Content */}
       <main>
-        {/* Hero Section with Purpose - Full Viewport */}
-        <section className="flex items-center hero-background pt-24 pb-16 md:pb-24 overflow-hidden">
-          {/* Background image layer with fade-in */}
-          <div className={`hero-bg-fade${heroLoaded ? ' loaded' : ''}`} aria-hidden="true" />
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center z-10 w-full">
-            <h1 className={`${designSystem.responsive.textHero} text-divino-blue break-words`}>
-              Conectamos sonhos para <br className="hidden md:inline" />
-              <span className="text-divino-cyan">transformar realidades.</span>
+        {/* Hero Section - Redesigned for cleaner, more impactful experience */}
+        <section className="relative min-h-screen flex items-center justify-center overflow-hidden hero-background pt-20">
+          {/* Background image with fade-in effect when loaded */}
+          <div className={`absolute inset-0 hero-bg-fade${heroLoaded ? ' loaded' : ''}`} aria-hidden="true" />
+          
+          
+          
+          {/* Subtle animated elements for visual interest */}
+          <div className="absolute inset-0 overflow-hidden">
+            <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-divino-cyan/5 rounded-full blur-3xl animate-pulse" />
+            <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-divino-blue/5 rounded-full blur-3xl animate-pulse delay-1000" />
+          </div>
+
+          {/* Main content container */}
+          <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-4xl">
+            {/* Main heading with improved typography */}
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight text-divino-blue mb-6 animate-fade-in-up animation-delay-200">
+              Conectamos sonhos para{' '}
+              <span className="text-divino-cyan">
+                transformar realidades
+              </span>
             </h1>
-            <p className={`mt-8 max-w-2xl mx-auto ${designSystem.responsive.textLarge} text-gray-600`}>
+
+            {/* Subtitle with better spacing */}
+            <p className="text-lg sm:text-xl md:text-2xl text-gray-600 leading-relaxed max-w-3xl mx-auto mb-12 animate-fade-in-up animation-delay-300">
               A plataforma que estrutura e promove projetos ESG, aproximando investidores do terceiro setor para gerar impacto socioambiental real e mensurável no Brasil.
             </p>
-            <div className={`mt-12 ${designSystem.responsive.flexCenter} w-full`}>
+
+            {/* Primary CTA with enhanced styling */}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16 animate-scale-in animation-delay-400">
               <Button
                 onClick={() => navigate('/projects')}
                 variant="primary"
                 size="large"
-                className="w-full sm:w-auto max-w-xs font-bold transform hover:scale-105 transition-all duration-300"
+                className="w-full sm:w-auto px-8 py-4 text-lg font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 hover-lift"
               >
                 Explorar Projetos
               </Button>
@@ -152,39 +169,70 @@ export const Landing = () => {
                 onClick={() => navigate('/#proposito')}
                 variant="secondary"
                 size="large"
-                className="w-full sm:w-auto max-w-xs font-medium"
+                className="w-full sm:w-auto px-8 py-4 text-lg font-medium hover-lift"
               >
                 Saiba Mais
               </Button>
             </div>
-            {/* Quick access links */}
-            <div className="mt-10 flex flex-wrap justify-center gap-4 text-sm max-w-4xl mx-auto">
+          </div>
+        </section>
+
+        {/* Quick Actions Section - Separated for cleaner hero */}
+        <section className="py-12 bg-white border-b border-gray-100">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-8">
+              <h2 className="text-xl sm:text-2xl font-semibold text-divino-blue mb-2">
+                Comece sua jornada
+              </h2>
+              <p className="text-gray-600 max-w-2xl mx-auto">
+                Escolha como você quer participar do impacto social
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
               <button
                 onClick={() => navigate('/login')}
-                className="flex items-center gap-2 text-gray-600 hover:text-divino-blue transition-colors touch-manipulation py-2 px-3 rounded-lg"
+                className="group flex items-center justify-center gap-3 p-4 rounded-xl border border-gray-200 hover:border-divino-blue/30 hover:shadow-md transition-all duration-300 bg-white hover-lift"
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-                </svg>
-                Fazer Login
+                <div className="w-10 h-10 bg-divino-blue/10 rounded-lg flex items-center justify-center group-hover:bg-divino-blue/20 transition-colors group-hover:scale-110">
+                  <svg className="w-5 h-5 text-divino-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                  </svg>
+                </div>
+                <div className="text-left">
+                  <div className="font-medium text-divino-blue group-hover:text-divino-blue/80 transition-colors">Fazer Login</div>
+                  <div className="text-sm text-gray-500 group-hover:text-gray-600 transition-colors">Acesse sua conta</div>
+                </div>
               </button>
+
               <button
                 onClick={() => navigate('/register/beneficiary')}
-                className="flex items-center gap-2 text-gray-600 hover:text-divino-blue transition-colors touch-manipulation py-2 px-3 rounded-lg"
+                className="group flex items-center justify-center gap-3 p-4 rounded-xl border border-gray-200 hover:border-divino-cyan/30 hover:shadow-md transition-all duration-300 bg-white hover-lift"
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                </svg>
-                Cadastrar Organização
+                <div className="w-10 h-10 bg-divino-cyan/10 rounded-lg flex items-center justify-center group-hover:bg-divino-cyan/20 transition-colors group-hover:scale-110">
+                  <svg className="w-5 h-5 text-divino-cyan" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                  </svg>
+                </div>
+                <div className="text-left">
+                  <div className="font-medium text-divino-blue group-hover:text-divino-blue/80 transition-colors">Cadastrar Organização</div>
+                  <div className="text-sm text-gray-500 group-hover:text-gray-600 transition-colors">Apresente seu projeto</div>
+                </div>
               </button>
+
               <button
                 onClick={() => navigate('/register/investor')}
-                className="flex items-center gap-2 text-gray-600 hover:text-divino-blue transition-colors touch-manipulation py-2 px-3 rounded-lg"
+                className="group flex items-center justify-center gap-3 p-4 rounded-xl border border-gray-200 hover:border-divino-blue/30 hover:shadow-md transition-all duration-300 bg-white hover-lift"
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                </svg>
-                Cadastrar Investidor
+                <div className="w-10 h-10 bg-divino-blue/10 rounded-lg flex items-center justify-center group-hover:bg-divino-blue/20 transition-colors group-hover:scale-110">
+                  <svg className="w-5 h-5 text-divino-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                  </svg>
+                </div>
+                <div className="text-left">
+                  <div className="font-medium text-divino-blue group-hover:text-divino-blue/80 transition-colors">Cadastrar Investidor</div>
+                  <div className="text-sm text-gray-500 group-hover:text-gray-600 transition-colors">Invista em impacto</div>
+                </div>
               </button>
             </div>
           </div>
