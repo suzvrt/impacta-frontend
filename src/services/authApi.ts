@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
+import { getSessionConfig } from '../config/session';
 import type { 
   LoginCredentials, 
   User, 
@@ -51,6 +52,13 @@ const REFRESH_TOKEN_KEY = 'refresh_token';
 const USER_KEY = 'user_data';
 const COMPANY_KEY = 'company_data';
 const CONSENT_STATUS_KEY = 'consent_status';
+const SESSION_TIMEOUT_KEY = 'session_timeout';
+const LAST_ACTIVITY_KEY = 'last_activity';
+
+// Session timeout configuration
+const sessionConfig = getSessionConfig();
+const SESSION_TIMEOUT_MINUTES = sessionConfig.TIMEOUT_MINUTES;
+const WARNING_BEFORE_TIMEOUT_MINUTES = sessionConfig.WARNING_MINUTES;
 
 export const tokenManager = {
   getToken: (): string | null => {
@@ -75,6 +83,8 @@ export const tokenManager = {
     localStorage.removeItem(USER_KEY);
     localStorage.removeItem(COMPANY_KEY);
     localStorage.removeItem(CONSENT_STATUS_KEY);
+    localStorage.removeItem(SESSION_TIMEOUT_KEY);
+    localStorage.removeItem(LAST_ACTIVITY_KEY);
   },
   
   getUserData: (): User | null => {
@@ -102,6 +112,41 @@ export const tokenManager = {
 
   setConsentStatus: (consentStatus: ConsentStatus): void => {
     localStorage.setItem(CONSENT_STATUS_KEY, JSON.stringify(consentStatus));
+  },
+
+  // Session timeout management
+  updateLastActivity: (): void => {
+    localStorage.setItem(LAST_ACTIVITY_KEY, Date.now().toString());
+  },
+
+  getLastActivity: (): number => {
+    const lastActivity = localStorage.getItem(LAST_ACTIVITY_KEY);
+    return lastActivity ? parseInt(lastActivity, 10) : 0;
+  },
+
+  isSessionExpired: function(): boolean {
+    const lastActivity = this.getLastActivity();
+    const now = Date.now();
+    const sessionTimeoutMs = SESSION_TIMEOUT_MINUTES * 60 * 1000;
+    return (now - lastActivity) > sessionTimeoutMs;
+  },
+
+  getTimeUntilExpiry: function(): number {
+    const lastActivity = this.getLastActivity();
+    const now = Date.now();
+    const sessionTimeoutMs = SESSION_TIMEOUT_MINUTES * 60 * 1000;
+    const timeElapsed = now - lastActivity;
+    return Math.max(0, sessionTimeoutMs - timeElapsed);
+  },
+
+  shouldShowWarning: function(): boolean {
+    const timeUntilExpiry = this.getTimeUntilExpiry();
+    const warningTimeMs = WARNING_BEFORE_TIMEOUT_MINUTES * 60 * 1000;
+    return timeUntilExpiry > 0 && timeUntilExpiry <= warningTimeMs;
+  },
+
+  extendSession: function(): void {
+    this.updateLastActivity();
   }
 };
 
@@ -137,6 +182,9 @@ authApi.interceptors.response.use(
           tokenManager.setToken(accessToken);
           tokenManager.setRefreshToken(newRefreshToken);
           
+          // Reset session timeout on token refresh
+          tokenManager.updateLastActivity();
+          
           // Retry the original request
           if (originalRequest.headers) {
             originalRequest.headers.Authorization = `Bearer ${accessToken}`;
@@ -168,6 +216,9 @@ export const authService = {
       // Store tokens and user data
       tokenManager.setToken(tokens.accessToken);
       tokenManager.setRefreshToken(tokens.refreshToken);
+      
+      // Initialize session timeout
+      tokenManager.updateLastActivity();
       
       // Convert backend user format to frontend User interface
       const frontendUser: User = {
@@ -267,6 +318,9 @@ export const authService = {
     const { accessToken, refreshToken: newRefreshToken } = response.data;
     tokenManager.setToken(accessToken);
     tokenManager.setRefreshToken(newRefreshToken);
+    
+    // Reset session timeout on token refresh
+    tokenManager.updateLastActivity();
 
     return response.data;
   },

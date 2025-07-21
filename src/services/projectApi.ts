@@ -182,6 +182,46 @@ export interface ImageUploadData {
   displayOrder?: number;
 }
 
+// Project Report Interfaces
+export interface ProjectReportData {
+  projectId: number;
+  projectName: string;
+  status: string;
+  executiveSummary: string;
+  generalObjective: string;
+  specificObjectives: string[];
+  primaryImpactArea: string;
+  projectCity: string;
+  projectState: string;
+  description: string;
+  methodology: string;
+  targetAudienceProfile: string;
+  estimatedBeneficiaries?: number;
+  durationMonths?: number;
+  totalAmountRequested: number;
+  startDate?: string;
+  endDate?: string;
+  successIndicators: string[];
+  sdgs: string[];
+  milestones: any[];
+  documents: any[];
+  images: any[];
+  investments: any[];
+  impactMetrics: any[];
+  company: any;
+  impactScore?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProjectReportResponse {
+  success: boolean;
+  report: ProjectReportData;
+  generatedAt: string;
+  generatedBy: number;
+  message: string;
+}
+
 export const projectApi = {
   /**
    * Create a new project
@@ -500,5 +540,14 @@ export const projectApi = {
       );
       return response.data;
     },
+  },
+
+  /**
+   * Generate a comprehensive project report
+   * Only available for admins on completed projects
+   */
+  generateReport: async (projectId: number): Promise<ProjectReportResponse> => {
+    const response = await api.post<ProjectReportResponse>(`/projects/${projectId}/report`);
+    return response.data;
   },
 }; 

@@ -883,6 +883,7 @@ export const messages = {
     placeholder: 'Buscar projeto por nome...'
   },
   projectDetails: {
+    editable: 'Editável',
     currentFunding: 'Financiamento atual',
     supportProject: 'Apoiar este projeto',
     location: 'Localização',
@@ -930,15 +931,15 @@ export const messages = {
     share: 'Compartilhar',
     notDefined: 'Não definida',
     status: {
-      draft: 'RASCUNHO',
-      submitted: 'SUBMETIDO',
-      under_review: 'EM ANÁLISE',
-      approved: 'APROVADO',
-      rejected: 'REJEITADO',
-      active: 'ATIVO',
-      completed: 'CONCLUÍDO',
-      cancelled: 'CANCELADO',
-      suspended: 'SUSPENSO'
+      draft: 'Rascunho',
+      submitted: 'Submetido',
+      under_review: 'Em análise',
+      approved: 'Aprovado',
+      rejected: 'Rejeitado',
+      active: 'Ativo',
+      completed: 'Concluído',
+      cancelled: 'Cancelado',
+      suspended: 'Suspenso'
     },
     disbursementMethods: {
       lump_sum: 'Valor Único',
