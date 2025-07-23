@@ -1,4 +1,4 @@
-import { apiClient } from '../config/apiClient';
+import { api } from './api';
 import type { DocumentResponse } from './projectApi';
 
 // Types for moderation data
@@ -136,7 +136,7 @@ class ModerationApiService {
       }
     });
     
-    const response = await apiClient.get(`${this.baseUrl}/queue?${params.toString()}`);
+    const response = await api.get(`${this.baseUrl}/queue?${params.toString()}`);
     return response.data as { projects: ModerationProject[]; total: number };
   }
 
@@ -144,7 +144,7 @@ class ModerationApiService {
    * Get moderation statistics
    */
   async getModerationStats(): Promise<ModerationStats> {
-    const response = await apiClient.get(`${this.baseUrl}/stats`);
+    const response = await api.get(`${this.baseUrl}/stats`);
     return response.data as ModerationStats;
   }
 
@@ -152,7 +152,7 @@ class ModerationApiService {
    * Get project moderation history
    */
   async getProjectModerationHistory(projectId: number): Promise<ModerationLog[]> {
-    const response = await apiClient.get(`${this.baseUrl}/projects/${projectId}/history`);
+    const response = await api.get(`${this.baseUrl}/projects/${projectId}/history`);
     return response.data as ModerationLog[];
   }
 
@@ -160,7 +160,7 @@ class ModerationApiService {
    * Get moderator workload data
    */
   async getModeratorWorkload(): Promise<ModeratorWorkload[]> {
-    const response = await apiClient.get(`${this.baseUrl}/workload`);
+    const response = await api.get(`${this.baseUrl}/workload`);
     return response.data as ModeratorWorkload[];
   }
 
@@ -168,7 +168,7 @@ class ModerationApiService {
    * Get a single project for review
    */
   async getProjectForReview(projectId: number): Promise<ModerationProject> {
-    const response = await apiClient.get(`${this.baseUrl}/projects/${projectId}`);
+    const response = await api.get(`${this.baseUrl}/projects/${projectId}`);
     return response.data as ModerationProject;
   }
 
@@ -176,7 +176,7 @@ class ModerationApiService {
    * Approve a project
    */
   async approveProject(projectId: number, data: ApproveProjectData) {
-    const response = await apiClient.post(`${this.baseUrl}/projects/${projectId}/approve`, data);
+    const response = await api.post(`${this.baseUrl}/projects/${projectId}/approve`, data);
     return response.data;
   }
 
@@ -184,7 +184,7 @@ class ModerationApiService {
    * Reject a project
    */
   async rejectProject(projectId: number, data: RejectProjectData) {
-    const response = await apiClient.post(`${this.baseUrl}/projects/${projectId}/reject`, data);
+    const response = await api.post(`${this.baseUrl}/projects/${projectId}/reject`, data);
     return response.data;
   }
 
@@ -192,7 +192,7 @@ class ModerationApiService {
    * Request changes to a project
    */
   async requestChanges(projectId: number, data: RequestChangesData) {
-    const response = await apiClient.post(`${this.baseUrl}/projects/${projectId}/request-changes`, data);
+    const response = await api.post(`${this.baseUrl}/projects/${projectId}/request-changes`, data);
     return response.data;
   }
 
@@ -200,7 +200,7 @@ class ModerationApiService {
    * Assign project to moderator
    */
   async assignModerator(projectId: number, data: AssignModeratorData) {
-    const response = await apiClient.post(`${this.baseUrl}/projects/${projectId}/assign`, data);
+    const response = await api.post(`${this.baseUrl}/projects/${projectId}/assign`, data);
     return response.data;
   }
 
@@ -208,7 +208,7 @@ class ModerationApiService {
    * Update project priority
    */
   async updatePriority(projectId: number, data: UpdatePriorityData) {
-    const response = await apiClient.put(`${this.baseUrl}/projects/${projectId}/priority`, data);
+    const response = await api.put(`${this.baseUrl}/projects/${projectId}/priority`, data);
     return response.data;
   }
 
@@ -216,7 +216,7 @@ class ModerationApiService {
    * Perform bulk moderation actions
    */
   async bulkModeration(data: BulkModerationData) {
-    const response = await apiClient.post(`${this.baseUrl}/bulk`, data);
+    const response = await api.post(`${this.baseUrl}/bulk`, data);
     return response.data;
   }
 
@@ -224,7 +224,7 @@ class ModerationApiService {
    * Get available moderators
    */
   async getAvailableModerators() {
-    const response = await apiClient.get(`${this.baseUrl}/moderators`);
+    const response = await api.get(`${this.baseUrl}/moderators`);
     return response.data;
   }
 
@@ -236,7 +236,7 @@ class ModerationApiService {
     if (startDate) params.append('startDate', startDate);
     if (endDate) params.append('endDate', endDate);
     
-    const response = await apiClient.get(`${this.baseUrl}/metrics?${params.toString()}`);
+    const response = await api.get(`${this.baseUrl}/metrics?${params.toString()}`);
     return response.data;
   }
 
@@ -244,7 +244,7 @@ class ModerationApiService {
    * Auto-assign project to available moderator
    */
   async autoAssignProject(projectId: number, method: 'least_loaded' | 'round_robin' = 'least_loaded') {
-    const response = await apiClient.post(`${this.baseUrl}/projects/${projectId}/auto-assign`, { method });
+    const response = await api.post(`${this.baseUrl}/projects/${projectId}/auto-assign`, { method });
     return response.data;
   }
 
@@ -252,7 +252,7 @@ class ModerationApiService {
    * Add moderation note
    */
   async addNote(projectId: number, notes: string) {
-    const response = await apiClient.post(`${this.baseUrl}/projects/${projectId}/notes`, { notes });
+    const response = await api.post(`${this.baseUrl}/projects/${projectId}/notes`, { notes });
     return response.data;
   }
 
@@ -260,7 +260,7 @@ class ModerationApiService {
    * Get moderation dashboard data (stats + recent activity)
    */
   async getDashboardData() {
-    const response = await apiClient.get(`${this.baseUrl}/dashboard`);
+    const response = await api.get(`${this.baseUrl}/dashboard`);
     return response.data;
   }
 }
