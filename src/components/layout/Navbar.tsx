@@ -165,12 +165,14 @@ export const Navbar = () => {
 
                   {(user.role === 'admin' || user.role === 'super_admin') && (
                     <>
-                      <Link
-                        to="/admin/dashboard"
-                        className={`text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
-                      >
-                        Admin
-                      </Link>
+                      <PreloadWrapper preloadComponents={['AdminDashboard']}>
+                        <Link
+                          to="/admin/dashboard"
+                          className={`text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
+                        >
+                          Admin
+                        </Link>
+                      </PreloadWrapper>
                       <PreloadWrapper preloadComponents={['ModerationDashboard', 'ModerationQueue', 'ProjectReview']}>
                         <Link
                           to="/moderation"
