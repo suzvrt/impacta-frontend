@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
-import { authService, tokenManager } from './authApi'; // Import auth services for consistent token handling
+import { authService } from './authApi'; // Import auth services for consistent token handling
 import type { Investment, InvestmentWithDetails } from '../interfaces/Investment';
 import type { ProjectWithStats, ProjectWithLegacy, ProjectStatistics, ProjectImpactMetric } from '../interfaces/Project';
 import type { BeneficiaryCompany, InvestorCompany, CompanyImpactMetric } from '../interfaces/Company';
@@ -39,8 +39,8 @@ api.interceptors.response.use(
         // Retry the original request (cookies will be sent automatically)
         return api(originalRequest);
       } catch (refreshError) {
-        // Refresh failed, clear user data and redirect to login
-        tokenManager.removeTokens();
+        // Refresh failed, redirect to login
+        // Note: Cookies are cleared by the backend logout endpoint
         window.location.href = '/login';
         return Promise.reject(refreshError);
       }
@@ -53,18 +53,13 @@ api.interceptors.response.use(
 export const projectsApi = {
   getAll: async (): Promise<ProjectWithLegacy[]> => {
     try {
-      // Try authenticated endpoint first if user is logged in, fallback to public
-      const isAuthenticated = authService.isAuthenticated();
+      // Try authenticated endpoint first, fallback to public if it fails
       let response;
       
-      if (isAuthenticated) {
-        try {
-          response = await api.get<ProjectWithLegacy[]>(API_CONFIG.endpoints.projects.list);
-        } catch (authError) {
-          console.warn('Authenticated request failed, trying public endpoint:', authError);
-          response = await api.get<ProjectWithLegacy[]>(API_CONFIG.endpoints.projects.listPublic);
-        }
-      } else {
+      try {
+        response = await api.get<ProjectWithLegacy[]>(API_CONFIG.endpoints.projects.list);
+      } catch (authError) {
+        console.warn('Authenticated request failed, trying public endpoint:', authError);
         response = await api.get<ProjectWithLegacy[]>(API_CONFIG.endpoints.projects.listPublic);
       }
       
@@ -77,18 +72,13 @@ export const projectsApi = {
 
   getById: async (id: number): Promise<{ project: ProjectWithStats; company: BeneficiaryCompany } | null> => {
     try {
-      // Try authenticated endpoint first if user is logged in, fallback to public
-      const isAuthenticated = authService.isAuthenticated();
+      // Try authenticated endpoint first, fallback to public if it fails
       let projectResponse;
       
-      if (isAuthenticated) {
-        try {
-          projectResponse = await api.get<ProjectWithLegacy>(API_CONFIG.endpoints.projects.detailsAuth(id));
-        } catch (authError) {
-          console.warn('Authenticated request failed, trying public endpoint:', authError);
-          projectResponse = await api.get<ProjectWithLegacy>(API_CONFIG.endpoints.projects.details(id));
-        }
-      } else {
+      try {
+        projectResponse = await api.get<ProjectWithLegacy>(API_CONFIG.endpoints.projects.detailsAuth(id));
+      } catch (authError) {
+        console.warn('Authenticated request failed, trying public endpoint:', authError);
         projectResponse = await api.get<ProjectWithLegacy>(API_CONFIG.endpoints.projects.details(id));
       }
       
