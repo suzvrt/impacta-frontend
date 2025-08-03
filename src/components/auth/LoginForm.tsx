@@ -5,6 +5,7 @@ import { ConsentModal } from '../modals/ConsentModal';
 import { authService, tokenManager } from '../../services/authApi';
 import { messages } from '../../i18n/messages';
 import { ROLE_CONFIGS, type LoginCredentials, type AuthError, type ConsentStatus } from '../../interfaces/Auth';
+import { useAuth } from './AuthContext';
 
 interface LoginFormProps {
   onSuccess?: () => void;
@@ -14,6 +15,7 @@ interface LoginFormProps {
 export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { checkAuth } = useAuth();
   
   // Form state
   const [formData, setFormData] = useState<LoginCredentials>({
@@ -93,6 +95,9 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
     
     try {
       const response = await authService.login(formData);
+      
+      // Update authentication state in context
+      await checkAuth();
       
       // Success callback
       onSuccess?.();
