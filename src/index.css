@@ -452,7 +452,7 @@ h1, h2, h3, h4, h5, h6 {
   input[type="number"],
   textarea {
     font-size: 16px; /* Prevent iOS zoom */
-    border-radius: 0; /* Prevent iOS styling */
+    border-radius: 12px; /* Maintain rounded edges on mobile */
     -webkit-appearance: none; /* Remove iOS styling */
     background-color: white; /* Ensure consistent background */
   }

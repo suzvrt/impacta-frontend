@@ -13,13 +13,13 @@ export const mobileStyles = {
 };
 
 export const designSystem = {
-    // Cards - Enhanced with glassmorphism and better divino-blue integration
+    // Cards - Clean white backgrounds for consistent design language
     card: {
       base: 'rounded-lg border transition-all duration-200',
-      interactive: 'cursor-pointer hover:shadow-lg hover:scale-[1.02] transform transition-all duration-200',
+      interactive: 'bg-white border-gray-200 shadow-sm hover:shadow-md cursor-pointer hover:shadow-lg hover:scale-[1.02] transform transition-all duration-200',
       elevated: 'shadow-lg hover:shadow-xl transition-shadow duration-200',
-      glass: 'backdrop-blur-sm bg-white/80 border-white/20 shadow-lg',
-      darkGlass: 'backdrop-blur-sm bg-navy/80 border-navy-light/20 shadow-lg',
+      glass: 'bg-white border-gray-200 shadow-lg',
+      darkGlass: 'bg-white border-gray-200 shadow-lg',
       padding: {
         sm: 'p-4',
         md: 'p-6',
@@ -27,19 +27,19 @@ export const designSystem = {
       },
       variants: {
         default: 'bg-white border-gray-200 shadow-sm hover:shadow-md',
-        accent: 'bg-divino-cyan/5 border-divino-cyan/20 shadow-sm hover:shadow-md',
-        subtle: 'bg-gray-50 border-gray-100 shadow-sm hover:shadow-md',
-        divino: 'bg-gradient-to-br from-divino-blue/5 to-divino-cyan/5 border-divino-blue/20 shadow-sm hover:shadow-md',
-        navy: 'bg-navy/5 border-navy/20 shadow-sm hover:shadow-md',
-        success: 'bg-green-50 border-green-200 shadow-sm hover:shadow-md',
-        warning: 'bg-yellow-50 border-yellow-200 shadow-sm hover:shadow-md',
-        danger: 'bg-red-50 border-red-200 shadow-sm hover:shadow-md',
-        info: 'bg-blue-50 border-blue-200 shadow-sm hover:shadow-md',
-        dark: 'bg-gray-900 border-gray-700 text-white shadow-sm hover:shadow-md',
+        accent: 'bg-white border-divino-cyan/20 shadow-sm hover:shadow-md',
+        subtle: 'bg-white border-gray-100 shadow-sm hover:shadow-md',
+        divino: 'bg-white border-divino-blue/20 shadow-sm hover:shadow-md',
+        navy: 'bg-white border-navy/20 shadow-sm hover:shadow-md',
+        success: 'bg-white border-green-200 shadow-sm hover:shadow-md',
+        warning: 'bg-white border-yellow-200 shadow-sm hover:shadow-md',
+        danger: 'bg-white border-red-200 shadow-sm hover:shadow-md',
+        info: 'bg-white border-blue-200 shadow-sm hover:shadow-md',
+        dark: 'bg-white border-gray-700 text-gray-900 shadow-sm hover:shadow-md',
         light: 'bg-white border-gray-100 shadow-sm hover:shadow-md',
         interactive: 'hover:bg-gray-50 hover:border-gray-300 cursor-pointer',
-        stats: 'bg-gradient-to-br from-white to-gray-50 border-gray-200 shadow-sm hover:shadow-md',
-        hero: 'bg-gradient-to-br from-divino-blue/10 to-divino-cyan/10 border-divino-blue/30 shadow-lg hover:shadow-xl',
+        stats: 'bg-white border-gray-200 shadow-sm hover:shadow-md',
+        hero: 'bg-white border-divino-blue/30 shadow-lg hover:shadow-xl',
         feature: 'bg-white border-gray-200 shadow-md hover:shadow-lg hover:border-divino-blue/30 transition-all duration-300',
       },
     },
