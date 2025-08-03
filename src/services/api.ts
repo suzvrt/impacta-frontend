@@ -11,15 +11,13 @@ export const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  withCredentials: true, // Include cookies in all requests
 });
 
-// Request interceptor to add auth token
+// Request interceptor - tokens are now handled via HttpOnly cookies
 api.interceptors.request.use(
   (config) => {
-    const token = tokenManager.getToken(); // Use consistent token management
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+    // Cookies are included automatically due to withCredentials: true
     return config;
   },
   (error) => Promise.reject(error)
@@ -34,29 +32,17 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
       
-      const refreshToken = tokenManager.getRefreshToken();
-      if (refreshToken) {
-        try {
-          // Try to refresh token using the auth service
-          const { accessToken, refreshToken: newRefreshToken } = await authService.refreshToken();
-          tokenManager.setToken(accessToken);
-          tokenManager.setRefreshToken(newRefreshToken);
-          
-          // Retry the original request with new token
-          if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-          }
-          return api(originalRequest);
-        } catch (refreshError) {
-          // Refresh failed, remove tokens and redirect to login
-          tokenManager.removeTokens();
-          window.location.href = '/login';
-          return Promise.reject(refreshError);
-        }
-      } else {
-        // No refresh token, remove tokens and redirect to login
+      try {
+        // Try to refresh token using HttpOnly cookies
+        await authService.refreshToken();
+        
+        // Retry the original request (cookies will be sent automatically)
+        return api(originalRequest);
+      } catch (refreshError) {
+        // Refresh failed, clear user data and redirect to login
         tokenManager.removeTokens();
         window.location.href = '/login';
+        return Promise.reject(refreshError);
       }
     }
     

@@ -37,7 +37,13 @@ export const Button: React.FC<ButtonProps> = ({
                       size === 'large' ? designSystem.button.large : '';
     const disabledStyles = disabled ? 'opacity-50 cursor-not-allowed' : '';
     
-    return `${variantStyles} ${sizeStyles} ${disabledStyles}`;
+    // Remove text-center when icon is present to allow proper flex alignment
+    const baseStyles = `${variantStyles} ${sizeStyles} ${disabledStyles}`;
+    if (icon) {
+      return baseStyles.replace('text-center', '');
+    }
+    
+    return baseStyles;
   };
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -54,8 +60,8 @@ export const Button: React.FC<ButtonProps> = ({
   const renderContent = () => {
     if (loading) {
       return (
-        <div className="flex items-center justify-center">
-          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+        <div className="flex items-center justify-center gap-2">
+          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
           {children}
         </div>
       );
@@ -63,8 +69,8 @@ export const Button: React.FC<ButtonProps> = ({
 
     if (icon && iconPosition === 'left') {
       return (
-        <div className="flex items-center justify-center">
-          <span className="mr-2">{icon}</span>
+        <div className="flex items-center justify-center gap-2">
+          <span className="flex-shrink-0">{icon}</span>
           {children}
         </div>
       );
@@ -72,9 +78,9 @@ export const Button: React.FC<ButtonProps> = ({
 
     if (icon && iconPosition === 'right') {
       return (
-        <div className="flex items-center justify-center">
+        <div className="flex items-center justify-center gap-2">
           {children}
-          <span className="ml-2">{icon}</span>
+          <span className="flex-shrink-0">{icon}</span>
         </div>
       );
     }

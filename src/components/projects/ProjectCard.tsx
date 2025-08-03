@@ -12,6 +12,7 @@ import { messages } from '../../i18n/messages';
 import { designSystem } from '../../styles/components';
 import { formatCurrency, formatNumber } from '../../utils/formatters';
 import { calculateTemporaryImpactScore } from '../../utils/impactScore';
+import { getImpactAreaLabel } from '../../utils/labels';
 
 interface ProjectCardProps {
   project: ProjectWithLegacy;
@@ -28,8 +29,7 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
   
   // Helper function to format impact area for display
   const formatImpactArea = (area: string) => {
-    return messages.projectDetails.impactAreas[area as keyof typeof messages.projectDetails.impactAreas] || 
-           area.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    return getImpactAreaLabel(area);
   };
 
   // Helper function to get status color

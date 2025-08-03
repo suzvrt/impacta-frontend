@@ -7,6 +7,17 @@ import { Card } from '../../ui/Card';
 import { designSystem } from '../../../styles/components';
 import { FieldError } from './FieldError';
 import { type DocumentStepProps, DOCUMENT_TYPES } from './types';
+import { 
+  DocumentIcon, 
+  TableCellsIcon, 
+  PresentationChartBarIcon, 
+  PhotoIcon, 
+  ArchiveBoxIcon, 
+  Cog6ToothIcon, 
+  CalendarIcon, 
+  ChartBarIcon, 
+  ExclamationTriangleIcon 
+} from '@heroicons/react/24/outline';
 
 interface DocumentPreview {
   file: File;
@@ -17,7 +28,7 @@ interface DocumentPreview {
   is_public: boolean;
   version: string;
   sizeFormatted: string;
-  icon: string;
+  icon: React.ReactNode;
 }
 
 export const DocumentStep: React.FC<DocumentStepProps> = ({
@@ -72,19 +83,31 @@ export const DocumentStep: React.FC<DocumentStepProps> = ({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   }
 
-  function getFileIcon(docType: string, mimeType?: string): string {
-    // Return emoji icons based on document type or mime type
-    if (mimeType?.includes('pdf') || docType === 'project_proposal') return '📄';
-      if (mimeType?.includes('word') || docType === 'legal_document') return '📄';
-  if (mimeType?.includes('excel') || mimeType?.includes('sheet') || docType === 'budget_spreadsheet') return '📈';
-  if (mimeType?.includes('powerpoint') || mimeType?.includes('presentation')) return '📋';
-  if (mimeType?.includes('image')) return '🖼';
-    if (mimeType?.includes('zip') || mimeType?.includes('rar')) return '📦';
-    if (docType === 'technical_specification') return '⚙';
-    if (docType === 'timeline_chart') return '📅';
-      if (docType === 'impact_assessment') return '📈';
-  if (docType === 'risk_analysis') return '⚠';
-    return '📄';
+  function getFileIcon(docType: string, mimeType?: string): React.ReactNode {
+    // Return Heroicons based on document type or mime type
+    const iconClass = "w-5 h-5";
+    
+    if (mimeType?.includes('pdf') || docType === 'project_proposal') 
+      return <DocumentIcon className={iconClass} />;
+    if (mimeType?.includes('word') || docType === 'legal_document') 
+      return <DocumentIcon className={iconClass} />;
+    if (mimeType?.includes('excel') || mimeType?.includes('sheet') || docType === 'budget_spreadsheet') 
+      return <TableCellsIcon className={iconClass} />;
+    if (mimeType?.includes('powerpoint') || mimeType?.includes('presentation')) 
+      return <PresentationChartBarIcon className={iconClass} />;
+    if (mimeType?.includes('image')) 
+      return <PhotoIcon className={iconClass} />;
+    if (mimeType?.includes('zip') || mimeType?.includes('rar')) 
+      return <ArchiveBoxIcon className={iconClass} />;
+    if (docType === 'technical_specification') 
+      return <Cog6ToothIcon className={iconClass} />;
+    if (docType === 'timeline_chart') 
+      return <CalendarIcon className={iconClass} />;
+    if (docType === 'impact_assessment') 
+      return <ChartBarIcon className={iconClass} />;
+    if (docType === 'risk_analysis') 
+      return <ExclamationTriangleIcon className={iconClass} />;
+    return <DocumentIcon className={iconClass} />;
   }
 
   function getFileTypeLabel(mimeType: string): string {
@@ -358,9 +381,9 @@ export const DocumentStep: React.FC<DocumentStepProps> = ({
               <Card key={document.id} className="p-4">
                 {/* Document Header */}
                 <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center space-x-3">
-                    <div className="text-2xl">{document.icon}</div>
-                    <div>
+                                  <div className="flex items-center space-x-3">
+                  <div className="text-navy-600">{document.icon}</div>
+                  <div>
                       <h5 className="font-medium text-gray-900">{document.file.name}</h5>
                       <p className="text-sm text-gray-500">
                         {getFileTypeLabel(document.file.type)} • {document.sizeFormatted}

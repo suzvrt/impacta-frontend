@@ -1,6 +1,12 @@
 import { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { Button } from '../ui';
+import { 
+  ClipboardDocumentListIcon, 
+  TagIcon, 
+  GlobeAltIcon, 
+  LinkIcon 
+} from '@heroicons/react/24/outline';
+import { Portal } from '../common';
+import { Button } from '../ui/Button';
 import { SDGIcon } from '../sdg/SDGIcon';
 import { getSDGDetail, getRelatedSDGs } from '../../data/sdgDetails';
 
@@ -51,10 +57,10 @@ export const SDGInfoModal = ({ isOpen, sdg, onClose, onSdgChange }: SDGInfoModal
   };
 
   const tabs = [
-    { id: 'overview' as TabType, label: 'Visão Geral', shortLabel: 'Geral', icon: '📋' },
-    { id: 'targets' as TabType, label: 'Metas', shortLabel: 'Metas', icon: '🎯' },
-    { id: 'context' as TabType, label: 'Contexto', shortLabel: 'Contexto', icon: '🌍' },
-    { id: 'related' as TabType, label: 'ODSs Relacionados', shortLabel: 'Relacionados', icon: '🔗' }
+    { id: 'overview' as TabType, label: 'Visão Geral', shortLabel: 'Geral', icon: <ClipboardDocumentListIcon className="w-5 h-5" /> },
+    { id: 'targets' as TabType, label: 'Metas', shortLabel: 'Metas', icon: <TagIcon className="w-5 h-5" /> },
+    { id: 'context' as TabType, label: 'Contexto', shortLabel: 'Contexto', icon: <GlobeAltIcon className="w-5 h-5" /> },
+    { id: 'related' as TabType, label: 'ODSs Relacionados', shortLabel: 'Relacionados', icon: <LinkIcon className="w-5 h-5" /> }
   ];
 
   const renderTabContent = () => {
@@ -113,7 +119,8 @@ export const SDGInfoModal = ({ isOpen, sdg, onClose, onSdgChange }: SDGInfoModal
           <div className="space-y-6">
             <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
               <h3 className="text-xl font-bold text-blue-900 mb-4 flex items-center gap-2">
-                🎯 Metas Específicas
+                <TagIcon className="w-6 h-6" />
+                Metas Específicas
               </h3>
               <p className="text-blue-800 text-base leading-relaxed">
                 Este ODS possui metas específicas que devem ser alcançadas até 2030.
@@ -269,86 +276,87 @@ export const SDGInfoModal = ({ isOpen, sdg, onClose, onSdgChange }: SDGInfoModal
     }
   };
 
-  return createPortal(
-    <div className="fixed inset-0 z-[9999] bg-navy/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
-      {/* Mobile-first Modal Content */}
-      <div className="relative bg-white w-full h-full sm:h-auto sm:max-w-4xl sm:max-h-[90vh] sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-        {/* Enhanced Header */}
-        <div className="flex-shrink-0 bg-white border-b border-gray-200 px-4 sm:px-6 py-4 sm:py-6">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-4 flex-1 min-w-0">
-              <SDGIcon sdg={sdg} size="lg" className="flex-shrink-0" />
-              <div className="flex-1 min-w-0">
-                <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-navy mb-2 leading-tight">
-                  ODS {sdg}: {sdgDetail.title}
-                </h2>
-                <p className="text-navy/70 text-sm sm:text-base md:text-lg leading-relaxed">
-                  {sdgDetail.description}
-                </p>
+  return (
+    <Portal>
+      <div className="fixed inset-0 z-[9999] bg-navy/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+        {/* Mobile-first Modal Content */}
+        <div className="relative bg-white w-full h-full sm:h-auto sm:max-w-4xl sm:max-h-[90vh] sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+          {/* Enhanced Header */}
+          <div className="flex-shrink-0 bg-white border-b border-gray-200 px-4 sm:px-6 py-4 sm:py-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-4 flex-1 min-w-0">
+                <SDGIcon sdg={sdg} size="lg" className="flex-shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-navy mb-2 leading-tight">
+                    ODS {sdg}: {sdgDetail.title}
+                  </h2>
+                  <p className="text-navy/70 text-sm sm:text-base md:text-lg leading-relaxed">
+                    {sdgDetail.description}
+                  </p>
+                </div>
               </div>
-            </div>
-            <button
-              onClick={onClose}
-              className="flex-shrink-0 p-3 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-colors touch-manipulation"
-              aria-label="Fechar modal"
-            >
-              <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        {/* Enhanced Tab Navigation */}
-        <div className="flex-shrink-0 bg-gray-50 border-b border-gray-200 px-4 sm:px-6 py-3">
-          <nav className="flex gap-1 overflow-x-auto scrollbar-hide">
-            {tabs.map((tab) => (
               <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`
-                  flex-shrink-0 flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 whitespace-nowrap touch-manipulation min-h-[48px]
-                  ${activeTab === tab.id
-                    ? 'bg-white text-navy shadow-sm border border-gray-200'
-                    : 'text-gray-600 hover:text-navy hover:bg-white/70'
-                  }
-                `}
+                onClick={onClose}
+                className="flex-shrink-0 p-3 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-colors touch-manipulation"
+                aria-label="Fechar modal"
               >
-                <span className="text-base">{tab.icon}</span>
-                <span className="hidden xs:inline">{tab.label}</span>
-                <span className="xs:hidden">{tab.shortLabel}</span>
+                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
               </button>
-            ))}
-          </nav>
-        </div>
-
-        {/* Enhanced Content Area */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="px-4 sm:px-6 py-6">
-            {renderTabContent()}
-          </div>
-        </div>
-
-        {/* Enhanced Footer */}
-        <div className="flex-shrink-0 bg-gray-50 border-t border-gray-200 px-4 sm:px-6 py-4">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-              </svg>
-              <span>Fonte: Agenda 2030 - Nações Unidas</span>
             </div>
-            <Button
-              variant="primary"
-              onClick={onClose}
-              className="w-full sm:w-auto px-8 min-h-[48px]"
-            >
-              Fechar
-            </Button>
+          </div>
+
+          {/* Enhanced Tab Navigation */}
+          <div className="flex-shrink-0 bg-gray-50 border-b border-gray-200 px-4 sm:px-6 py-3">
+            <nav className="flex gap-1 overflow-x-auto scrollbar-hide">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`
+                    flex-shrink-0 flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 whitespace-nowrap touch-manipulation min-h-[48px]
+                    ${activeTab === tab.id
+                      ? 'bg-white text-navy shadow-sm border border-gray-200'
+                      : 'text-gray-600 hover:text-navy hover:bg-white/70'
+                    }
+                  `}
+                >
+                  <span className="text-base">{tab.icon}</span>
+                  <span className="hidden xs:inline">{tab.label}</span>
+                  <span className="xs:hidden">{tab.shortLabel}</span>
+                </button>
+              ))}
+            </nav>
+          </div>
+
+          {/* Enhanced Content Area */}
+          <div className="flex-1 overflow-y-auto">
+            <div className="px-4 sm:px-6 py-6">
+              {renderTabContent()}
+            </div>
+          </div>
+
+          {/* Enhanced Footer */}
+          <div className="flex-shrink-0 bg-gray-50 border-t border-gray-200 px-4 sm:px-6 py-4">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-2 text-sm text-gray-600">
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                </svg>
+                <span>Fonte: Agenda 2030 - Nações Unidas</span>
+              </div>
+              <Button
+                variant="primary"
+                onClick={onClose}
+                className="w-full sm:w-auto px-8 min-h-[48px]"
+              >
+                Fechar
+              </Button>
+            </div>
           </div>
         </div>
       </div>
-    </div>,
-    document.body
+    </Portal>
   );
 }; 

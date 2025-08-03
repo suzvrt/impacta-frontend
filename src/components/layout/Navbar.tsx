@@ -1,37 +1,26 @@
 import { Link, useNavigate } from "react-router-dom";
 import { messages } from "../../i18n/messages";
 import { useState, useEffect } from "react";
-import { authService, tokenManager } from "../../services/authApi";
-import { ROLE_CONFIGS, type User } from "../../interfaces/Auth";
+import { ROLE_CONFIGS } from "../../interfaces/Auth";
 import { useModerationStats } from "../../hooks/useModerationStats";
 import { designSystem, mobileStyles } from "../../styles/components";
 import { PreloadWrapper } from "../common/PreloadWrapper";
+import { useAuth } from "../auth";
 
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const { stats } = useModerationStats();
+  const { user, isAuthenticated, logout } = useAuth();
 
-  // Check authentication status on component mount and window focus
+  // Check auth when window regains focus (in case user logged out in another tab)
   useEffect(() => {
-    const checkAuthStatus = () => {
-      const authenticated = authService.isAuthenticated();
-      const userData = tokenManager.getUserData();
-      
-      setIsAuthenticated(authenticated);
-      setUser(userData);
+    const handleFocus = () => {
+      // The AuthContext will handle the authentication check
     };
-
-    checkAuthStatus();
-
-    // Check auth when window regains focus (in case user logged out in another tab)
-    const handleFocus = () => checkAuthStatus();
     window.addEventListener('focus', handleFocus);
-
     return () => window.removeEventListener('focus', handleFocus);
   }, []);
 
@@ -51,11 +40,11 @@ export const Navbar = () => {
       const button = document.getElementById('menu-button');
       const profileMenu = document.getElementById('profile-menu');
       const profileButton = document.getElementById('profile-button');
-      
+
       if (menu && button && !menu.contains(event.target as Node) && !button.contains(event.target as Node)) {
         setIsMenuOpen(false);
       }
-      
+
       if (profileMenu && profileButton && !profileMenu.contains(event.target as Node) && !profileButton.contains(event.target as Node)) {
         setIsProfileMenuOpen(false);
       }
@@ -79,10 +68,8 @@ export const Navbar = () => {
     }
   }, [isMenuOpen]);
 
-  const handleLogout = () => {
-    tokenManager.removeTokens();
-    setIsAuthenticated(false);
-    setUser(null);
+  const handleLogout = async () => {
+    await logout();
     setIsMenuOpen(false);
     setIsProfileMenuOpen(false);
     navigate('/login');
@@ -112,14 +99,13 @@ export const Navbar = () => {
 
   return (
     <>
-      <nav className={`fixed w-full top-0 z-40 transition-all duration-300 ${
-        isScrolled ? 'bg-white/95 backdrop-blur-lg shadow-sm' : 'bg-transparent'
-      }`}>
+      <nav className={`fixed w-full top-0 z-40 transition-all duration-300 ${isScrolled ? 'bg-white/95 backdrop-blur-lg shadow-sm' : 'bg-transparent'
+        }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
             <div className="flex items-center">
-              <a 
-                href="/" 
+              <a
+                href="/"
                 className="flex items-center gap-1.5 sm:gap-2"
                 onClick={() => setIsMenuOpen(false)}
               >
@@ -131,7 +117,7 @@ export const Navbar = () => {
                 </span>
               </a>
             </div>
-            
+
             {/* Desktop Navigation */}
             <div className="hidden sm:flex items-center gap-8">
               <PreloadWrapper preloadComponents={['ProjectsMarketplace', 'ProjectDetails']}>
@@ -142,7 +128,7 @@ export const Navbar = () => {
                   {messages.navbar.projects}
                 </Link>
               </PreloadWrapper>
-              
+
               <PreloadWrapper preloadComponents={['CompanyProfile']}>
                 <Link
                   to="/companies"
@@ -151,7 +137,7 @@ export const Navbar = () => {
                   Empresas
                 </Link>
               </PreloadWrapper>
-              
+
               {isAuthenticated && user ? (
                 <>
                   {/* Role-specific navigation */}
@@ -165,7 +151,7 @@ export const Navbar = () => {
                       </Link>
                     </PreloadWrapper>
                   )}
-                  
+
                   {user.role === 'investor_company' && (
                     <PreloadWrapper preloadComponents={['InvestorDashboard', 'ProjectsMarketplace']}>
                       <Link
@@ -176,7 +162,7 @@ export const Navbar = () => {
                       </Link>
                     </PreloadWrapper>
                   )}
-                  
+
                   {(user.role === 'admin' || user.role === 'super_admin') && (
                     <>
                       <Link
@@ -211,9 +197,9 @@ export const Navbar = () => {
                       </Link>
                     </PreloadWrapper>
                   )}
-                  
+
                   <div className="h-4 w-px bg-gray-200" />
-                  
+
                   {/* User Profile Dropdown */}
                   <div className="relative">
                     <button
@@ -223,8 +209,8 @@ export const Navbar = () => {
                     >
                       <div className={`w-8 h-8 rounded-full bg-navy flex items-center justify-center text-white font-medium text-sm ${designSystem.microInteractions.iconScale}`}>
                         {user.profileImage ? (
-                          <img 
-                            src={user.profileImage} 
+                          <img
+                            src={user.profileImage}
                             alt={user.name}
                             className="w-8 h-8 rounded-full object-cover"
                           />
@@ -240,10 +226,10 @@ export const Navbar = () => {
                         <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
                       </svg>
                     </button>
-                    
+
                     {/* Profile Dropdown Menu */}
                     {isProfileMenuOpen && (
-                      <div 
+                      <div
                         id="profile-menu"
                         className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 divide-y divide-gray-100 z-50"
                       >
@@ -328,22 +314,19 @@ export const Navbar = () => {
             >
               <div className="w-6 h-6 relative flex items-center justify-center">
                 {/* Top line */}
-                <div 
-                  className={`absolute w-5 h-0.5 bg-navy transition-all duration-300 ease-in-out transform ${
-                    isMenuOpen ? 'rotate-45 translate-y-0' : '-translate-y-1.5'
-                  }`} 
+                <div
+                  className={`absolute w-5 h-0.5 bg-navy transition-all duration-300 ease-in-out transform ${isMenuOpen ? 'rotate-45 translate-y-0' : '-translate-y-1.5'
+                    }`}
                 />
                 {/* Middle line */}
-                <div 
-                  className={`absolute w-5 h-0.5 bg-navy transition-all duration-300 ease-in-out ${
-                    isMenuOpen ? 'opacity-0 scale-0' : 'opacity-100 scale-100'
-                  }`} 
+                <div
+                  className={`absolute w-5 h-0.5 bg-navy transition-all duration-300 ease-in-out ${isMenuOpen ? 'opacity-0 scale-0' : 'opacity-100 scale-100'
+                    }`}
                 />
                 {/* Bottom line */}
-                <div 
-                  className={`absolute w-5 h-0.5 bg-navy transition-all duration-300 ease-in-out transform ${
-                    isMenuOpen ? '-rotate-45 translate-y-0' : 'translate-y-1.5'
-                  }`} 
+                <div
+                  className={`absolute w-5 h-0.5 bg-navy transition-all duration-300 ease-in-out transform ${isMenuOpen ? '-rotate-45 translate-y-0' : 'translate-y-1.5'
+                    }`}
                 />
               </div>
             </button>
@@ -353,17 +336,15 @@ export const Navbar = () => {
 
       {/* Mobile Menu Overlay */}
       <div
-        className={`fixed inset-0 bg-gray-800/50 backdrop-blur-sm transition-opacity duration-500 ease-out sm:hidden z-50 ${
-          isMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
+        className={`fixed inset-0 bg-gray-800/50 backdrop-blur-sm transition-opacity duration-500 ease-out sm:hidden z-50 ${isMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
         onClick={() => setIsMenuOpen(false)}
       />
 
-            {/* Mobile Menu */}
+      {/* Mobile Menu */}
       <div
-        className={`fixed inset-y-0 right-0 w-80 max-w-[80vw] bg-white shadow-xl sm:hidden z-50 transform transition-transform duration-300 ease-in-out ${
-          isMenuOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
+        className={`fixed inset-y-0 right-0 w-80 max-w-[80vw] bg-white shadow-xl sm:hidden z-50 transform transition-transform duration-300 ease-in-out ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
       >
         <div className="h-full overflow-y-auto">
           {/* Mobile Menu Header */}
@@ -386,7 +367,7 @@ export const Navbar = () => {
               </svg>
             </button>
           </div>
-          
+
           <div className="px-6 py-8 space-y-6">
             {isAuthenticated && user && (
               <>
@@ -394,8 +375,8 @@ export const Navbar = () => {
                 <div className="flex items-center gap-3 pb-6 border-b border-gray-100">
                   <div className="w-10 h-10 rounded-full bg-navy flex items-center justify-center text-white font-medium">
                     {user.profileImage ? (
-                      <img 
-                        src={user.profileImage} 
+                      <img
+                        src={user.profileImage}
                         alt={user.name}
                         className="w-10 h-10 rounded-full object-cover"
                       />
@@ -410,7 +391,7 @@ export const Navbar = () => {
                 </div>
               </>
             )}
-            
+
             {isAuthenticated && user && (
               <Link
                 to="/projects"
@@ -420,7 +401,7 @@ export const Navbar = () => {
                 {messages.navbar.projects}
               </Link>
             )}
-            
+
             {isAuthenticated && user ? (
               <>
                 {/* Role-specific mobile navigation */}
@@ -433,7 +414,7 @@ export const Navbar = () => {
                     {messages.navbar.beneficiaryCompany}
                   </Link>
                 )}
-                
+
                 {user.role === 'investor_company' && (
                   <Link
                     to="/investor/dashboard"
@@ -443,7 +424,7 @@ export const Navbar = () => {
                     {messages.navbar.investorCompany}
                   </Link>
                 )}
-                
+
                 {(user.role === 'admin' || user.role === 'super_admin') && (
                   <>
                     <Link
@@ -470,7 +451,7 @@ export const Navbar = () => {
                     </Link>
                   </>
                 )}
-                
+
                 <Link
                   to="/profile"
                   className={`block text-lg text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.touchOptimization.touchLarge} ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.listItemHover} rounded-lg px-3 py-2`}
@@ -478,7 +459,7 @@ export const Navbar = () => {
                 >
                   Perfil
                 </Link>
-                
+
                 <Link
                   to="/settings"
                   className={`block text-lg text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.touchOptimization.touchLarge} ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.listItemHover} rounded-lg px-3 py-2`}
@@ -486,9 +467,9 @@ export const Navbar = () => {
                 >
                   Configurações
                 </Link>
-                
+
                 <div className="h-px bg-gray-100 my-6" />
-                
+
                 {user.role === 'company' && (
                   <Link
                     to="/project-registration"
@@ -498,7 +479,7 @@ export const Navbar = () => {
                     {messages.navbar.startProject}
                   </Link>
                 )}
-                
+
                 <button
                   onClick={handleLogout}
                   className={`block w-full text-center ${designSystem.touchOptimization.buttonTouchLarge} rounded-xl bg-red-50 text-red-700 font-medium hover:bg-red-100 transition-all duration-200 ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick} ${designSystem.microInteractions.focusVisible}`}

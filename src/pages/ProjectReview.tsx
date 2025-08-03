@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { HomeIcon } from '@heroicons/react/24/outline';
 import { PageLayout } from '../components/ui/PageLayout';
 import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
@@ -15,13 +16,6 @@ import {
   UpdatePriorityData
 } from '../services/moderationApi';
 import { designSystem } from '../styles/components';
-
-// Home Icon Component
-const HomeIcon = () => (
-  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-  </svg>
-);
 
 // Modal Components
 const ApprovalModal = ({ 
@@ -519,7 +513,7 @@ export const ProjectReview = () => {
               onClick={() => navigate('/')}
               className="flex items-center space-x-2"
             >
-              <HomeIcon />
+              <HomeIcon className="w-5 h-5" />
               <span>Página Inicial</span>
             </Button>
             {/* Back to Queue */}

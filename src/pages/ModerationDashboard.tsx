@@ -1,55 +1,22 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { 
+  ClockIcon, 
+  CheckIcon, 
+  HomeIcon,
+  XMarkIcon,
+  ExclamationTriangleIcon,
+  ChartBarIcon,
+  UsersIcon
+} from '@heroicons/react/24/outline';
 import { PageLayout } from '../components/ui/PageLayout';
 import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
+import { Icon } from '../components/ui/Icon';
 import { designSystem } from '../styles/components';
 import { messages } from '../i18n/messages';
 import { moderationApi, ModerationStats, ModeratorWorkload } from '../services/moderationApi';
 import { PageLoader } from '../components/common/PageLoader';
-
-// Icons (you can replace with actual icon library)
-const ClockIcon = () => (
-  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-  </svg>
-);
-
-const UsersIcon = () => (
-  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-  </svg>
-);
-
-const CheckIcon = () => (
-  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-  </svg>
-);
-
-const XIcon = () => (
-  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-  </svg>
-);
-
-const ExclamationIcon = () => (
-  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 15.5c-.77.833.192 2.5 1.732 2.5z" />
-  </svg>
-);
-
-const TrendingUpIcon = () => (
-  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-  </svg>
-);
-
-const HomeIcon = () => (
-  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-  </svg>
-);
 
 interface StatCardProps {
   title: string;
@@ -60,20 +27,20 @@ interface StatCardProps {
 }
 
 const StatCard = ({ title, value, icon, color, description }: StatCardProps) => {
-  const colorClasses = {
-    blue: 'bg-blue-100 text-blue-600',
-    green: 'bg-green-100 text-green-600',
-    red: 'bg-red-100 text-red-600',
-    yellow: 'bg-amber-100 text-amber-600',
-    purple: 'bg-purple-100 text-purple-600',
-    orange: 'bg-orange-100 text-orange-600'
+  const colorMap = {
+    blue: 'info' as const,
+    green: 'success' as const,
+    red: 'danger' as const,
+    yellow: 'warning' as const,
+    purple: 'divino' as const,
+    orange: 'warning' as const
   };
 
   return (
     <div className={designSystem.dashboard.statCard}>
-      <div className={`${designSystem.dashboard.statIcon} ${colorClasses[color]}`}>
+      <Icon size="xl" variant={colorMap[color]} ariaLabel={title}>
         {icon}
-      </div>
+      </Icon>
       <div className={designSystem.dashboard.statValue}>
         {value}
       </div>
@@ -168,7 +135,7 @@ export const ModerationDashboard = () => {
               onClick={() => navigate('/')}
               className="flex items-center space-x-2"
             >
-              <HomeIcon />
+              <HomeIcon className="w-5 h-5" />
               <span>Página Inicial</span>
             </Button>
           </div>
@@ -190,28 +157,28 @@ export const ModerationDashboard = () => {
             <StatCard
               title={messages.moderation.dashboard.stats.totalPending}
               value={stats.totalPending}
-              icon={<ClockIcon />}
+              icon={<ClockIcon className="w-full h-full" />}
               color="blue"
               description="Aguardando atribuição"
             />
             <StatCard
               title={messages.moderation.dashboard.stats.underReview}
               value={stats.totalUnderReview}
-              icon={<UsersIcon />}
+              icon={<UsersIcon className="w-full h-full" />}
               color="yellow"
               description="Em processo de revisão"
             />
             <StatCard
               title={messages.moderation.dashboard.stats.approved}
               value={stats.totalApproved}
-              icon={<CheckIcon />}
+              icon={<CheckIcon className="w-full h-full" />}
               color="green"
               description="Últimos 30 dias"
             />
             <StatCard
               title={messages.moderation.dashboard.stats.rejected}
               value={stats.totalRejected}
-              icon={<XIcon />}
+              icon={<XMarkIcon className="w-full h-full" />}
               color="red"
               description="Últimos 30 dias"
             />
@@ -221,7 +188,7 @@ export const ModerationDashboard = () => {
               <StatCard
                 title="Projetos em Atraso"
                 value={stats.overdueProjects}
-                icon={<ExclamationIcon />}
+                icon={<ExclamationTriangleIcon className="w-full h-full" />}
                 color="orange"
                 description="Passaram do prazo de revisão"
               />
@@ -231,7 +198,7 @@ export const ModerationDashboard = () => {
               <StatCard
                 title="Tempo Médio de Revisão"
                 value={formatHours(stats.avgReviewTimeHours)}
-                icon={<TrendingUpIcon />}
+                icon={<ChartBarIcon className="w-full h-full" />}
                 color="purple"
                 description="Últimos 30 dias"
               />

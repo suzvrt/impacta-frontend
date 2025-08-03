@@ -18,10 +18,12 @@ import { SDGInfoModal } from '../components/modals/SDGInfoModal';
 import { ProjectImagePlaceholder } from '../components/projects/ProjectImagePlaceholder';
 import { VideoCard } from '../components/projects/VideoCard';
 import { DocumentCard } from '../components/projects/DocumentCard';
+import { ProjectReport } from '../components/projects/ProjectReport';
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
 import { formatCurrency, formatNumber } from '../utils/formatters';
 import { calculateTemporaryImpactScore, getImpactScoreLabel } from '../utils/impactScore';
+import { getImpactAreaLabel } from '../utils/labels';
 import { tokenManager } from '../services/authApi';
 
 export const ProjectDetails = () => {
@@ -36,6 +38,9 @@ export const ProjectDetails = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [reportLoading, setReportLoading] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
+  const [reportData, setReportData] = useState<any>(null);
+  const [showReport, setShowReport] = useState(false);
+
 
   // Calculate temporary impact score for testing
   const impactScore = project ? calculateTemporaryImpactScore(project) : 0;
@@ -77,8 +82,7 @@ export const ProjectDetails = () => {
 
   // Helper functions
   const formatImpactArea = (area: string) => {
-    return messages.projectDetails.impactAreas[area as keyof typeof messages.projectDetails.impactAreas] ||
-      area.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    return getImpactAreaLabel(area);
   };
 
   const formatDisbursementMethod = (method: string) => {
@@ -204,11 +208,13 @@ export const ProjectDetails = () => {
                 onClick={handleEditProject}
                 variant="secondary"
                 size="small"
-                className="flex items-center gap-2"
+                icon={
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                }
+                iconPosition="left"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                </svg>
                 Editar
               </Button>
             )}
@@ -548,6 +554,44 @@ export const ProjectDetails = () => {
           </Button>
         </div>
 
+        {/* Project Management Actions - Only for admins and beneficiaries */}
+        {(currentUser?.role === 'admin' || currentUser?.role === 'super_admin' || 
+          (currentUser?.role === 'company' && project?.beneficiaryCompanyId === currentUser.companyId)) && (
+          <div className="mt-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">
+              Gerenciamento do Projeto
+            </h3>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link to={`/projects/${project?.id}/tracking`}>
+                <Button variant="secondary" size="large" className="flex-1 sm:flex-none">
+                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                  Acompanhamento
+                </Button>
+              </Link>
+              <Link to={`/projects/${project?.id}/investments`}>
+                <Button variant="secondary" size="large" className="flex-1 sm:flex-none">
+                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                  </svg>
+                  Investimentos
+                </Button>
+              </Link>
+              {canEditProject() && (
+                <Link to={`/projects/${project?.id}/edit`}>
+                  <Button variant="secondary" size="large" className="flex-1 sm:flex-none">
+                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    Editar Projeto
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Admin Report Generation Button - Only for admins when project is completed */}
         {currentUser && 
          (currentUser.role === 'admin' || currentUser.role === 'super_admin') && 
@@ -569,65 +613,75 @@ export const ProjectDetails = () => {
                 </p>
               </div>
               
-              <Button
-                onClick={async () => {
-                  try {
-                    setReportLoading(true);
-                    setReportError(null);
-                    
-                    const report = await projectApi.generateReport(project.id);
-                    
-                    // Handle successful report generation
-                    console.log('Report generated successfully:', report);
-                    
-                    // For now, show success message and log the report data
-                    // In the future, this could trigger a download, open a modal, etc.
-                    alert(`Relatório gerado com sucesso!\n\nProjeto: ${report.report.projectName}\nGerado em: ${new Date(report.generatedAt).toLocaleString('pt-BR')}\n\nOs dados do relatório estão disponíveis no console do navegador.`);
-                    
-                  } catch (error: any) {
-                    console.error('Error generating report:', error);
-                    setReportError(error.response?.data?.message || error.message || 'Erro ao gerar relatório');
-                    
-                    // Show error message to user
-                    alert(`Erro ao gerar relatório: ${error.response?.data?.message || error.message || 'Erro desconhecido'}`);
-                  } finally {
-                    setReportLoading(false);
+              {/* Enhanced Report Generation Button */}
+              <div className="flex justify-center">
+                <Button
+                  onClick={async () => {
+                    try {
+                      setReportLoading(true);
+                      setReportError(null);
+                      const report = await projectApi.generateReport(project.id);
+                      console.log('Report generated successfully:', report);
+                      setReportData(report.report);
+                      setShowReport(true);
+                    } catch (error: any) {
+                      console.error('Error generating report:', error);
+                      setReportError(error.response?.data?.message || error.message || 'Erro ao gerar relatório');
+                      alert(`Erro ao gerar relatório: ${error.response?.data?.message || error.message || 'Erro desconhecido'}`);
+                    } finally {
+                      setReportLoading(false);
+                    }
+                  }}
+                  variant="primary"
+                  size="large"
+                  disabled={reportLoading}
+                  loading={reportLoading}
+                  icon={
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
                   }
-                }}
-                variant="primary"
-                size="large"
-                disabled={reportLoading}
-                className="px-8 py-4 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {reportLoading ? (
-                  <>
-                    <svg className="w-6 h-6 mr-3 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                    </svg>
-                    Gerando Relatório...
-                  </>
-                ) : (
-                  <>
-                    <svg className="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    Gerar Relatório Completo
-                  </>
-                )}
-              </Button>
-              
-              <div className="mt-4 text-sm text-gray-500">
-                <p>Este relatório incluirá:</p>
-                <ul className="list-disc list-inside mt-2 space-y-1 text-left max-w-md mx-auto">
-                  <li>Dados completos do projeto</li>
-                  <li>Métricas de impacto e resultados</li>
-                  <li>Histórico de investimentos</li>
-                  <li>Análise de performance</li>
-                  <li>Relatório executivo</li>
-                </ul>
+                  iconPosition="left"
+                  className="px-8 py-4 text-lg font-semibold shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed min-w-[280px]"
+                >
+                  {reportLoading ? 'Gerando Relatório...' : 'Gerar Relatório Completo'}
+                </Button>
               </div>
               
-              {/* Error Display */}
+              <div className="mt-6 text-sm text-gray-500">
+                <p className="font-medium mb-3">Este relatório incluirá:</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-2xl mx-auto">
+                  <div className="flex items-center space-x-2">
+                    <div className="w-2 h-2 bg-divino-500 rounded-full"></div>
+                    <span>Dados completos do projeto</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-2 h-2 bg-divino-500 rounded-full"></div>
+                    <span>Métricas de impacto e resultados</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-2 h-2 bg-divino-500 rounded-full"></div>
+                    <span>Análise de investimentos realizados</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-2 h-2 bg-divino-500 rounded-full"></div>
+                    <span>Avaliação de cumprimento das metas</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-2 h-2 bg-divino-cyan rounded-full"></div>
+                    <span>Análise IA de impacto em SDGs</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-2 h-2 bg-divino-cyan rounded-full"></div>
+                    <span>Recomendações para o futuro</span>
+                  </div>
+                </div>
+                <p className="mt-4 text-xs text-gray-400">
+                  O relatório será aberto em uma nova janela onde você pode visualizar, imprimir ou salvar como PDF.
+                </p>
+              </div>
+              
+              {/* Report Generation Error */}
               {reportError && (
                 <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
                   <div className="flex items-center gap-2">
@@ -658,6 +712,17 @@ export const ProjectDetails = () => {
           isOpen={showImpactInfo}
           onClose={() => setShowImpactInfo(false)}
         />
+
+        {/* Project Report Modal */}
+        {showReport && reportData && (
+          <ProjectReport
+            report={reportData}
+            onClose={() => {
+              setShowReport(false);
+              setReportData(null);
+            }}
+          />
+        )}
       </PageLayout>
     );
   }; 

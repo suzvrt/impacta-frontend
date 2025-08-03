@@ -44,11 +44,10 @@ const authApi = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  withCredentials: true, // Include cookies in all requests
 });
 
-// Token management
-const TOKEN_KEY = 'auth_token';
-const REFRESH_TOKEN_KEY = 'refresh_token';
+// LocalStorage keys for user data (tokens are now in HttpOnly cookies)
 const USER_KEY = 'user_data';
 const COMPANY_KEY = 'company_data';
 const CONSENT_STATUS_KEY = 'consent_status';
@@ -61,25 +60,28 @@ const SESSION_TIMEOUT_MINUTES = sessionConfig.TIMEOUT_MINUTES;
 const WARNING_BEFORE_TIMEOUT_MINUTES = sessionConfig.WARNING_MINUTES;
 
 export const tokenManager = {
+  // Tokens are now managed via HttpOnly cookies, so these methods are no-ops
   getToken: (): string | null => {
-    return localStorage.getItem(TOKEN_KEY);
+    // Tokens are now in HttpOnly cookies and cannot be accessed by JavaScript
+    return null;
   },
   
-  setToken: (token: string): void => {
-    localStorage.setItem(TOKEN_KEY, token);
+  setToken: (): void => {
+    // Tokens are set by the server via HttpOnly cookies
   },
   
   getRefreshToken: (): string | null => {
-    return localStorage.getItem(REFRESH_TOKEN_KEY);
+    // Refresh tokens are now in HttpOnly cookies and cannot be accessed by JavaScript
+    return null;
   },
   
-  setRefreshToken: (token: string): void => {
-    localStorage.setItem(REFRESH_TOKEN_KEY, token);
+  setRefreshToken: (): void => {
+    // Refresh tokens are set by the server via HttpOnly cookies
   },
   
   removeTokens: (): void => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    // Tokens are cleared by the server on logout
+    // Only clear localStorage data that we manage
     localStorage.removeItem(USER_KEY);
     localStorage.removeItem(COMPANY_KEY);
     localStorage.removeItem(CONSENT_STATUS_KEY);
@@ -150,13 +152,11 @@ export const tokenManager = {
   }
 };
 
-// Request interceptor to add auth token
+// Request interceptor - tokens are now handled via HttpOnly cookies
 authApi.interceptors.request.use(
   (config) => {
-    const token = tokenManager.getToken();
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+    // Ensure credentials (cookies) are included in requests
+    config.withCredentials = true;
     return config;
   },
   (error) => Promise.reject(error)
@@ -171,35 +171,20 @@ authApi.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
       
-      const refreshToken = tokenManager.getRefreshToken();
-      if (refreshToken) {
-        try {
-          const response = await authApi.post<{ accessToken: string; refreshToken: string }>('/auth/refresh', {
-            refreshToken
-          });
-          
-          const { accessToken, refreshToken: newRefreshToken } = response.data;
-          tokenManager.setToken(accessToken);
-          tokenManager.setRefreshToken(newRefreshToken);
-          
-          // Reset session timeout on token refresh
-          tokenManager.updateLastActivity();
-          
-          // Retry the original request
-          if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-          }
-          return authApi(originalRequest);
-        } catch (refreshError) {
-          // Refresh failed, redirect to login
-          tokenManager.removeTokens();
-          window.location.href = '/login';
-          return Promise.reject(refreshError);
-        }
-      } else {
-        // No refresh token, redirect to login
+      try {
+        // Try to refresh token using HttpOnly cookies
+        await authApi.post('/auth/refresh');
+        
+        // Reset session timeout on token refresh
+        tokenManager.updateLastActivity();
+        
+        // Retry the original request (cookies will be sent automatically)
+        return authApi(originalRequest);
+      } catch (refreshError) {
+        // Refresh failed, clear user data and redirect to login
         tokenManager.removeTokens();
         window.location.href = '/login';
+        return Promise.reject(refreshError);
       }
     }
     
@@ -211,12 +196,9 @@ export const authService = {
   login: async (credentials: LoginCredentials): Promise<LoginResponse> => {
     try {
       const response = await authApi.post<LoginResponse>('/auth/login', credentials);
-      const { user, company, tokens, consentStatus } = response.data;
+      const { user, company, consentStatus } = response.data;
       
-      // Store tokens and user data
-      tokenManager.setToken(tokens.accessToken);
-      tokenManager.setRefreshToken(tokens.refreshToken);
-      
+      // Tokens are now set by the server as HttpOnly cookies
       // Initialize session timeout
       tokenManager.updateLastActivity();
       
@@ -226,7 +208,7 @@ export const authService = {
         email: user.email,
         name: user.name,
         role: user.role,
-        companyId: user.companyId || 0, // Default to 0 for admin users
+        companyId: user.companyId, // Optional - admin users may not have a company
         profileImage: user.profileImage,
         isVerified: user.isVerified,
         documentVerificationStatus: user.documentVerificationStatus,
@@ -305,19 +287,9 @@ export const authService = {
     }
   },
 
-  refreshToken: async (): Promise<{ accessToken: string; refreshToken: string }> => {
-    const refreshToken = tokenManager.getRefreshToken();
-    if (!refreshToken) {
-      throw new Error('No refresh token available');
-    }
-
-    const response = await authApi.post<{ accessToken: string; refreshToken: string }>('/auth/refresh', {
-      refreshToken
-    });
-
-    const { accessToken, refreshToken: newRefreshToken } = response.data;
-    tokenManager.setToken(accessToken);
-    tokenManager.setRefreshToken(newRefreshToken);
+  refreshToken: async (): Promise<{ message: string }> => {
+    // Refresh tokens are now handled via HttpOnly cookies
+    const response = await authApi.post<{ message: string }>('/auth/refresh');
     
     // Reset session timeout on token refresh
     tokenManager.updateLastActivity();
@@ -371,9 +343,22 @@ export const authService = {
     await authApi.post('/consent/request-deletion', { reason });
   },
 
-  // Authentication status
+  // Authentication status - now relies on attempting authenticated requests
   isAuthenticated: (): boolean => {
-    return !!tokenManager.getToken();
+    // Since tokens are in HttpOnly cookies, we can't directly check them
+    // This method is kept for backward compatibility but now always returns false
+    // Authentication status should be determined by attempting API calls
+    return false;
+  },
+
+  // New method to check authentication status via API call
+  checkAuthStatus: async (): Promise<boolean> => {
+    try {
+      await authApi.get('/auth/verify-token');
+      return true;
+    } catch {
+      return false;
+    }
   },
 
   // Get current user data

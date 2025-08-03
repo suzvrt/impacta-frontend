@@ -1,6 +1,15 @@
 import React from 'react';
-import { Card } from '../ui/Card';
+import { 
+  DocumentIcon, 
+  TableCellsIcon, 
+  PresentationChartBarIcon, 
+  PhotoIcon, 
+  ArchiveBoxIcon,
+  ArrowDownTrayIcon,
+  ExclamationTriangleIcon
+} from '@heroicons/react/24/outline';
 import { Button } from '../ui/Button';
+import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { designSystem } from '../../styles/components';
 import { DocumentResponse } from '../../services/projectApi';
@@ -52,15 +61,17 @@ const filterDocumentsByPermission = (documents: DocumentResponse[], user: User |
 };
 
 // Helper function to get file icon based on MIME type
-const getFileIcon = (mimeType: string): string => {
-  if (mimeType.includes('pdf')) return '📄';
-  if (mimeType.includes('word')) return '📄';
-  if (mimeType.includes('excel') || mimeType.includes('sheet')) return '📈';
-  if (mimeType.includes('powerpoint') || mimeType.includes('presentation')) return '📋';
-  if (mimeType.includes('image')) return '🖼';
-  if (mimeType.includes('zip') || mimeType.includes('rar')) return '📦';
-  if (mimeType.includes('text')) return '📄';
-  return '📄';
+const getFileIcon = (mimeType: string): React.ReactNode => {
+  const iconClass = "w-5 h-5 text-navy-600";
+  
+  if (mimeType.includes('pdf')) return <DocumentIcon className={iconClass} />;
+  if (mimeType.includes('word')) return <DocumentIcon className={iconClass} />;
+  if (mimeType.includes('excel') || mimeType.includes('sheet')) return <TableCellsIcon className={iconClass} />;
+  if (mimeType.includes('powerpoint') || mimeType.includes('presentation')) return <PresentationChartBarIcon className={iconClass} />;
+  if (mimeType.includes('image')) return <PhotoIcon className={iconClass} />;
+  if (mimeType.includes('zip') || mimeType.includes('rar')) return <ArchiveBoxIcon className={iconClass} />;
+  if (mimeType.includes('text')) return <DocumentIcon className={iconClass} />;
+  return <DocumentIcon className={iconClass} />;
 };
 
 // Helper function to get file type label
@@ -181,7 +192,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
               <div className="mb-3">
                 {/* Document Info */}
                 <div className="flex items-start space-x-3 mb-3 sm:mb-0">
-                  <div className="text-2xl flex-shrink-0">
+                  <div className="flex-shrink-0">
                     {getFileIcon(document.mimeType || '')}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -219,18 +230,14 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
                       size="small"
                       variant="secondary"
                       onClick={() => handleDownload(document)}
-                      className="w-full sm:w-auto flex items-center justify-center"
+                      icon={<ArrowDownTrayIcon className="w-4 h-4" />}
+                      iconPosition="left"
                     >
-                      <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                      </svg>
                       Download
                     </Button>
                   ) : (
                     <Badge variant="warning" className="px-3 py-1">
-                      <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
-                      </svg>
+                      <ExclamationTriangleIcon className="w-3 h-3 mr-1" />
                       Aguardando arquivo
                     </Badge>
                   )}

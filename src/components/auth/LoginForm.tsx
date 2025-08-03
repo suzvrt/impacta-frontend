@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button, Input, Alert, Card } from '../ui';
-import { LoadingSpinner } from '../common/LoadingSpinner';
 import { ConsentModal } from '../modals/ConsentModal';
 import { authService, tokenManager } from '../../services/authApi';
 import { messages } from '../../i18n/messages';
@@ -258,16 +257,10 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
             variant="primary"
             size="large"
             disabled={isLoading}
+            loading={isLoading}
             className="w-full"
           >
-            {isLoading ? (
-              <div className="flex items-center justify-center space-x-2">
-                <LoadingSpinner size="sm" />
-                <span>{messages.auth.login.signingIn}</span>
-              </div>
-            ) : (
-              messages.auth.login.signIn
-            )}
+            {messages.auth.login.signIn}
           </Button>
         </form>
 

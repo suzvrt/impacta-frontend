@@ -10,6 +10,7 @@ import { messages } from '../i18n/messages';
 import { markProjectSubmissionSuccess } from '../utils/submissionTracking';
 import { useProjectFormStore } from '../stores/project-form-store';
 import { validateAllSteps } from '../lib/validators/project-schema';
+import { AlertModal, useAlertModal } from '../components/modals';
 
 // Lazy load step components with code-splitting
 const Step1_BasicInfo = lazy(() => import('../components/project-form/Step1_BasicInfo'));
@@ -35,6 +36,9 @@ const ProjectRegistration = () => {
   const [searchParams] = useSearchParams();
   const { id } = useParams<{ id: string }>();
   
+  // Alert modal
+  const { modalProps, showError, showWarning } = useAlertModal();
+  
   // Zustand store
   const { 
     formData, 
@@ -55,7 +59,8 @@ const ProjectRegistration = () => {
     isSaving, 
     setIsSaving,
     isAutoSaving, 
-    setIsAutoSaving
+    setIsAutoSaving,
+    resetForm
   } = useProjectFormStore();
   
   // Draft functionality
@@ -138,7 +143,7 @@ const ProjectRegistration = () => {
           setIsEditingSubmittedProject(true);
           setOriginalProject(project);
         } else {
-          alert('Este projeto não pode ser editado no status atual.');
+          showError('Não é possível editar', 'Este projeto não pode ser editado no status atual.');
           navigate(`/projects/${projectId}`);
           return;
         }
@@ -218,7 +223,7 @@ const ProjectRegistration = () => {
       });
     } catch (error) {
       console.error('Error loading project:', error);
-      alert('Erro ao carregar projeto');
+      showError('Erro ao carregar', 'Erro ao carregar projeto. Tente novamente.');
     }
   }, [navigate, setFormData, setCurrentDraftId, setIsDraftMode, setIsEditingSubmittedProject, setOriginalProject]);
 
@@ -230,7 +235,7 @@ const ProjectRegistration = () => {
         loadProjectData(parsedId);
       } else {
         console.error('Invalid project ID in URL:', id);
-        alert('ID de projeto inválido na URL');
+        showError('ID Inválido', 'ID de projeto inválido na URL');
         navigate('/project-registration');
       }
     } else {
@@ -241,12 +246,16 @@ const ProjectRegistration = () => {
           loadProjectData(parsedDraftId);
         } else {
           console.error('Invalid draft ID in URL parameter:', draftId);
-          alert('ID de rascunho inválido');
+          showError('ID Inválido', 'ID de rascunho inválido');
           navigate('/project-registration');
         }
+      } else {
+        // Starting fresh project registration - clear any persisted draft data
+        resetForm();
+        console.log('Starting fresh project registration - cleared persisted data');
       }
     }
-  }, [id, searchParams, loadProjectData, navigate]);
+  }, [id, searchParams, loadProjectData, navigate, resetForm]);
 
   // Navigation handlers
   const handleNext = useCallback(() => {
@@ -303,7 +312,7 @@ const ProjectRegistration = () => {
       }
     } catch (error) {
       console.error('Error saving submitted project:', error);
-      alert('Erro ao salvar projeto. Tente novamente.');
+      showError('Erro ao salvar', 'Erro ao salvar projeto. Tente novamente.');
     } finally {
       setIsSaving(false);
     }
@@ -315,7 +324,7 @@ const ProjectRegistration = () => {
     
     const validation = validateAllSteps(formData);
     if (!validation.success) {
-      alert(messages.projectRegistration.validation.correctErrors);
+      showWarning('Correções necessárias', messages.projectRegistration.validation.correctErrors);
       return;
     }
     
@@ -326,7 +335,7 @@ const ProjectRegistration = () => {
       navigate(`/projects/${currentDraftId}/success`);
     } catch (error: any) {
       console.error('Error submitting draft:', error);
-      alert(messages.common.error);
+      showError('Erro', messages.common.error);
     } finally {
       setIsSubmitting(false);
     }
@@ -335,7 +344,7 @@ const ProjectRegistration = () => {
   const handleSubmit = useCallback(async () => {
     const validation = validateAllSteps(formData);
     if (!validation.success) {
-      alert(messages.projectRegistration.validation.correctErrorsRegister);
+      showWarning('Correções necessárias', messages.projectRegistration.validation.correctErrorsRegister);
       return;
     }
 
@@ -385,7 +394,7 @@ const ProjectRegistration = () => {
           }
         } catch (imageError) {
           console.error('Error uploading images:', imageError);
-          alert('Projeto criado com sucesso, mas houve um erro ao enviar algumas imagens. Você pode adicioná-las posteriormente.');
+          showWarning('Aviso sobre imagens', 'Projeto criado com sucesso, mas houve um erro ao enviar algumas imagens. Você pode adicioná-las posteriormente.');
         }
       }
 
@@ -407,14 +416,14 @@ const ProjectRegistration = () => {
           }
         } catch (documentError) {
           console.error('Error uploading document files:', documentError);
-          alert('Projeto criado com sucesso, mas houve um erro ao enviar alguns documentos. Você pode adicioná-los posteriormente.');
+          showWarning('Aviso sobre documentos', 'Projeto criado com sucesso, mas houve um erro ao enviar alguns documentos. Você pode adicioná-los posteriormente.');
         }
       }
       
       navigate(`/projects/${createdProject.id}/success`);
     } catch (error: any) {
       console.error('Error submitting project:', error);
-      alert(messages.common.error);
+      showError('Erro', messages.common.error);
     } finally {
       setIsSubmitting(false);
     }
@@ -742,6 +751,9 @@ const ProjectRegistration = () => {
           </div>
         </Card>
       </div>
+      
+      {/* Alert Modal */}
+      <AlertModal {...modalProps} />
     </div>
   );
 };

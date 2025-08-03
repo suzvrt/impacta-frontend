@@ -958,9 +958,7 @@ export const designSystem = {
       focusVisible: 'focus-visible:ring-2 focus-visible:ring-divino-500/50', // Focus visible
       reducedMotion: 'motion-reduce:transition-none motion-reduce:transform-none', // Reduced motion
       highContrast: 'contrast-more:border-2 contrast-more:border-black', // High contrast
-      printHidden: 'print:hidden', // Hide when printing
-      printVisible: 'print:block', // Show when printing
-      printOnly: 'hidden print:block', // Print only
+
       
       // Debug Patterns - Responsive debugging utilities
       debugGrid: 'debug-grid', // Debug grid overlay
@@ -1231,8 +1229,24 @@ export const designSystem = {
       body: 'p-6',
       footer: 'flex justify-end gap-3 p-6 border-t border-divino-500/20',
       closeButton: 'text-gray-400 hover:text-gray-600 transition-colors duration-200',
-      title: 'text-lg font-semibold text-divino-500'
+      title: 'text-lg font-semibold text-divino-500',
+      
+      // Report Modal Variants
+      report: {
+        overlay: 'fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity z-50 overflow-hidden',
+        container: 'fixed inset-0 flex items-center justify-center p-4',
+        content: 'relative bg-white rounded-lg shadow-2xl max-w-6xl max-h-[90vh] overflow-hidden flex flex-col',
+        header: 'flex items-center justify-between p-6 border-b border-gray-200',
+        title: 'text-xl font-bold text-navy',
+        subtitle: 'text-sm text-gray-600 mt-1',
+        actions: 'flex items-center space-x-3',
+        printButton: 'flex items-center gap-2 px-4 py-2 bg-navy text-white rounded-lg hover:bg-navy-dark transition-colors',
+        closeButton: 'text-gray-400 hover:text-gray-600 transition-colors',
+        scrollableContent: 'flex-1 overflow-y-auto'
+      }
     },
+    
+
 
     // Tables
     table: {
@@ -2398,6 +2412,10 @@ export const designSystem = {
         
         // Touch feedback
         feedback: 'active:scale-95 active:opacity-75 transition-all duration-100'
-      }
-    }
-}; 
+          }
+  }
+};
+
+
+
+ 

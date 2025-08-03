@@ -88,13 +88,13 @@ const Step8_Images = memo(({ onNext, onBack }: Step8ImagesProps) => {
     if (file) {
       // Validate file type
       if (!file.type.startsWith('image/')) {
-        alert('Por favor, selecione apenas arquivos de imagem.');
+        console.warn('Invalid file type selected');
         return;
       }
 
       // Validate file size (5MB max)
       if (file.size > 5 * 1024 * 1024) {
-        alert('O arquivo deve ter no máximo 5MB.');
+        console.warn('File size too large');
         return;
       }
 

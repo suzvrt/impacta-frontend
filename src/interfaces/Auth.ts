@@ -8,7 +8,7 @@ export interface User {
   createdAt: string;
   lastLogin?: string;
   isVerified: boolean;
-  companyId: number; // All users except admin/super_admin represent a company
+  companyId?: number; // Optional - admin/super_admin users may not have a company
   
   // LGPD Compliance Fields
   documentVerificationStatus: DocumentVerificationStatus;
@@ -39,7 +39,8 @@ export interface LoginResponse {
     description?: string;
     website?: string;
   };
-  tokens: {
+  // Tokens are now managed via HttpOnly cookies, not returned in response
+  tokens?: {
     accessToken: string;
     refreshToken: string;
   };

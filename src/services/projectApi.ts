@@ -183,6 +183,29 @@ export interface ImageUploadData {
 }
 
 // Project Report Interfaces
+export interface SDGImpactAnalysis {
+  sdgNumber: string;
+  sdgTitle: string;
+  impactScore: number;
+  impactDescription: string;
+  keyContributions: string[];
+  potentialImprovements: string[];
+  metrics: {
+    directImpact: number;
+    indirectImpact: number;
+    sustainabilityScore: number;
+  };
+}
+
+export interface ProjectImpactReport {
+  overallImpactScore: number;
+  sdgAnalyses: SDGImpactAnalysis[];
+  summary: string;
+  recommendations: string[];
+  methodology: string;
+  confidence: number;
+}
+
 export interface ProjectReportData {
   projectId: number;
   projectName: string;
@@ -212,6 +235,7 @@ export interface ProjectReportData {
   impactScore?: number;
   createdAt: string;
   updatedAt: string;
+  impactAnalysis?: ProjectImpactReport;
 }
 
 export interface ProjectReportResponse {
@@ -550,4 +574,24 @@ export const projectApi = {
     const response = await api.post<ProjectReportResponse>(`/projects/${projectId}/report`);
     return response.data;
   },
-}; 
+
+  /**
+   * Download a comprehensive project report as PDF
+   * Only available for admins on completed projects
+   */
+  downloadReportPdf: async (projectId: number): Promise<void> => {
+    const response = await api.get(`/projects/${projectId}/report/pdf`, {
+      responseType: 'blob',
+    });
+    
+    const blob = new Blob([response.data as BlobPart], { type: 'application/pdf' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `project-report-${projectId}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  },
+};

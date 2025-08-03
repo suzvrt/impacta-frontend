@@ -2,7 +2,7 @@ import { Suspense, lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { Layout } from './components/layout';
 import { LoadingSpinner } from './components/common';
-import { ProtectedRoute, GuestOnlyRoute, PublicRoute, SessionTimeoutProvider } from './components/auth';
+import { ProtectedRoute, GuestOnlyRoute, PublicRoute, SessionTimeoutProvider, AuthProvider } from './components/auth';
 import { Login } from './pages/Login';
 import { InvestorCompanyRegistration } from './pages/InvestorCompanyRegistration';
 import { BeneficiaryCompanyRegistration } from './pages/BeneficiaryCompanyRegistration';
@@ -25,11 +25,14 @@ const InvestorDashboard = lazy(() => import('./pages/InvestorDashboard').then(m 
 const BeneficiaryCompanyDashboard = lazy(() => import('./pages/BeneficiaryCompanyDashboard').then(m => ({ default: m.BeneficiaryCompanyDashboard })));
 const ProjectSuccessIndicators = lazy(() => import('./pages/ProjectSuccessIndicators'));
 const CompanyProfile = lazy(() => import('./pages/CompanyProfile').then(m => ({ default: m.CompanyProfile })));
+const ProjectTracking = lazy(() => import('./pages/ProjectTracking'));
+const InvestmentManagement = lazy(() => import('./pages/InvestmentManagement'));
 
 function App() {
   return (
-    <SessionTimeoutProvider>
-      <Suspense fallback={<LoadingSpinner />}>
+    <AuthProvider>
+      <SessionTimeoutProvider>
+        <Suspense fallback={<LoadingSpinner />}>
         <Routes>
           {/* Public Routes - accessible to everyone, without the global layout */}
           <Route path="/" element={<PublicRoute><Landing /></PublicRoute>} />
@@ -47,6 +50,8 @@ function App() {
                 <Route path="/projects" element={<ProtectedRoute><ProjectsMarketplace /></ProtectedRoute>} />
                 <Route path="/projects/:id" element={<ProtectedRoute><ProjectDetails /></ProtectedRoute>} />
                 <Route path="/projects/:id/edit" element={<ProtectedRoute><ProjectRegistration /></ProtectedRoute>} />
+                <Route path="/projects/:id/tracking" element={<ProtectedRoute><ProjectTracking /></ProtectedRoute>} />
+                <Route path="/projects/:id/investments" element={<ProtectedRoute><InvestmentManagement /></ProtectedRoute>} />
                 <Route path="/projects/:id/success-indicators" element={<ProtectedRoute><ProjectSuccessIndicators /></ProtectedRoute>} />
                 <Route path="/projects/:id/review" element={<ProtectedRoute><ProjectReview /></ProtectedRoute>} />
                 <Route path="/project-registration" element={<ProtectedRoute><ProjectRegistration /></ProtectedRoute>} />
@@ -66,8 +71,9 @@ function App() {
             </Layout>
           } />
         </Routes>
-      </Suspense>
-    </SessionTimeoutProvider>
+        </Suspense>
+      </SessionTimeoutProvider>
+    </AuthProvider>
   );
 }
 

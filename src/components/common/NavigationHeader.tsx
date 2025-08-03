@@ -63,11 +63,11 @@ export const NavigationHeader: React.FC<NavigationHeaderProps> = ({
           <Button
             variant={'secondary'}
             onClick={handleBack}
-            className="flex items-center space-x-2"
+            icon={<BackIcon />}
+            iconPosition="left"
             aria-label="Ir para página anterior"
           >
-            <BackIcon />
-            <span>Voltar</span>
+            Voltar
           </Button>
         )}
       </div>
@@ -80,10 +80,10 @@ export const NavigationHeader: React.FC<NavigationHeaderProps> = ({
               key={index}
               variant={action.variant || 'outline'}
               onClick={action.onClick}
-              className="flex items-center space-x-2"
+              icon={action.icon}
+              iconPosition="left"
             >
-              {action.icon && action.icon}
-              <span>{action.label}</span>
+              {action.label}
             </Button>
           ))}
         </div>

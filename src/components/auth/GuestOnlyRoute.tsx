@@ -1,30 +1,14 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import { authService, tokenManager } from '../../services/authApi';
 import { ROLE_CONFIGS } from '../../interfaces/Auth';
-import type { User } from '../../interfaces/Auth';
+import { useAuth } from './AuthContext';
 
 interface GuestOnlyRouteProps {
   children: ReactNode;
 }
 
 export const GuestOnlyRoute = ({ children }: GuestOnlyRouteProps) => {
-  const [isLoading, setIsLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
-
-  useEffect(() => {
-    const checkAuth = () => {
-      const authenticated = authService.isAuthenticated();
-      const userData = tokenManager.getUserData();
-      
-      setIsAuthenticated(authenticated);
-      setUser(userData);
-      setIsLoading(false);
-    };
-
-    checkAuth();
-  }, []);
+  const { user, isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
     return (

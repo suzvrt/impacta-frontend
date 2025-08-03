@@ -44,11 +44,14 @@ export const Login = () => {
           <Button
             variant="ghost"
             onClick={handleGoBack}
-            className="flex items-center space-x-2 text-divino-500/70 hover:text-divino-500 p-2"
+            icon={
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+            }
+            iconPosition="left"
+            className="text-divino-500/70 hover:text-divino-500 p-2"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
             <span className="text-sm">Voltar</span>
           </Button>
 

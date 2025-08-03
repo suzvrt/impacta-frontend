@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { ArrowLeftIcon, CubeIcon } from '@heroicons/react/24/outline';
 import { SuccessIndicatorsManager } from '../components/business/SuccessIndicatorsManager';
 import { Button } from '../components/ui/Button';
 import { messages } from '../i18n/messages';
@@ -91,7 +91,10 @@ const ProjectSuccessIndicators: React.FC = () => {
                 </p>
               </div>
               <div className="p-4 border rounded-lg">
-                <h4 className="font-medium text-gray-900 mb-2">📦 Produto</h4>
+                <h4 className="font-medium text-gray-900 mb-2 flex items-center gap-2">
+                  <CubeIcon className="w-5 h-5 text-navy-600" />
+                  Produto
+                </h4>
                 <p className="text-sm text-gray-600">
                   Entregáveis diretos do projeto como cursos realizados, 
                   equipamentos instalados, pessoas treinadas.

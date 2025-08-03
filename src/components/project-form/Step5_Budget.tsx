@@ -24,29 +24,27 @@ const Step5_Budget = memo(({ onNext, onBack }: Step5BudgetProps) => {
     reset
   } = useForm<BudgetData>({
     resolver: zodResolver(budgetSchema),
-    mode: 'onBlur',
+    mode: 'onChange', // Changed from 'onBlur' to 'onChange' for real-time validation
     defaultValues: {
-      total_amount_requested: formData.total_amount_requested || 0,
+      total_amount_requested: formData.total_amount_requested && formData.total_amount_requested > 0 ? formData.total_amount_requested : undefined,
       has_other_funding_sources: formData.has_other_funding_sources || false,
       other_funding_description: formData.other_funding_description || '',
       other_funding_amount: formData.other_funding_amount,
-      preferred_disbursement_method: formData.preferred_disbursement_method || '',
+      preferred_disbursement_method: formData.preferred_disbursement_method || undefined,
       disbursement_notes: formData.disbursement_notes || ''
     }
   });
 
   useEffect(() => {
-    const hasProjectData = typeof formData.total_amount_requested === 'number' && formData.total_amount_requested > 0;
-    if (hasProjectData) {
-      reset({
-        total_amount_requested: formData.total_amount_requested,
-        has_other_funding_sources: formData.has_other_funding_sources,
-        other_funding_description: formData.other_funding_description,
-        other_funding_amount: formData.other_funding_amount,
-        preferred_disbursement_method: formData.preferred_disbursement_method,
-        disbursement_notes: formData.disbursement_notes
-      });
-    }
+    // Reset form with project data whenever it changes
+    reset({
+      total_amount_requested: formData.total_amount_requested && formData.total_amount_requested > 0 ? formData.total_amount_requested : undefined,
+      has_other_funding_sources: formData.has_other_funding_sources || false,
+      other_funding_description: formData.other_funding_description || '',
+      other_funding_amount: formData.other_funding_amount,
+      preferred_disbursement_method: formData.preferred_disbursement_method || undefined,
+      disbursement_notes: formData.disbursement_notes || ''
+    });
   }, [
     formData.total_amount_requested,
     formData.has_other_funding_sources,
