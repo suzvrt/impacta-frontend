@@ -29,7 +29,14 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
     
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // Only try to refresh token if this is not already a refresh token request
+    // and if we're not on a public page (login, register, etc.)
+    if (error.response?.status === 401 && 
+        !originalRequest._retry && 
+        !originalRequest.url?.includes('/auth/refresh') &&
+        !window.location.pathname.includes('/login') &&
+        !window.location.pathname.includes('/register')) {
+      
       originalRequest._retry = true;
       
       try {

@@ -57,7 +57,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   useEffect(() => {
-    checkAuth();
+    // Only check auth if we're not on public pages
+    const isPublicPage = window.location.pathname === '/' || 
+                        window.location.pathname.includes('/login') ||
+                        window.location.pathname.includes('/register');
+    
+    if (!isPublicPage) {
+      checkAuth();
+    } else {
+      // On public pages, just set loading to false without checking auth
+      setIsLoading(false);
+    }
   }, []);
 
   const value: AuthContextType = {
