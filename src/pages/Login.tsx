@@ -4,12 +4,17 @@ import { LoginForm } from '../components/auth/LoginForm';
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
 import { Button } from '../components/ui/Button';
+import { tokenManager } from '../services/authApi';
 
 export const Login = () => {
   const [isVisible, setIsVisible] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
+    // Clear failed auth attempts when user arrives at login page
+    // This gives them a fresh start for authentication
+    tokenManager.clearFailedAuthAttempts();
+    
     // Just make the component visible with animation
     const timer = setTimeout(() => {
       setIsVisible(true);

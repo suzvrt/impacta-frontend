@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
 import { getSessionConfig } from '../config/session';
+import { csrfService } from './csrf';
 import type { 
   LoginCredentials, 
   User, 
@@ -87,6 +88,7 @@ export const tokenManager = {
     localStorage.removeItem(CONSENT_STATUS_KEY);
     localStorage.removeItem(SESSION_TIMEOUT_KEY);
     localStorage.removeItem(LAST_ACTIVITY_KEY);
+    localStorage.removeItem('auth_failed_attempts');
   },
   
   getUserData: (): User | null => {
@@ -96,6 +98,8 @@ export const tokenManager = {
   
   setUserData: (user: User): void => {
     localStorage.setItem(USER_KEY, JSON.stringify(user));
+    // Clear failed attempts when user data is set (successful login)
+    localStorage.removeItem('auth_failed_attempts');
   },
 
   getCompanyData: (): InvestorCompany | BeneficiaryCompany | null => {
@@ -149,6 +153,39 @@ export const tokenManager = {
 
   extendSession: function(): void {
     this.updateLastActivity();
+  },
+
+  // Track failed authentication attempts to prevent loops
+  recordFailedAuthAttempt: function(): void {
+    const attempts = this.getFailedAuthAttempts();
+    localStorage.setItem('auth_failed_attempts', (attempts + 1).toString());
+  },
+
+  getFailedAuthAttempts: function(): number {
+    const attempts = localStorage.getItem('auth_failed_attempts');
+    return attempts ? parseInt(attempts, 10) : 0;
+  },
+
+  clearFailedAuthAttempts: function(): void {
+    localStorage.removeItem('auth_failed_attempts');
+  },
+
+  // Check if we should attempt authentication
+  shouldAttemptAuth: function(): boolean {
+    const attempts = this.getFailedAuthAttempts();
+    const userData = this.getUserData();
+    
+    // If we have user data, we should attempt auth
+    if (userData) {
+      return true;
+    }
+    
+    // If no user data and too many failed attempts, don't try
+    if (attempts >= 3) {
+      return false;
+    }
+    
+    return true;
   }
 };
 
@@ -157,6 +194,21 @@ authApi.interceptors.request.use(
   (config) => {
     // Ensure credentials (cookies) are included in requests
     config.withCredentials = true;
+
+    // Attach CSRF token for mutating auth requests except login/refresh
+    const method = (config.method || '').toLowerCase();
+    const isMutating = method === 'post' || method === 'put' || method === 'patch' || method === 'delete';
+    const url = config.url || '';
+    const skip = url.includes('/auth/login') || url.includes('/auth/refresh');
+    if (isMutating && !skip) {
+      const token = csrfService.getToken();
+      if (token) {
+        config.headers = {
+          ...config.headers,
+          'X-CSRF-Token': token,
+        } as any;
+      }
+    }
     return config;
   },
   (error) => Promise.reject(error)
@@ -166,28 +218,66 @@ authApi.interceptors.request.use(
 authApi.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const originalRequest = error.config;
-    
+    const originalRequest = error.config || {};
+
+    // If unauthorized, decide whether we should try a refresh
     if (error.response?.status === 401 && !originalRequest._retry) {
+      const url: string = originalRequest.url || '';
+
+      const isLoginRequest = url.includes('/auth/login');
+      const isRefreshRequest = url.includes('/auth/refresh');
+      const isVerifyRequest = url.includes('/auth/verify-token');
+      // const isAuthRequest = url.includes('/auth/');
+
+      const isOnPublicPage =
+        window.location.pathname === '/' ||
+        window.location.pathname.includes('/login') ||
+        window.location.pathname.includes('/register');
+
+      // Never attempt refresh for these cases to avoid loops and wrong UX
+      if (isLoginRequest || isRefreshRequest || isVerifyRequest || isOnPublicPage) {
+        return Promise.reject(error);
+      }
+
+      // Optional: only attempt refresh for authenticated endpoints (not strictly necessary)
+      // if (!isAuthRequest) { /* allow refresh for any request that 401s */ }
+
+      // Check if we should attempt authentication (rate-limit attempts)
+      if (!tokenManager.shouldAttemptAuth()) {
+        console.warn('Too many failed auth attempts, skipping refresh');
+        return Promise.reject(error);
+      }
+
       originalRequest._retry = true;
-      
+
       try {
         // Try to refresh token using HttpOnly cookies
         await authApi.post('/auth/refresh');
-        
+
         // Reset session timeout on token refresh
         tokenManager.updateLastActivity();
-        
+
         // Retry the original request (cookies will be sent automatically)
         return authApi(originalRequest);
       } catch (refreshError) {
-        // Refresh failed, clear user data and redirect to login
+        // Refresh failed - likely no/invalid refresh token
+        console.warn('Token refresh failed:', refreshError);
+
+        // Record failed attempt
+        tokenManager.recordFailedAuthAttempt();
+
+        // Clear user data since authentication is invalid
         tokenManager.removeTokens();
-        window.location.href = '/login';
+
+        // Only redirect to login if we're not already there
+        if (!window.location.pathname.includes('/login')) {
+          window.location.href = '/login';
+        }
+
         return Promise.reject(refreshError);
       }
     }
-    
+
     return Promise.reject(error);
   }
 );
@@ -221,6 +311,9 @@ export const authService = {
       };
       
       tokenManager.setUserData(frontendUser);
+
+      // Fetch CSRF token after successful login to prepare for mutating requests
+      try { await csrfService.fetchToken(); } catch {}
 
       // Store consent status
       if (consentStatus) {
@@ -284,6 +377,7 @@ export const authService = {
       console.error('Logout error:', error);
     } finally {
       tokenManager.removeTokens();
+      csrfService.clear();
     }
   },
 

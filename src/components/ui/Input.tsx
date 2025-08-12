@@ -15,6 +15,8 @@ interface InputProps {
   id?: string;
   name?: string;
   step?: string;
+  min?: string | number;
+  max?: string | number;
   readOnly?: boolean;
   error?: boolean;
   autoComplete?: string;
@@ -38,6 +40,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
   id,
   name,
   step,
+  min,
+  max,
   readOnly = false,
   error = false,
   autoComplete,
@@ -109,6 +113,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
           required={required}
           readOnly={readOnly}
           step={step}
+          min={min}
+          max={max}
           autoComplete={autoComplete}
           aria-describedby={ariaDescribedBy}
           className={`${baseClasses} ${className} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}

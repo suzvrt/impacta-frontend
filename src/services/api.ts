@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
 import { authService } from './authApi'; // Import auth services for consistent token handling
+import { csrfService, isMutatingMethod } from './csrf';
 import type { Investment, InvestmentWithDetails } from '../interfaces/Investment';
 import type { ProjectWithStats, ProjectWithLegacy, ProjectStatistics, ProjectImpactMetric } from '../interfaces/Project';
 import type { BeneficiaryCompany, InvestorCompany, CompanyImpactMetric } from '../interfaces/Company';
@@ -18,6 +19,17 @@ export const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     // Cookies are included automatically due to withCredentials: true
+
+    // Attach CSRF token for mutating requests when CSRF is enforced server-side
+    if (isMutatingMethod(config.method)) {
+      const token = csrfService.getToken();
+      if (token) {
+        config.headers = {
+          ...config.headers,
+          'X-CSRF-Token': token,
+        };
+      }
+    }
     return config;
   },
   (error) => Promise.reject(error)
@@ -37,18 +49,43 @@ api.interceptors.response.use(
         !window.location.pathname.includes('/login') &&
         !window.location.pathname.includes('/register')) {
       
+      // Check if we should attempt authentication
+      const { tokenManager } = await import('./authApi');
+      if (!tokenManager.shouldAttemptAuth()) {
+        console.warn('Too many failed auth attempts, skipping refresh');
+        return Promise.reject(error);
+      }
+      
       originalRequest._retry = true;
       
       try {
         // Try to refresh token using HttpOnly cookies
         await authService.refreshToken();
+
+        // Ensure CSRF token exists post-authentication
+        try { await csrfService.ensureToken(); } catch {}
         
         // Retry the original request (cookies will be sent automatically)
         return api(originalRequest);
       } catch (refreshError) {
-        // Refresh failed, redirect to login
-        // Note: Cookies are cleared by the backend logout endpoint
-        window.location.href = '/login';
+        // Refresh failed - this could be due to:
+        // 1. No refresh token exists (user never logged in)
+        // 2. Refresh token is invalid/expired
+        // 3. Server error
+        
+        console.warn('Token refresh failed:', refreshError);
+        
+        // Record failed attempt
+        tokenManager.recordFailedAuthAttempt();
+        
+        // Clear any stored user data since authentication is invalid
+        tokenManager.removeTokens();
+        
+        // Only redirect to login if we're not already there
+        if (!window.location.pathname.includes('/login')) {
+          window.location.href = '/login';
+        }
+        
         return Promise.reject(refreshError);
       }
     }

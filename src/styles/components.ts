@@ -17,7 +17,7 @@ export const designSystem = {
     card: {
       base: 'rounded-lg border transition-all duration-200',
       interactive: 'bg-white border-gray-200 shadow-sm hover:shadow-md cursor-pointer hover:shadow-lg hover:scale-[1.02] transform transition-all duration-200',
-      elevated: 'shadow-lg hover:shadow-xl transition-shadow duration-200',
+      elevated: 'bg-white border-gray-200 shadow-lg hover:shadow-xl transition-shadow duration-200',
       glass: 'bg-white border-gray-200 shadow-lg',
       darkGlass: 'bg-white border-gray-200 shadow-lg',
       padding: {

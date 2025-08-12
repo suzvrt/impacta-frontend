@@ -27,6 +27,8 @@ const ProjectSuccessIndicators = lazy(() => import('./pages/ProjectSuccessIndica
 const CompanyProfile = lazy(() => import('./pages/CompanyProfile').then(m => ({ default: m.CompanyProfile })));
 const ProjectTracking = lazy(() => import('./pages/ProjectTracking'));
 const InvestmentManagement = lazy(() => import('./pages/InvestmentManagement'));
+const InvestmentPage = lazy(() => import('./pages/InvestmentPage'));
+const InvestmentConfirmation = lazy(() => import('./pages/InvestmentConfirmation'));
 
 function App() {
   return (
@@ -52,6 +54,8 @@ function App() {
                 <Route path="/projects/:id/edit" element={<ProtectedRoute><ProjectRegistration /></ProtectedRoute>} />
                 <Route path="/projects/:id/tracking" element={<ProtectedRoute><ProjectTracking /></ProtectedRoute>} />
                 <Route path="/projects/:id/investments" element={<ProtectedRoute><InvestmentManagement /></ProtectedRoute>} />
+                <Route path="/projects/:id/invest" element={<ProtectedRoute><InvestmentPage /></ProtectedRoute>} />
+                <Route path="/projects/:id/investment-confirmation" element={<ProtectedRoute><InvestmentConfirmation /></ProtectedRoute>} />
                 <Route path="/projects/:id/success-indicators" element={<ProtectedRoute><ProjectSuccessIndicators /></ProtectedRoute>} />
                 <Route path="/projects/:id/review" element={<ProtectedRoute><ProjectReview /></ProtectedRoute>} />
                 <Route path="/project-registration" element={<ProtectedRoute><ProjectRegistration /></ProtectedRoute>} />

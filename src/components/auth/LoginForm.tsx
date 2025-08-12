@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button, Input, Alert, Card } from '../ui';
 import { ConsentModal } from '../modals/ConsentModal';
@@ -35,6 +35,11 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
   
   // Form validation
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  // Reset failed auth attempts when user navigates to login page
+  useEffect(() => {
+    tokenManager.clearFailedAuthAttempts();
+  }, []);
 
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {};
@@ -96,6 +101,9 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
     try {
       const response = await authService.login(formData);
       
+      // Clear any failed auth attempts on successful login
+      tokenManager.clearFailedAuthAttempts();
+      
       // Update authentication state in context
       await checkAuth();
       
@@ -141,6 +149,9 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
       }
       
       setError({ message: errorMessage });
+      
+      // Record failed login attempt
+      tokenManager.recordFailedAuthAttempt();
     } finally {
       setIsLoading(false);
     }

@@ -36,6 +36,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       
       setIsAuthenticated(isAuth);
       setUser(userData);
+      
+      // Clear failed auth attempts on successful auth check
+      if (isAuth && userData) {
+        tokenManager.clearFailedAuthAttempts();
+      }
     } catch (error) {
       console.error('Auth check failed:', error);
       setIsAuthenticated(false);
@@ -57,17 +62,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   useEffect(() => {
-    // Only check auth if we're not on public pages
-    const isPublicPage = window.location.pathname === '/' || 
-                        window.location.pathname.includes('/login') ||
-                        window.location.pathname.includes('/register');
-    
-    if (!isPublicPage) {
-      checkAuth();
-    } else {
-      // On public pages, just set loading to false without checking auth
-      setIsLoading(false);
-    }
+    // Always check authentication status using secure HttpOnly cookies
+    // This ensures consistent auth state across all pages
+    checkAuth();
   }, []);
 
   const value: AuthContextType = {
