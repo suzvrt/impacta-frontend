@@ -8,7 +8,7 @@ import { Select } from '../ui/Select';
 import { designSystem } from '../../styles/components';
 import { useProjectFormStore } from '../../stores/project-form-store';
 import { documentsSchema, type DocumentsData } from '../../lib/validators/project-schema';
-import { Trash2, Plus, Upload, FileText, Eye, EyeOff } from 'lucide-react';
+import { Trash2, Upload, FileText, Eye, EyeOff } from 'lucide-react';
 import { Controller } from 'react-hook-form';
 import { useFieldArray } from 'react-hook-form';
 
@@ -292,7 +292,7 @@ const Step7_Documents = memo(({ onNext, onBack }: Step7DocumentsProps) => {
           onClick={handleAddDocument}
           className="text-navy-600 hover:text-navy-700 border-navy-200 hover:border-navy-300"
         >
-          <Plus className="w-4 h-4 mr-2" />
+          {/* <Plus className="w-4 h-4 mr-2" /> */}
           Adicionar Documento
         </Button>
       </div>

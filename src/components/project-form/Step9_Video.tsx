@@ -5,6 +5,8 @@ import { Button } from '../ui/Button';
 import { designSystem } from '../../styles/components';
 import { useProjectFormStore } from '../../stores/project-form-store';
 import { videoSchema, type VideoData } from '../../lib/validators/project-schema';
+import { Input } from '../ui/Input';
+import { Textarea } from '../ui/Textarea';
 
 interface Step9VideoProps {
   onNext: () => void;
@@ -58,7 +60,7 @@ const Step9_Video = memo(({ onNext, onBack }: Step9VideoProps) => {
         <label className="block text-sm font-medium text-primary-900 mb-2">
           URL do Vídeo
         </label>
-        <input
+        <Input
           {...register('promotional_video_url')}
           className={`w-full ${formErrors.promotional_video_url ? 'border-red-500' : ''}`}
           placeholder="Cole o link do vídeo (YouTube, TikTok, etc.)"
@@ -72,7 +74,7 @@ const Step9_Video = memo(({ onNext, onBack }: Step9VideoProps) => {
         <label className="block text-sm font-medium text-primary-900 mb-2">
           Plataforma do Vídeo
         </label>
-        <input
+        <Input
           {...register('promotional_video_platform')}
           className={`w-full ${formErrors.promotional_video_platform ? 'border-red-500' : ''}`}
           placeholder="YouTube, TikTok, etc."
@@ -86,10 +88,10 @@ const Step9_Video = memo(({ onNext, onBack }: Step9VideoProps) => {
         <label className="block text-sm font-medium text-primary-900 mb-2">
           ID de Incorporação do Vídeo
         </label>
-        <input
+        <Input
           {...register('promotional_video_embed_id')}
-          className={`w-full ${formErrors.promotional_video_embed_id ? 'border-red-500' : ''}`}
           placeholder="ID do vídeo para embed (opcional)"
+          error={!!formErrors.promotional_video_embed_id}
         />
         {formErrors.promotional_video_embed_id && (
           <p className="text-red-500 text-sm mt-1">{formErrors.promotional_video_embed_id.message}</p>
@@ -100,11 +102,11 @@ const Step9_Video = memo(({ onNext, onBack }: Step9VideoProps) => {
         <label className="block text-sm font-medium text-primary-900 mb-2">
           Descrição do Vídeo
         </label>
-        <textarea
+        <Textarea
           {...register('promotional_video_description')}
-          className={`w-full ${formErrors.promotional_video_description ? 'border-red-500' : ''}`}
           placeholder="Descreva o conteúdo do vídeo (opcional)"
           rows={3}
+          error={!!formErrors.promotional_video_description}
         />
         {formErrors.promotional_video_description && (
           <p className="text-red-500 text-sm mt-1">{formErrors.promotional_video_description.message}</p>

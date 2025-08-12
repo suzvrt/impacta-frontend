@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 interface PortalProps {
@@ -7,26 +7,27 @@ interface PortalProps {
 }
 
 export const Portal = ({ children, target }: PortalProps) => {
-  const portalRoot = useRef<Element | null>(null);
+  const [portalRoot, setPortalRoot] = useState<Element | null>(null);
 
   useEffect(() => {
     // Use provided target or create/find portal root
     if (target) {
-      portalRoot.current = target;
-    } else {
-      let portalElement = document.getElementById('portal-root');
-      if (!portalElement) {
-        portalElement = document.createElement('div');
-        portalElement.id = 'portal-root';
-        document.body.appendChild(portalElement);
-      }
-      portalRoot.current = portalElement;
+      setPortalRoot(target);
+      return;
     }
+
+    let portalElement = document.getElementById('portal-root');
+    if (!portalElement) {
+      portalElement = document.createElement('div');
+      portalElement.id = 'portal-root';
+      document.body.appendChild(portalElement);
+    }
+    setPortalRoot(portalElement);
   }, [target]);
 
-  if (!portalRoot.current) {
+  if (!portalRoot) {
     return null;
   }
 
-  return createPortal(children, portalRoot.current);
-}; 
+  return createPortal(children, portalRoot);
+};
