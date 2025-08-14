@@ -1,15 +1,24 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
+import { Progress } from '../components/ui/Progress';
 import { BeneficiaryDashboardSkeleton } from '../components/common';
-import { NavigationHeader } from '../components/common/NavigationHeader';
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
 import { authService, tokenManager } from '../services/authApi';
 import { API_CONFIG } from '../config/api';
 import { api } from '../services/api';
 import { Icon } from '../components/ui/Icon';
+import { 
+  BanknotesIcon,
+  ListBulletIcon,
+  UserGroupIcon,
+  RocketLaunchIcon,
+  PlusCircleIcon,
+  PencilSquareIcon
+} from '@heroicons/react/24/solid';
 
 interface DashboardStats {
   totalReceived: number;
@@ -38,7 +47,6 @@ interface ProjectSummary {
 }
 
 export const BeneficiaryCompanyDashboard = () => {
-  const navigate = useNavigate();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [recentInvestments, setRecentInvestments] = useState<RecentInvestment[]>([]);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
@@ -100,15 +108,19 @@ export const BeneficiaryCompanyDashboard = () => {
     return new Date(dateString).toLocaleDateString('pt-BR');
   };
 
-  const getStatusBadge = (status: string) => {
-    const statusClasses = {
-      active: designSystem.badge.success,
-      completed: designSystem.badge.info,
-      pending: designSystem.badge.warning,
-      draft: designSystem.badge.secondary
-    };
-    
-    return `${designSystem.badge.base} ${statusClasses[status as keyof typeof statusClasses]}`;
+  const renderStatusBadge = (status: 'active' | 'completed' | 'pending' | 'draft') => {
+    const variant =
+      status === 'active' ? 'success' :
+      status === 'completed' ? 'info' :
+      status === 'pending' ? 'warning' : 'secondary';
+    return (
+      <Badge variant={variant as any} size="sm">
+        {status === 'active' ? messages.beneficiaryCompany.projectList.active :
+          status === 'completed' ? messages.beneficiaryCompany.projectList.completed :
+          status === 'pending' ? messages.investor.status.pending :
+          messages.beneficiaryCompany.projectList.draft}
+      </Badge>
+    );
   };
 
   const calculateProgress = (received: number, target: number) => {
@@ -119,28 +131,8 @@ export const BeneficiaryCompanyDashboard = () => {
     return <BeneficiaryDashboardSkeleton />;
   }
 
-  // Navigation actions for the header
-  const navigationActions = [
-    {
-      label: 'Criar Projeto',
-      onClick: () => navigate('/project-registration'),
-      variant: 'primary' as const,
-    },
-    {
-      label: 'Meus Rascunhos',
-      onClick: () => navigate('/my-drafts'),
-      variant: 'outline' as const,
-    },
-  ];
-
   return (
     <div className={designSystem.container}>
-      {/* Navigation Header */}
-      <NavigationHeader
-        showBack={true}
-        actions={navigationActions}
-      />
-
       {/* Header */}
       <div className={designSystem.section}>
         <div className="flex justify-between items-start">
@@ -153,9 +145,7 @@ export const BeneficiaryCompanyDashboard = () => {
             </p>
           </div>
           <Link to={`/companies/beneficiary/${tokenManager.getUserData()?.companyId}`}>
-            <Button variant="outline" size="small">
-              Ver Perfil Público
-            </Button>
+            <Button variant="outline" size="small">Ver Perfil Público</Button>
           </Link>
         </div>
       </div>
@@ -163,10 +153,8 @@ export const BeneficiaryCompanyDashboard = () => {
       {/* Stats Grid */}
       <div className={`${designSystem.dashboard.grid} ${designSystem.section}`}>
         <Card className={designSystem.dashboard.statCard}>
-          <Icon size="xl" variant="success" ariaLabel="Investimentos recebidos">
-            <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4zM18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" />
-            </svg>
+          <Icon size="2xl" variant="success" ariaLabel="Investimentos recebidos">
+            <BanknotesIcon className="w-full h-full" />
           </Icon>
           <div className={designSystem.dashboard.statValue}>
             {stats ? formatCurrency(stats.totalReceived) : '-'}
@@ -177,10 +165,8 @@ export const BeneficiaryCompanyDashboard = () => {
         </Card>
 
         <Card className={designSystem.dashboard.statCard}>
-          <Icon size="xl" variant="primary" ariaLabel="Investimentos ativos">
-            <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
-            </svg>
+          <Icon size="2xl" variant="primary" ariaLabel="Investimentos ativos">
+            <ListBulletIcon className="w-full h-full" />
           </Icon>
           <div className={designSystem.dashboard.statValue}>
             {stats?.activeInvestments || 0}
@@ -191,10 +177,8 @@ export const BeneficiaryCompanyDashboard = () => {
         </Card>
 
         <Card className={designSystem.dashboard.statCard}>
-          <Icon size="xl" variant="accent" ariaLabel="Total de investidores">
-            <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+          <Icon size="2xl" variant="accent" ariaLabel="Total de investidores">
+            <UserGroupIcon className="w-full h-full" />
           </Icon>
           <div className={designSystem.dashboard.statValue}>
             {stats?.totalInvestorCompanies || 0}
@@ -205,10 +189,8 @@ export const BeneficiaryCompanyDashboard = () => {
         </Card>
 
         <Card className={designSystem.dashboard.statCard}>
-          <Icon size="xl" variant="warning" ariaLabel="Projetos ativos">
-            <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
-            </svg>
+          <Icon size="2xl" variant="warning" ariaLabel="Projetos ativos">
+            <RocketLaunchIcon className="w-full h-full" />
           </Icon>
           <div className={designSystem.dashboard.statValue}>
             {stats?.activeProjects || 0}
@@ -230,9 +212,9 @@ export const BeneficiaryCompanyDashboard = () => {
           </Link>
         </div>
 
-        <Card className="overflow-hidden">
+        <div className={designSystem.table.container}>
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className={designSystem.table.table}>
               <thead className={designSystem.table.header}>
                 <tr>
                   <th className={designSystem.table.headerCell}>
@@ -255,31 +237,32 @@ export const BeneficiaryCompanyDashboard = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className={designSystem.table.body}>
                 {projects.map((project) => (
                   <tr key={project.id} className={designSystem.table.row}>
                     <td className={designSystem.table.cell}>
-                      <div className="font-medium text-primary-900">
+                      <div className="font-medium text-divino-700">
                         {project.name}
                       </div>
                     </td>
                     <td className={designSystem.table.cell}>
-                      <div className="font-semibold text-success-600">
+                      <div className="font-semibold text-green-600">
                         {formatCurrency(project.totalReceived)}
                       </div>
-                      <div className="text-sm text-secondary-600">
+                      <div className="text-sm text-divino-500/70">
                         {messages.common.of} {formatCurrency(project.targetAmount)}
                       </div>
                     </td>
                     <td className={designSystem.table.cell}>
-                      <div className="flex items-center space-x-2">
-                        <div className="w-16 bg-primary-100 rounded-full h-2">
-                          <div 
-                            className="bg-success-500 h-2 rounded-full transition-all duration-300"
-                            style={{ width: `${calculateProgress(project.totalReceived, project.targetAmount)}%` }}
-                          ></div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-32">
+                          <Progress
+                            value={calculateProgress(project.totalReceived, project.targetAmount)}
+                            size="sm"
+                            showText={false}
+                          />
                         </div>
-                        <span className="text-sm font-medium">
+                        <span className={designSystem.progress.text}>
                           {Math.round(calculateProgress(project.totalReceived, project.targetAmount))}%
                         </span>
                       </div>
@@ -288,18 +271,11 @@ export const BeneficiaryCompanyDashboard = () => {
                       {project.investorCount}
                     </td>
                     <td className={designSystem.table.cell}>
-                      <span className={getStatusBadge(project.status)}>
-                        {project.status === 'active' ? messages.beneficiaryCompany.projectList.active :
-                         project.status === 'completed' ? messages.beneficiaryCompany.projectList.completed :
-                         messages.beneficiaryCompany.projectList.draft}
-                      </span>
+                      {renderStatusBadge(project.status)}
                     </td>
                     <td className={designSystem.table.cell}>
-                      <Link
-                        to={`/projects/${project.id}`}
-                        className={`${designSystem.button.ghost} text-sm`}
-                      >
-                        {messages.common.details}
+                      <Link to={`/projects/${project.id}`}>
+                        <Button variant="ghost" size="small">{messages.common.details}</Button>
                       </Link>
                     </td>
                   </tr>
@@ -307,7 +283,7 @@ export const BeneficiaryCompanyDashboard = () => {
               </tbody>
             </table>
           </div>
-        </Card>
+        </div>
 
         {projects.length === 0 && (
           <Card className="text-center py-12">
@@ -329,9 +305,9 @@ export const BeneficiaryCompanyDashboard = () => {
           </h2>
         </div>
 
-        <Card className="overflow-hidden">
+        <div className={designSystem.table.container}>
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className={designSystem.table.table}>
               <thead className={designSystem.table.header}>
                 <tr>
                   <th className={designSystem.table.headerCell}>
@@ -354,21 +330,21 @@ export const BeneficiaryCompanyDashboard = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className={designSystem.table.body}>
                 {recentInvestments.map((investment) => (
                   <tr key={investment.id} className={designSystem.table.row}>
                     <td className={designSystem.table.cell}>
-                      <div className="font-medium text-primary-900">
+                      <div className="font-medium text-divino-700">
                         {investment.projectName}
                       </div>
                     </td>
                     <td className={designSystem.table.cell}>
-                      <div className="font-medium text-secondary-900">
+                      <div className="font-medium text-divino-700">
                         {investment.investorCompanyName}
                       </div>
                     </td>
                     <td className={designSystem.table.cell}>
-                      <span className="font-semibold text-success-600">
+                      <span className="font-semibold text-green-600">
                         {formatCurrency(investment.amount)}
                       </span>
                     </td>
@@ -376,18 +352,11 @@ export const BeneficiaryCompanyDashboard = () => {
                       {formatDate(investment.date)}
                     </td>
                     <td className={designSystem.table.cell}>
-                      <span className={getStatusBadge(investment.status)}>
-                        {investment.status === 'active' ? messages.investor.status.active :
-                         investment.status === 'completed' ? messages.investor.status.completed :
-                         messages.investor.status.pending}
-                      </span>
+                      {renderStatusBadge(investment.status)}
                     </td>
                     <td className={designSystem.table.cell}>
-                      <Link
-                        to={`/projects/${investment.projectId}`}
-                        className={`${designSystem.button.ghost} text-sm`}
-                      >
-                        {messages.common.details}
+                      <Link to={`/projects/${investment.projectId}`}>
+                        <Button variant="ghost" size="small">{messages.common.details}</Button>
                       </Link>
                     </td>
                   </tr>
@@ -395,7 +364,7 @@ export const BeneficiaryCompanyDashboard = () => {
               </tbody>
             </table>
           </div>
-        </Card>
+        </div>
 
         {recentInvestments.length === 0 && (
           <Card className="text-center py-12">
@@ -416,10 +385,10 @@ export const BeneficiaryCompanyDashboard = () => {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="p-6 text-center hover:shadow-brand-lg transition-all duration-200">
-            <div className={`${designSystem.dashboard.statIcon} bg-primary-100 text-primary-600 mx-auto`}>
-              <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clipRule="evenodd" />
-              </svg>
+            <div className="mx-auto mb-2">
+              <Icon size="2xl" variant="primary" ariaLabel={messages.beneficiaryCompany.createProject}>
+                <PlusCircleIcon className="w-full h-full" />
+              </Icon>
             </div>
             <h3 className={`${designSystem.heading.h4} mb-2`}>
               {messages.beneficiaryCompany.createProject}
@@ -427,16 +396,16 @@ export const BeneficiaryCompanyDashboard = () => {
             <p className={`${designSystem.heading.caption} mb-4`}>
               {messages.landing.hero.registerProject}
             </p>
-            <Link to="/project-registration" className={designSystem.button.primary}>
-              {messages.landing.hero.registerProject}
+            <Link to="/project-registration">
+              <Button variant="primary">{messages.landing.hero.registerProject}</Button>
             </Link>
           </Card>
 
           <Card className="p-6 text-center hover:shadow-brand-lg transition-all duration-200">
-            <div className={`${designSystem.dashboard.statIcon} bg-accent-100 text-accent-600 mx-auto`}>
-              <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-              </svg>
+            <div className="mx-auto mb-2">
+              <Icon size="2xl" variant="accent" ariaLabel={messages.drafts.title}>
+                <PencilSquareIcon className="w-full h-full" />
+              </Icon>
             </div>
             <h3 className={`${designSystem.heading.h4} mb-2`}>
               {messages.drafts.title}
@@ -444,16 +413,16 @@ export const BeneficiaryCompanyDashboard = () => {
             <p className={`${designSystem.heading.caption} mb-4`}>
               {messages.drafts.manage}
             </p>
-            <Link to="/my-drafts" className={designSystem.button.outline}>
-              {messages.drafts.actions.continueEditing}
+            <Link to="/my-drafts">
+              <Button variant="outline">{messages.drafts.actions.continueEditing}</Button>
             </Link>
           </Card>
 
           <Card className="p-6 text-center hover:shadow-brand-lg transition-all duration-200">
-            <div className={`${designSystem.dashboard.statIcon} bg-success-100 text-success-600 mx-auto`}>
-              <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
-              </svg>
+            <div className="mx-auto mb-2">
+              <Icon size="2xl" variant="success" ariaLabel={messages.beneficiaryCompany.investorList.title}>
+                <UserGroupIcon className="w-full h-full" />
+              </Icon>
             </div>
             <h3 className={`${designSystem.heading.h4} mb-2`}>
               {messages.beneficiaryCompany.investorList.title}

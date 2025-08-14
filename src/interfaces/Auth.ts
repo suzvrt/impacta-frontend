@@ -80,26 +80,26 @@ export interface RoleConfig {
 
 export const ROLE_CONFIGS: Record<UserRole, RoleConfig> = {
   admin: {
-    name: 'Administrator',
-    description: 'Platform administrator with full access',
+    name: 'Administrador',
+    description: 'Administrador da plataforma com acesso total',
     redirectPath: '/projects',
     permissions: ['manage_users', 'manage_projects', 'manage_investments', 'view_analytics']
   },
   company: {
-    name: 'Beneficiary Company',
-    description: 'Representative of a company seeking investment',
+    name: 'Empresa Beneficiária',
+    description: 'Representante de uma empresa que busca investimento',
     redirectPath: '/projects',
     permissions: ['create_projects', 'manage_projects', 'view_investments', 'view_analytics', 'report_impact']
   },
   investor_company: {
-    name: 'Investor Company',
-    description: 'Representative of an investor company managing investments',
+    name: 'Empresa Investidora',
+    description: 'Representante de uma empresa que gerencia investimentos',
     redirectPath: '/projects',
     permissions: ['view_projects', 'create_investments', 'manage_company_investments', 'view_company_portfolio', 'view_analytics', 'manage_investment_team']
   },
   super_admin: {
-    name: 'Super Administrator',
-    description: 'System administrator with all privileges',
+    name: 'Administrador',
+    description: 'Administrador do sistema com todos os privilégios',
     redirectPath: '/projects',
     permissions: ['*']
   }

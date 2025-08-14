@@ -392,7 +392,8 @@ export const authService = {
   },
 
   getProfile: async (): Promise<ProfileResponse> => {
-    const response = await authApi.get<ProfileResponse>('/auth/profile');
+    // Backend exposes /auth/me for the current authenticated user
+    const response = await authApi.get<ProfileResponse>('/auth/me');
     return response.data;
   },
 

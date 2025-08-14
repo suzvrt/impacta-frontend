@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { NavigationHeader } from '../components/common/NavigationHeader';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
@@ -92,12 +91,15 @@ const InvestmentPage: React.FC = () => {
 
   // Validation state
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  // Track which quick option is selected (5,10,15,20,25,remaining,custom)
+  const [selectedAmountOption, setSelectedAmountOption] = useState<string>('');
 
   // Dynamic investment amounts based on project data
   const getInvestmentAmounts = () => {
     if (!project) return [];
     
-    const remainingAmount = project.totalAmountRequested - project.currentAmountRaised;
+    const remainingAmountRaw = project.totalAmountRequested - project.currentAmountRaised;
+    const remainingAmount = Math.max(0, remainingAmountRaw);
     const amounts = [
       { value: '5', label: '5% do projeto', description: formatCurrency((project.totalAmountRequested * 5) / 100) },
       { value: '10', label: '10% do projeto', description: formatCurrency((project.totalAmountRequested * 10) / 100) },
@@ -182,11 +184,12 @@ const InvestmentPage: React.FC = () => {
 
   // Handle amount selection
   const handleAmountSelect = (amount: string) => {
+    setSelectedAmountOption(amount);
     if (amount === 'custom') {
       setForm(prev => ({ ...prev, amount: '' }));
     } else if (amount === 'remaining') {
       if (project) {
-        const remainingAmount = project.totalAmountRequested - project.currentAmountRaised;
+        const remainingAmount = Math.max(0, project.totalAmountRequested - project.currentAmountRaised);
         setForm(prev => ({ ...prev, amount: remainingAmount.toString() }));
       }
     } else {
@@ -205,6 +208,13 @@ const InvestmentPage: React.FC = () => {
 
     if (!form.amount || parseFloat(form.amount) < 100) {
       errors.amount = 'Valor mínimo de investimento é R$ 100,00';
+    }
+
+    if (project) {
+      const remainingAmount = Math.max(0, project.totalAmountRequested - project.currentAmountRaised);
+      if (parseFloat(form.amount || '0') > remainingAmount) {
+        errors.amount = `Valor não pode exceder o restante para meta (${formatCurrency(remainingAmount)})`;
+      }
     }
 
     if (parseFloat(form.amount) > 1000000) {
@@ -255,6 +265,30 @@ const InvestmentPage: React.FC = () => {
 
     setValidationErrors(errors);
     return Object.keys(errors).length === 0;
+  };
+
+  // Basic pre-submit check to enable button
+  const canSubmit = () => {
+    // Required base fields
+    const hasAmount = !!form.amount && parseFloat(form.amount) >= 100;
+    const hasMethod = !!form.paymentMethod;
+    const hasTerm = !!form.investmentTerm;
+    const termsOk = form.acceptTerms && form.acceptRiskDisclosure && form.acceptDataProcessing;
+
+    // Per method
+    if (form.paymentMethod === 'credit_card') {
+      const ccOk = !!form.cardNumber && form.cardNumber.replace(/\s/g, '').length >= 13
+        && !!form.cardExpiry && /^\d{2}\/\d{2}$/.test(form.cardExpiry)
+        && !!form.cardCvv && form.cardCvv.length >= 3
+        && !!form.cardHolderName && form.cardHolderName.trim().length >= 3;
+      return hasAmount && hasMethod && hasTerm && termsOk && ccOk && Object.keys(validationErrors).length === 0;
+    }
+    if (form.paymentMethod === 'pix') {
+      const pixOk = !!form.pixKey && form.pixKey.trim().length >= 3;
+      return hasAmount && hasMethod && hasTerm && termsOk && pixOk && Object.keys(validationErrors).length === 0;
+    }
+    // For boleto/bank_transfer minimal check
+    return hasAmount && hasMethod && hasTerm && termsOk && Object.keys(validationErrors).length === 0;
   };
 
   // Format card number with spaces
@@ -355,18 +389,6 @@ const InvestmentPage: React.FC = () => {
 
   return (
     <div className={designSystem.container}>
-      {/* Navigation Header */}
-      <NavigationHeader 
-        showBack 
-        actions={[
-          {
-            label: 'Ver Projeto',
-            variant: 'outline' as const,
-            onClick: () => navigate(`/projects/${id}`)
-          }
-        ]}
-      />
-
       {/* Page Header */}
       <div className="mb-8">
         <h1 className={designSystem.heading.h1}>Investir no Projeto</h1>
@@ -467,17 +489,25 @@ const InvestmentPage: React.FC = () => {
 
                 <div className={designSystem.form.section.content}>
                   {/* Quick Amount Selection */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+                  {/* Remaining to goal chip */}
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm text-divino-500/70">Restante para bater a meta</span>
+                    <span className="px-3 py-1 rounded-full text-xs font-medium bg-divino-500/10 text-divino-600 border border-divino-500/20">
+                      {formatCurrency(Math.max(0, project.totalAmountRequested - project.currentAmountRaised))}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6" role="group" aria-label="Selecione o valor do investimento">
                     {getInvestmentAmounts().map((option) => (
                       <button
                         key={option.value}
                         type="button"
                         onClick={() => handleAmountSelect(option.value)}
                         className={`p-4 rounded-lg border-2 text-center transition-all duration-200 ${
-                          form.amount === option.value
+                          selectedAmountOption === option.value
                             ? 'border-divino-500 bg-divino-500/5 text-divino-500'
                             : 'border-divino-500/20 hover:border-divino-500/40 hover:bg-divino-500/5'
                         } ${designSystem.touchOptimization.touchLarge}`}
+                        aria-pressed={selectedAmountOption === option.value}
                       >
                         <div className="font-semibold">{option.label}</div>
                         <div className="text-xs text-divino-500/60">{option.description}</div>
@@ -487,22 +517,27 @@ const InvestmentPage: React.FC = () => {
 
                   {/* Custom Amount Input */}
                   <div className={designSystem.form.fieldGroup.base}>
-                    <label className={designSystem.form.label.base}>
+                    <label className={designSystem.form.label.base} htmlFor="custom-amount">
                       Valor Personalizado (R$)
                     </label>
                     <Input
+                      id="custom-amount"
                       type="number"
                       placeholder="0,00"
                       value={form.amount}
-                      onChange={(e) => handleFormChange('amount', e.target.value)}
+                      onChange={(e) => { setSelectedAmountOption('custom'); handleFormChange('amount', e.target.value); }}
                       error={!!validationErrors.amount}
                       className="text-lg font-semibold"
                       min="100"
                       max="1000000"
                       step="0.01"
+                      aria-describedby="amount-hint"
                     />
+                    <div id="amount-hint" className="text-xs text-divino-500/60 mt-1">
+                      Mínimo {formatCurrency(100)} • Máximo {formatCurrency(1000000)} • Restante {formatCurrency(Math.max(0, project.totalAmountRequested - project.currentAmountRaised))}
+                    </div>
                     {validationErrors.amount && (
-                      <div className={designSystem.form.error.base}>
+                      <div className={designSystem.form.error.base} aria-live="polite">
                         <span className={designSystem.form.error.icon}>⚠️</span>
                         <span>{validationErrors.amount}</span>
                       </div>
@@ -863,14 +898,16 @@ const InvestmentPage: React.FC = () => {
                   variant="secondary"
                   onClick={() => navigate(`/projects/${id}`)}
                   disabled={submitting}
+                  aria-label="Cancelar pagamento"
                 >
                   Cancelar
                 </Button>
                 <Button
                   type="submit"
                   variant="primary"
-                  disabled={submitting}
+                  disabled={submitting || !canSubmit()}
                   className="min-w-[200px]"
+                  aria-label="Confirmar pagamento"
                 >
                   {submitting ? (
                     <div className="flex items-center space-x-2">
@@ -888,6 +925,8 @@ const InvestmentPage: React.FC = () => {
       </div>
 
       {/* Success/Error Messages */}
+      {/* aria-live region for async status */}
+      <div aria-live="polite" aria-atomic="true">
       {success && (
         <Alert variant="success" className="mt-6">
           <div className="flex items-start space-x-3">
@@ -911,6 +950,7 @@ const InvestmentPage: React.FC = () => {
           </div>
         </Alert>
       )}
+      </div>
 
       {/* Payment Processing Status */}
       {submitting && (

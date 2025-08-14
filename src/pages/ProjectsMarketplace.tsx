@@ -1,25 +1,26 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+//
 import { ProjectCard } from '../components/projects/ProjectCard';
 import { SearchBar } from '../components/common/SearchBar';
 import { FilterAccordion } from '../components/common/FilterAccordion';
 import { Card } from '../components/ui/Card';
 import { PageLayout } from '../components/ui/PageLayout';
 import { Button } from '../components/ui/Button';
+import { Select } from '../components/ui/Select';
 import { projectsApi } from '../services/api';
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
 import type { ProjectWithLegacy } from '../interfaces/Project';
 import { ProjectsMarketplaceSkeleton } from '../components/common/ProjectsMarketplaceSkeleton';
-import { NavigationHeader } from '../components/common/NavigationHeader';
+import { calculateTemporaryImpactScore } from '../utils/impactScore';
 
 export const ProjectsMarketplace = () => {
-  const navigate = useNavigate();
   const [projects, setProjects] = useState<ProjectWithLegacy[]>([]);
   const [filteredProjects, setFilteredProjects] = useState<ProjectWithLegacy[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [sortBy, setSortBy] = useState<'rank' | 'impact' | 'recent' | 'value_low' | 'value_high'>('rank');
 
   // Filter states
   const [selectedCategory, setSelectedCategory] = useState('');
@@ -99,7 +100,7 @@ export const ProjectsMarketplace = () => {
     fetchProjects();
   }, []);
 
-  // Apply filters
+  // Apply filters and sorting
   useEffect(() => {
     let filtered = [...projects];
 
@@ -154,8 +155,39 @@ export const ProjectsMarketplace = () => {
       filtered = filtered.filter(project => project.status === selectedStatus);
     }
 
+    // Sorting
+    const getDate = (p: ProjectWithLegacy) => {
+      return p.approvedAt || p.submittedAt || '';
+    };
+
+    const getAmount = (p: ProjectWithLegacy) => {
+      return (p.totalAmountRequested as number) || (p.targetAmount as number) || 0;
+    };
+
+    if (sortBy === 'rank') {
+      filtered.sort((a, b) => {
+        const sa = calculateTemporaryImpactScore(a);
+        const sb = calculateTemporaryImpactScore(b);
+        if (sb !== sa) return sb - sa;
+        // Tie-breaker: most recent first
+        return (new Date(getDate(b)).getTime() || 0) - (new Date(getDate(a)).getTime() || 0);
+      });
+    } else if (sortBy === 'impact') {
+      filtered.sort((a, b) => {
+        const ia = typeof a.impactScore === 'number' ? a.impactScore : calculateTemporaryImpactScore(a);
+        const ib = typeof b.impactScore === 'number' ? b.impactScore : calculateTemporaryImpactScore(b);
+        return (ib as number) - (ia as number);
+      });
+    } else if (sortBy === 'recent') {
+      filtered.sort((a, b) => (new Date(getDate(b)).getTime() || 0) - (new Date(getDate(a)).getTime() || 0));
+    } else if (sortBy === 'value_low') {
+      filtered.sort((a, b) => getAmount(a) - getAmount(b));
+    } else if (sortBy === 'value_high') {
+      filtered.sort((a, b) => getAmount(b) - getAmount(a));
+    }
+
     setFilteredProjects(filtered);
-  }, [projects, searchTerm, selectedCategory, selectedSDGs, selectedValueRange, selectedStates, selectedCities, selectedStatus]);
+  }, [projects, searchTerm, selectedCategory, selectedSDGs, selectedValueRange, selectedStates, selectedCities, selectedStatus, sortBy]);
 
   const clearAllFilters = () => {
     setSearchTerm('');
@@ -201,77 +233,78 @@ export const ProjectsMarketplace = () => {
     );
   }
 
-  // Navigation actions for the header
-  const navigationActions = [
-    {
-      label: 'Ver Empresas',
-      onClick: () => navigate('/companies'),
-      variant: 'outline' as const,
-    },
-  ];
-
   return (
     <PageLayout
       title={messages.marketplace.title}
       subtitle={messages.marketplace.subtitle}
     >
-      {/* Navigation Header */}
-      <NavigationHeader
-        showBack={true}
-        actions={navigationActions}
-      />
-
-        <div className="space-y-6">
+        <div className="space-y-5">
           {/* Search and Filters */}
-          <Card className="space-y-4">
-            <div className="flex gap-2">
-              <div className="flex-1">
+          <Card className="space-y-3 sm:space-y-4">
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-2">
+              <div className="w-full sm:flex-1">
                 <SearchBar
                   value={searchTerm}
                   onChange={setSearchTerm}
                   placeholder={messages.marketplace.searchPlaceholder}
                 />
               </div>
-              {/* Mobile Filter Button */}
-              {isMobile ? (
-                <button
-                  className="flex items-center gap-2 px-4 py-2 bg-divino-blue text-white rounded-lg font-medium shadow-md sm:hidden"
-                  onClick={() => setIsMobileFilterOpen(true)}
-                  aria-label="Abrir filtros"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707l-6.414 6.414A1 1 0 0013 14.414V19a1 1 0 01-1.447.894l-4-2A1 1 0 017 17v-2.586a1 1 0 00-.293-.707L3.293 6.707A1 1 0 013 6V4z" />
-                  </svg>
-                  Filtrar{activeFiltersCount > 0 && (
-                    <span className="ml-1 bg-white text-divino-blue rounded-full px-2 py-0.5 text-xs font-bold">{activeFiltersCount}</span>
-                  )}
-                </button>
-              ) : (
-                /* Desktop Filter Toggle Button */
-                <button
-                  onClick={() => setIsFiltersExpanded(!isFiltersExpanded)}
-                  className="flex-shrink-0 min-h-[48px] w-12 bg-white/50 backdrop-blur-sm border border-divino-blue/20 rounded-xl hover:bg-divino-blue/5 transition-all duration-200 flex items-center justify-center relative"
-                >
-                  <svg
-                    className="h-5 w-5 text-divino-blue/60"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
+              <div className="flex w-full sm:w-auto gap-2">
+                <div className="flex-1 sm:w-56">
+                  <Select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as any)}
+                    options={[
+                      { value: 'rank', label: 'Relevância (Beta)' },
+                      { value: 'impact', label: 'Maior Impacto' },
+                      { value: 'recent', label: 'Mais Recentes' },
+                      { value: 'value_low', label: 'Menor Valor' },
+                      { value: 'value_high', label: 'Maior Valor' },
+                    ]}
+                    aria-label="Ordenação do marketplace"
+                  />
+                </div>
+                {/* Mobile Filter Button */}
+                {isMobile ? (
+                  <button
+                    className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 min-h-[48px] bg-divino-blue text-white rounded-xl font-medium shadow-md sm:hidden"
+                    onClick={() => setIsMobileFilterOpen(true)}
+                    aria-label="Abrir filtros"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                    />
-                  </svg>
-                  {activeFiltersCount > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-divino-blue text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
-                      {activeFiltersCount}
-                    </span>
-                  )}
-                </button>
-              )}
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707l-6.414 6.414A1 1 0 0013 14.414V19a1 1 0 01-1.447.894l-4-2A1 1 0 017 17v-2.586a1 1 0 00-.293-.707L3.293 6.707A1 1 0 013 6V4z" />
+                    </svg>
+                    Filtrar{activeFiltersCount > 0 && (
+                      <span className="ml-1 bg-white text-divino-blue rounded-full px-2 py-0.5 text-xs font-bold">{activeFiltersCount}</span>
+                    )}
+                  </button>
+                ) : (
+                  /* Desktop Filter Toggle Button */
+                  <button
+                    onClick={() => setIsFiltersExpanded(!isFiltersExpanded)}
+                    className="flex-shrink-0 min-h-[48px] w-12 bg-white/50 backdrop-blur-sm border border-divino-blue/20 rounded-xl hover:bg-divino-blue/5 transition-all duration-200 flex items-center justify-center relative"
+                  >
+                    <svg
+                      className="h-5 w-5 text-divino-blue/60"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                      />
+                    </svg>
+                    {activeFiltersCount > 0 && (
+                      <span className="absolute -top-2 -right-2 bg-divino-blue text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                        {activeFiltersCount}
+                      </span>
+                    )}
+                  </button>
+                )}
+              </div>
             </div>
             {/* Desktop Filters */}
             {!isMobile && (

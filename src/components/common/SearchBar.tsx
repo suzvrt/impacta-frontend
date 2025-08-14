@@ -27,7 +27,13 @@ type Props = {
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`${designSystem.input.base} pl-10 pr-12 text-sm placeholder-primary-900/50`}
+        className={`${designSystem.input.base} 
+          pl-9 sm:pl-10 pr-12 
+          text-sm sm:text-base 
+          rounded-lg sm:rounded-xl 
+          py-3 sm:py-4 
+          min-h-[40px] sm:min-h-[48px]
+          placeholder-primary-900/50`}
       />
       {value && (
         <button

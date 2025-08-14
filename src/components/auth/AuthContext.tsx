@@ -32,13 +32,40 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const checkAuth = async () => {
     try {
       const isAuth = await authService.checkAuthStatus();
-      const userData = tokenManager.getUserData();
-      
+      let userData = tokenManager.getUserData();
+
+      // If authenticated but we don't have cached user data, fetch it
+      if (isAuth && !userData) {
+        try {
+          const profile = await authService.getProfile();
+          const frontendUser: User = {
+            id: profile.user.id,
+            email: profile.user.email,
+            name: profile.user.name || profile.user.email,
+            role: profile.user.role,
+            companyId: profile.user.companyId,
+            profileImage: profile.user.profileImage,
+            isVerified: profile.user.isVerified ?? true,
+            documentVerificationStatus: 'approved',
+            termsAccepted: true,
+            privacyPolicyAccepted: true,
+            dataProcessingConsent: true,
+            marketingConsent: false,
+            createdAt: profile.user.createdAt || new Date().toISOString(),
+            lastLogin: new Date().toISOString(),
+          };
+          tokenManager.setUserData(frontendUser);
+          userData = frontendUser;
+        } catch (e) {
+          console.warn('Failed to fetch user profile after auth verification:', e);
+        }
+      }
+
       setIsAuthenticated(isAuth);
-      setUser(userData);
-      
+      setUser(userData || null);
+
       // Clear failed auth attempts on successful auth check
-      if (isAuth && userData) {
+      if (isAuth && (userData || tokenManager.getUserData())) {
         tokenManager.clearFailedAuthAttempts();
       }
     } catch (error) {

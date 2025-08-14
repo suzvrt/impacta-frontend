@@ -221,27 +221,19 @@ export const SDGInfoModal = ({ isOpen, sdg, onClose, onSdgChange }: SDGInfoModal
                   <button
                     key={relatedSDG.number}
                     onClick={() => handleSdgClick(relatedSDG.number)}
-                    className="w-full bg-white border border-gray-200 rounded-xl p-5 hover:border-navy/30 hover:shadow-md transition-all duration-200 text-left group"
+                    className="w-full bg-white border border-gray-200 rounded-xl p-5 hover:border-navy/30 hover:shadow-md transition-all duration-200 text-left"
                   >
-                    <div className="flex items-center gap-4 mb-3">
+                    <div className="flex items-start gap-4">
                       <SDGIcon sdg={relatedSDG.number} size="md" />
                       <div className="flex-1">
-                        <h4 className="font-bold text-navy text-base group-hover:text-navy/70">
-                          ODS {relatedSDG.number}
+                        <h4 className="font-bold text-navy text-base leading-snug">
+                          ODS {relatedSDG.number}: {relatedSDG.title}
                         </h4>
-                      </div>
-                      <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                        <svg className="w-5 h-5 text-navy/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                        </svg>
+                        <p className="mt-1 text-sm text-gray-600 leading-relaxed">
+                          {relatedSDG.description}
+                        </p>
                       </div>
                     </div>
-                    <p className="text-sm text-navy/70 leading-relaxed mb-2 group-hover:text-navy/60">
-                      {relatedSDG.title}
-                    </p>
-                    <p className="text-xs text-gray-600 leading-relaxed group-hover:text-gray-500">
-                      {relatedSDG.description}
-                    </p>
                   </button>
                 ))}
               </div>

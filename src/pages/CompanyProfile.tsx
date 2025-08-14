@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { companiesApi } from '../services/api';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { Card } from '../components/ui/Card';
 import { PageLayout } from '../components/ui/PageLayout';
-import { NavigationHeader } from '../components/common/NavigationHeader';
 import { Badge } from '../components/ui/Badge';
 import { SDGBadge } from '../components/sdg/SDGBadge';
 import { designSystem } from '../styles/components';
@@ -87,25 +86,42 @@ interface CompanyProfileData {
 }
 
 export const CompanyProfile = () => {
-  const { type, id } = useParams<{ type: 'beneficiary' | 'investor'; id: string }>();
-  const navigate = useNavigate();
+  const { type: routeType, id } = useParams<{ type?: 'beneficiary' | 'investor'; id: string }>();
   const [profile, setProfile] = useState<CompanyProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [resolvedType, setResolvedType] = useState<'beneficiary' | 'investor' | null>(routeType ?? null);
 
   useEffect(() => {
     const fetchProfile = async () => {
-      if (!id || !type) return;
+      if (!id) return;
 
       try {
         setLoading(true);
+        setError(null);
         const parsedId = parseInt(id, 10);
         if (isNaN(parsedId) || parsedId <= 0) {
           setError('ID da empresa inválido');
           return;
         }
-        
-        const profileData = await companiesApi.getPublicProfile(parsedId, type);
+
+        let effectiveType: 'beneficiary' | 'investor' | null = routeType ?? resolvedType;
+        if (!effectiveType) {
+          const generic = await companiesApi.getGenericById(parsedId);
+          if (!generic) {
+            setError('Perfil da empresa não encontrado');
+            return;
+          }
+          effectiveType = (generic as any).type as 'beneficiary' | 'investor';
+          setResolvedType(effectiveType);
+        }
+
+        if (!effectiveType) {
+          setError('Tipo de empresa desconhecido');
+          return;
+        }
+
+        const profileData = await companiesApi.getPublicProfile(parsedId, effectiveType);
         if (profileData) {
           setProfile(profileData);
         } else {
@@ -120,7 +136,7 @@ export const CompanyProfile = () => {
     };
 
     fetchProfile();
-  }, [id, type]);
+  }, [id, routeType]);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('pt-BR');
@@ -181,28 +197,8 @@ export const CompanyProfile = () => {
     );
   }
 
-  // Navigation actions for the header
-  const navigationActions = [
-    {
-      label: 'Ver Todas as Empresas',
-      onClick: () => navigate('/companies'),
-      variant: 'outline' as const,
-    },
-    {
-      label: 'Ver Projetos',
-      onClick: () => navigate('/projects'),
-      variant: 'outline' as const,
-    },
-  ];
-
   return (
     <PageLayout title={profile.name}>
-      {/* Navigation Header */}
-      <NavigationHeader
-        showBack={true}
-        actions={navigationActions}
-      />
-
       {/* Hero Section */}
       <div className="bg-gradient-to-r from-primary-600 to-primary-800 rounded-xl p-8 mb-8 text-white">
         <div className="flex items-start justify-between">
@@ -217,7 +213,7 @@ export const CompanyProfile = () => {
               </div>
             </div>
             
-            <div className="flex flex-wrap items-center gap-4 mb-4">
+          <div className="flex flex-wrap items-center gap-4 mb-4">
               {profile.type === 'beneficiary' && profile.verificationStatus && 
                 getVerificationBadge(profile.verificationStatus)
               }

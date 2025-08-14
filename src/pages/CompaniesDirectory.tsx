@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { PageLayout } from '../components/ui/PageLayout';
 import { Badge } from '../components/ui/Badge';
@@ -14,7 +14,6 @@ import {
   MapPinIcon,
   CalendarIcon
 } from '@heroicons/react/24/outline';
-import { NavigationHeader } from '../components/common/NavigationHeader';
 
 interface CompanyListing {
   id: number;
@@ -35,7 +34,6 @@ interface CompanyListing {
 }
 
 export const CompaniesDirectory = () => {
-  const navigate = useNavigate();
   const [companies, setCompanies] = useState<CompanyListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -160,26 +158,11 @@ export const CompaniesDirectory = () => {
     );
   }
 
-  // Navigation actions for the header
-  const navigationActions = [
-    {
-      label: 'Ver Projetos',
-      onClick: () => navigate('/projects'),
-      variant: 'outline' as const,
-    },
-  ];
-
   return (
     <PageLayout
       title="Diretório de Empresas"
       subtitle="Descubra organizações beneficiárias e empresas investidoras em nossa plataforma"
     >
-      {/* Navigation Header */}
-      <NavigationHeader
-        showBack={true}
-        actions={navigationActions}
-      />
-
       {/* Search and Filter Header */}
       <div className="mb-8">
         <Card>

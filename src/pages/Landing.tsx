@@ -7,17 +7,16 @@ import { SDGGuideModal } from '../components/modals/SDGGuideModal';
 import { SDGInfoModal } from '../components/modals/SDGInfoModal';
 import { designSystem } from '../styles/components';
 import { useImagePreloader } from '../hooks/useImagePreloader';
+import { MagnifyingGlassIcon, ShieldCheckIcon, ChartBarIcon, PlusIcon } from '@heroicons/react/24/outline';
+import { Navbar, Footer } from '../components/layout';
 
 export const Landing = () => {
   const navigate = useNavigate();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSDGGuideModalOpen, setIsSDGGuideModalOpen] = useState(false);
   const [isSDGInfoModalOpen, setIsSDGInfoModalOpen] = useState(false);
   const [selectedSDG, setSelectedSDG] = useState<number | null>(null);
+  const SHOW_FEATURED_PROJECTS = false;
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
 
   // Preload hero background image
   const heroImageUrl = 'https://amazonia.exame.com/wp-content/uploads/2021/09/GettyImages-1257653584.jpg';
@@ -47,87 +46,14 @@ export const Landing = () => {
 
   return (
     <div className="bg-gray-50 text-gray-900 antialiased">
-      {/* Header */}
-      <header className="bg-white/95 backdrop-blur-md fixed top-0 left-0 right-0 z-30 shadow-lg border-b border-gray-200">
-        <div className="container mx-auto flex justify-between items-center py-4 px-4 sm:px-6 lg:px-8">
-          <button onClick={() => navigate('/')} className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-divino-blue rounded-lg flex items-center justify-center">
-              <span className="text-white text-2xl font-bold">#</span>
-            </div>
-            <span className="text-xl font-bold tracking-tight text-divino-blue">#édivino</span>
-          </button>
-          <nav className="hidden md:flex items-center space-x-8">
-            <a href="#proposito" className="text-gray-700 hover:text-divino-blue transition-colors">Propósito</a>
-            <a href="#ods" className="text-gray-700 hover:text-divino-blue transition-colors">ODS</a>
-            <a href="#contato" className="text-gray-700 hover:text-divino-blue transition-colors">Contato</a>
-          </nav>
-          <Button
-            onClick={() => navigate('/login')}
-            variant="primary"
-            size="small"
-            className="hidden md:inline-flex"
-          >
-            Login
-          </Button>
-          <button
-            onClick={toggleMobileMenu}
-            className="md:hidden p-2 rounded-md text-gray-700 hover:bg-gray-100"
-          >
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16m-7 6h7" />
-            </svg>
-          </button>
-        </div>
-      </header>
+      {/* Header - use design system Navbar */}
+      <Navbar useLightOnTransparent />
 
-      {/* Mobile Menu */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden bg-white/95 backdrop-blur-sm fixed inset-0 z-40 overflow-hidden">
-          <div className="flex flex-col items-center justify-center h-full space-y-8 text-xl px-4">
-            <button
-              onClick={toggleMobileMenu}
-              className="absolute top-6 right-4 p-2 text-gray-700 touch-manipulation"
-            >
-              <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-            <a
-              href="#proposito"
-              className="text-gray-700 hover:text-divino-blue transition-colors touch-manipulation py-2 px-4 rounded-lg"
-              onClick={toggleMobileMenu}
-            >
-              Propósito
-            </a>
-            <a
-              href="#ods"
-              className="text-gray-700 hover:text-divino-blue transition-colors touch-manipulation py-2 px-4 rounded-lg"
-              onClick={toggleMobileMenu}
-            >
-              ODS
-            </a>
-            <a
-              href="#contato"
-              className="text-gray-700 hover:text-divino-blue transition-colors touch-manipulation py-2 px-4 rounded-lg"
-              onClick={toggleMobileMenu}
-            >
-              Contato
-            </a>
-            <Button
-              onClick={() => { toggleMobileMenu(); navigate('/login'); }}
-              variant="primary"
-              size="large"
-              className="mt-8 w-full max-w-xs"
-            >
-              Login
-            </Button>
-          </div>
-        </div>
-      )}
+      {/* Navbar handles its own mobile menu */}
 
       {/* Main Content */}
       <main>
-        {/* Hero Section - Redesigned for cleaner, more impactful experience */}
+        {/* Hero Section - Optimized for legibility and conversion */}
         <section className="relative min-h-screen flex items-center justify-center overflow-hidden hero-background pt-20">
           {/* Background image with fade-in effect when loaded */}
           <div className={`absolute inset-0 hero-bg-fade${heroLoaded ? ' loaded' : ''}`} aria-hidden="true" />
@@ -142,20 +68,20 @@ export const Landing = () => {
 
           {/* Main content container */}
           <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-4xl">
-            {/* Main heading with improved typography */}
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight text-divino-blue mb-6 animate-fade-in-up animation-delay-200">
+            {/* Main heading with improved typography and white text over dark overlay */}
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold leading-tight text-white mb-6 animate-fade-in-up animation-delay-200">
               Conectamos sonhos para{' '}
               <span className="text-divino-cyan">
                 transformar realidades
               </span>
             </h1>
 
-            {/* Subtitle with better spacing */}
-            <p className="text-lg sm:text-xl md:text-2xl text-gray-600 leading-relaxed max-w-3xl mx-auto mb-12 animate-fade-in-up animation-delay-300">
+            {/* Subtitle with better spacing and contrast */}
+            <p className="text-base sm:text-lg md:text-xl text-gray-100/90 leading-relaxed max-w-3xl mx-auto mb-12 animate-fade-in-up animation-delay-300">
               A plataforma que estrutura e promove projetos ESG, aproximando investidores do terceiro setor para gerar impacto socioambiental real e mensurável no Brasil.
             </p>
 
-            {/* Primary CTA with enhanced styling */}
+            {/* Primary and secondary CTAs with clear hierarchy */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16 animate-scale-in animation-delay-400">
               <Button
                 onClick={() => navigate('/projects')}
@@ -166,10 +92,10 @@ export const Landing = () => {
                 Explorar Projetos
               </Button>
               <Button
-                onClick={() => navigate('/#proposito')}
-                variant="secondary"
+                onClick={() => navigate('/#como-funciona')}
+                variant="outlineDark"
                 size="large"
-                className="w-full sm:w-auto px-8 py-4 text-lg font-medium hover-lift"
+                className="w-full sm:w-auto px-8 py-4 text-lg font-medium hover-lift bg-white/15"
               >
                 Saiba Mais
               </Button>
@@ -235,6 +161,128 @@ export const Landing = () => {
                 </div>
               </button>
             </div>
+          </div>
+        </section>
+
+        {/* How It Works Section */}
+        <section id="como-funciona" className="py-16 md:py-24 bg-white">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-10">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-divino-blue">Como Funciona</h2>
+              <p className="mt-3 text-gray-600">Três passos simples para gerar impacto real</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-5xl mx-auto">
+              <Card className="bg-gray-50 h-full">
+                <div className="flex flex-col items-center text-center p-4">
+                  <div className="w-12 h-12 rounded-lg bg-divino-blue/10 flex items-center justify-center mb-3">
+                    <MagnifyingGlassIcon className="w-6 h-6 text-divino-blue" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-divino-blue">Descubra Projetos</h3>
+                  <p className="mt-2 text-gray-600">Explore iniciativas alinhadas aos ODSs e à sua tese de impacto.</p>
+                </div>
+              </Card>
+              <Card className="bg-gray-50 h-full">
+                <div className="flex flex-col items-center text-center p-4">
+                  <div className="w-12 h-12 rounded-lg bg-divino-blue/10 flex items-center justify-center mb-3">
+                    <ShieldCheckIcon className="w-6 h-6 text-divino-blue" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-divino-blue">Invista com Confiança</h3>
+                  <p className="mt-2 text-gray-600">Transparência e governança em cada etapa para decisões seguras.</p>
+                </div>
+              </Card>
+              <Card className="bg-gray-50 h-full">
+                <div className="flex flex-col items-center text-center p-4">
+                  <div className="w-12 h-12 rounded-lg bg-divino-blue/10 flex items-center justify-center mb-3">
+                    <ChartBarIcon className="w-6 h-6 text-divino-blue" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-divino-blue">Acompanhe o Impacto</h3>
+                  <p className="mt-2 text-gray-600">Dashboards e relatórios para mensurar resultados e aprendizados.</p>
+                </div>
+              </Card>
+            </div>
+          </div>
+        </section>
+
+        {/* Featured Projects Section (hidden for now) */}
+        {SHOW_FEATURED_PROJECTS && (
+          <section className="py-16 md:py-24 bg-gray-50">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-divino-blue">Projetos em Destaque</h2>
+                <Button variant="secondary" size="small" onClick={() => navigate('/projects?filter=featured')}>Ver todos</Button>
+              </div>
+              <div className="-mx-4 px-4 overflow-x-auto scrollbar-hide">
+                <div className="flex gap-4">
+                  {[1,2,3,4].map((i) => (
+                    <Card key={i} className="min-w-[260px] w-72 bg-white">
+                      <div className="h-40 w-full bg-gray-200 rounded-lg mb-3" />
+                      <div className="px-3 pb-3">
+                        <h3 className="text-lg font-semibold text-divino-blue truncate">Projeto Exemplo {i}</h3>
+                        <p className="text-sm text-gray-600 mb-3">Meta: R$ 20.000</p>
+                        <Button variant="primary" size="small" className="w-full" onClick={() => navigate('/login')}>Ver Projeto</Button>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Social Proof & Trust Section */}
+        <section className="py-16 md:py-24 bg-white">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-10">
+              <h3 className="text-sm uppercase tracking-wider text-gray-500">Com a confiança de:</h3>
+              <div className="mt-4 grid grid-cols-3 sm:grid-cols-6 gap-4 items-center">
+                {[1,2,3,4,5,6].map((i) => (
+                  <div key={i} className="h-10 bg-gray-100 rounded-md border border-gray-200" />
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+              {[{q:'A plataforma trouxe transparência e eficiência para nossos investimentos em impacto.',a:'Maria Souza',t:'Diretora de ESG'}, {q:'Finalmente conseguimos medir resultados de forma objetiva e comunicar melhor nossa contribuição.',a:'João Pereira',t:'Gestor de Projetos'}].map((t, idx) => (
+                <Card key={idx} className="bg-gray-50">
+                  <div className="p-4">
+                    <p className="text-gray-700 italic">“{t.q}”</p>
+                    <div className="mt-3 text-sm text-gray-600">
+                      <span className="font-semibold text-divino-blue">{t.a}</span> • {t.t}
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ Section */}
+        <section className="py-16 md:py-24 bg-gray-50">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-divino-blue text-center mb-8">Perguntas Frequentes</h2>
+            <div className="space-y-4">
+              {[
+                {q:'O que é a plataforma #édivino?', a:'É um ambiente que conecta projetos de impacto a investidores e apoiadores, com transparência e governança.'},
+                {q:'Como os projetos são verificados?', a:'Passam por curadoria e critérios de elegibilidade alinhados aos ODSs e boas práticas ESG.'},
+                {q:'Posso acompanhar os resultados?', a:'Sim. Painéis e relatórios permitem acompanhar indicadores, marcos e evidências.'},
+                {q:'É necessário ser empresa para investir?', a:'Não. Pessoas físicas e jurídicas podem apoiar conforme regras e disponibilidade.'},
+              ].map((item, i) => (
+                <details key={i} className="group bg-white border border-gray-200 rounded-xl p-4">
+                  <summary className="cursor-pointer list-none flex items-center justify-between">
+                    <span className="font-semibold text-divino-blue">{item.q}</span>
+                    <PlusIcon className="ml-2 w-5 h-5 text-gray-500 group-open:rotate-45 transition-transform" />
+                  </summary>
+                  <p className="mt-3 text-gray-600">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Final CTA Section */}
+        <section className="py-16 md:py-24 bg-divino-blue">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-6">Pronto para transformar realidades?</h2>
+            <Button onClick={() => navigate('/projects')} variant="accent" size="large" className="px-8 py-4 text-lg font-bold">Explorar Projetos</Button>
           </div>
         </section>
 
@@ -388,47 +436,8 @@ export const Landing = () => {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer id="contato" className="bg-divino-blue py-16 overflow-hidden">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center w-full">
-          <button onClick={() => navigate('/')} className="inline-flex items-center space-x-3 justify-center mb-8">
-            <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
-              <span className="text-divino-blue text-2xl font-bold">#</span>
-            </div>
-            <span className="text-white text-xl font-bold tracking-tight">#édivino</span>
-          </button>
-          <p className="leading-relaxed text-gray-200 mb-8">
-            Conectamos sonhos para transformar realidades.
-          </p>
-          <div className="flex flex-wrap justify-center gap-6 text-sm mb-8">
-            <button
-              onClick={() => navigate('/projects')}
-              className="text-gray-300 hover:text-white transition-colors"
-            >
-              Projetos
-            </button>
-            <button
-              onClick={() => navigate('/companies')}
-              className="text-gray-300 hover:text-white transition-colors"
-            >
-              Empresas
-            </button>
-            <button
-              onClick={() => navigate('/login')}
-              className="text-gray-300 hover:text-white transition-colors"
-            >
-              Login
-            </button>
-            <button
-              onClick={() => navigate('/register/beneficiary')}
-              className="text-gray-300 hover:text-white transition-colors"
-            >
-              Cadastro
-            </button>
-          </div>
-          <p className="text-sm text-gray-300">&copy; 2024 É Divino. Todos os direitos reservados.</p>
-        </div>
-      </footer>
+      {/* Footer (also used globally via Layout) */}
+      <Footer />
 
       {/* SDG Guide Modal - React Interactive Feature */}
       <SDGGuideModal

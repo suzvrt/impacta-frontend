@@ -31,6 +31,8 @@ const InvestmentConfirmation: React.FC = () => {
   const [confirmation, setConfirmation] = useState<InvestmentConfirmation | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
 
   // Load confirmation data
   useEffect(() => {
@@ -119,6 +121,37 @@ const InvestmentConfirmation: React.FC = () => {
     return labels[status] || status;
   };
 
+  const handleCopy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const handleShare = async () => {
+    try {
+      setShareError(null);
+      const shareData = {
+        title: 'Investimento Confirmado - É Divino',
+        text: `Acabei de investir no projeto "${confirmation?.projectName}" pela É Divino!` ,
+        url: window.location.href
+      };
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+        setShareError('Link copiado para a área de transferência!');
+        setTimeout(() => setShareError(null), 2000);
+      }
+    } catch (err: any) {
+      setShareError('Não foi possível compartilhar agora.');
+      setTimeout(() => setShareError(null), 2500);
+    }
+  };
+
   if (loading) {
     return (
       <div className={designSystem.loading.pageContainer}>
@@ -154,12 +187,12 @@ const InvestmentConfirmation: React.FC = () => {
 
       {/* Success Header */}
       <div className="text-center mb-8">
-        <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4" aria-hidden>
           <span className="text-3xl">✅</span>
         </div>
         <h1 className={designSystem.heading.h1}>Investimento Confirmado!</h1>
         <p className={designSystem.heading.subtitle}>
-          Obrigado por investir em impacto social. Seu investimento foi processado com sucesso.
+          Obrigado por investir em impacto social. Seu pagamento foi processado com sucesso.
         </p>
       </div>
 
@@ -185,7 +218,7 @@ const InvestmentConfirmation: React.FC = () => {
 
               {/* Investment Amount */}
               <div className="border-b border-divino-500/20 pb-4">
-                <h4 className="text-sm font-semibold text-divino-500 mb-2">Valor Investido</h4>
+                <h4 className="text-sm font-semibold text-divino-500 mb-2">Valor</h4>
                 <p className="text-2xl font-bold text-divino-500">{formatCurrency(confirmation.amount)}</p>
               </div>
 
@@ -195,13 +228,7 @@ const InvestmentConfirmation: React.FC = () => {
                 <p className="text-lg text-divino-500">{getPaymentMethodLabel(confirmation.paymentMethod)}</p>
               </div>
 
-              {/* Investment Term */}
-              <div className="border-b border-divino-500/20 pb-4">
-                <h4 className="text-sm font-semibold text-divino-500 mb-2">Prazo do Investimento</h4>
-                <p className="text-lg text-divino-500">{confirmation.investmentTerm} meses</p>
-              </div>
-
-              {/* Expected Return */}
+              {/* Impact */}
               <div className="border-b border-divino-500/20 pb-4">
                 <h4 className="text-sm font-semibold text-divino-500 mb-2">Impacto Social</h4>
                 <p className="text-lg text-divino-500">{confirmation.socialImpact}</p>
@@ -211,23 +238,41 @@ const InvestmentConfirmation: React.FC = () => {
               </div>
 
               {/* Transaction ID */}
-              <div>
-                <h4 className="text-sm font-semibold text-divino-500 mb-2">ID da Transação</h4>
-                <p className="text-sm font-mono text-divino-500/80 bg-divino-500/5 p-2 rounded">
-                  {confirmation.transactionId}
-                </p>
+              <div className="space-y-2">
+                <h4 className="text-sm font-semibold text-divino-500">ID da Transação</h4>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-mono text-divino-500/80 bg-divino-500/5 p-2 rounded select-all">
+                    {confirmation.transactionId}
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="small"
+                    onClick={() => handleCopy(confirmation.transactionId)}
+                    aria-label="Copiar ID da transação"
+                  >
+                    {copied ? 'Copiado!' : 'Copiar'}
+                  </Button>
+                </div>
+                <div>
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    onClick={() => navigate('/investor/dashboard')}
+                  >
+                    Baixar Recibo (PDF)
+                  </Button>
+                </div>
               </div>
             </div>
           </Card>
         </div>
 
-        {/* Next Steps Card */}
-        <div>
+        {/* Next Steps / Share / Support */}
+        <div className="space-y-6">
           <Card className={designSystem.card.variants.divino}>
             <div className="space-y-6">
               <h3 className={designSystem.heading.h3}>Próximos Passos</h3>
 
-              {/* Step 1 */}
               <div className="flex items-start space-x-4">
                 <div className="w-8 h-8 bg-divino-500 text-white rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0">
                   1
@@ -235,54 +280,58 @@ const InvestmentConfirmation: React.FC = () => {
                 <div>
                   <h4 className="font-semibold text-divino-500 mb-1">Confirmação por Email</h4>
                   <p className="text-sm text-divino-500/70">
-                    Você receberá um email de confirmação com todos os detalhes do investimento.
+                    Você receberá um email com os detalhes do investimento e o recibo.
                   </p>
                 </div>
               </div>
 
-              {/* Step 2 */}
               <div className="flex items-start space-x-4">
                 <div className="w-8 h-8 bg-divino-500 text-white rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0">
                   2
                 </div>
                 <div>
-                  <h4 className="font-semibold text-divino-500 mb-1">Acompanhamento do Projeto</h4>
+                  <h4 className="font-semibold text-divino-500 mb-1">Acompanhe o Projeto</h4>
                   <p className="text-sm text-divino-500/70">
-                    Acompanhe o progresso do projeto através do seu dashboard de investidor.
+                    Veja o progresso do projeto e suas atualizações no seu dashboard.
                   </p>
                 </div>
               </div>
 
-              {/* Step 3 */}
               <div className="flex items-start space-x-4">
                 <div className="w-8 h-8 bg-divino-500 text-white rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0">
                   3
                 </div>
                 <div>
-                  <h4 className="font-semibold text-divino-500 mb-1">Relatórios Mensais</h4>
+                  <h4 className="font-semibold text-divino-500 mb-1">Relatórios Periódicos</h4>
                   <p className="text-sm text-divino-500/70">
-                    Receba relatórios mensais sobre o impacto e progresso do seu investimento.
-                  </p>
-                </div>
-              </div>
-
-              {/* Step 4 */}
-              <div className="flex items-start space-x-4">
-                <div className="w-8 h-8 bg-divino-500 text-white rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0">
-                  4
-                </div>
-                <div>
-                  <h4 className="font-semibold text-divino-500 mb-1">Impacto Social</h4>
-                  <p className="text-sm text-divino-500/70">
-                    O impacto social será processado automaticamente ao final do prazo do investimento.
+                    Receba relatórios de impacto e resultados do projeto.
                   </p>
                 </div>
               </div>
             </div>
           </Card>
 
+          {/* Share section */}
+          <Card className={designSystem.card.variants.divino}>
+            <div className="space-y-3">
+              <h3 className={designSystem.heading.h4}>Compartilhar</h3>
+              <p className="text-sm text-divino-500/70">Conte para seus amigos sobre este investimento de impacto.</p>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button variant="primary" onClick={handleShare} aria-label="Compartilhar">
+                  Compartilhar Agora
+                </Button>
+                <Button variant="outline" onClick={() => handleCopy(window.location.href)} aria-label="Copiar link">
+                  Copiar Link
+                </Button>
+              </div>
+              {shareError && (
+                <p className="text-xs text-divino-500/70">{shareError}</p>
+              )}
+            </div>
+          </Card>
+
           {/* Support Card */}
-          <Card className={`${designSystem.card.variants.divino} mt-6`}>
+          <Card className={designSystem.card.variants.divino}>
             <div className="space-y-4">
               <h3 className={designSystem.heading.h4}>Precisa de Ajuda?</h3>
               <p className="text-sm text-divino-500/70">
@@ -291,7 +340,7 @@ const InvestmentConfirmation: React.FC = () => {
               
               <div className="space-y-3">
                 <div className="flex items-center space-x-3">
-                  <span className="text-xl">📧</span>
+                  <span className="text-xl" aria-hidden>📧</span>
                   <div>
                     <p className="text-sm font-medium text-divino-500">Email</p>
                     <p className="text-sm text-divino-500/70">suporte@edivino.com.br</p>
@@ -299,7 +348,7 @@ const InvestmentConfirmation: React.FC = () => {
                 </div>
                 
                 <div className="flex items-center space-x-3">
-                  <span className="text-xl">📞</span>
+                  <span className="text-xl" aria-hidden>📞</span>
                   <div>
                     <p className="text-sm font-medium text-divino-500">Telefone</p>
                     <p className="text-sm text-divino-500/70">(11) 99999-9999</p>
@@ -307,7 +356,7 @@ const InvestmentConfirmation: React.FC = () => {
                 </div>
                 
                 <div className="flex items-center space-x-3">
-                  <span className="text-xl">💬</span>
+                  <span className="text-xl" aria-hidden>💬</span>
                   <div>
                     <p className="text-sm font-medium text-divino-500">Chat</p>
                     <p className="text-sm text-divino-500/70">Disponível 24/7</p>
@@ -325,6 +374,7 @@ const InvestmentConfirmation: React.FC = () => {
           variant="primary"
           onClick={() => navigate('/investor/dashboard')}
           className="flex-1"
+          aria-label="Ir para o dashboard"
         >
           Ir para o Dashboard
         </Button>
@@ -333,6 +383,7 @@ const InvestmentConfirmation: React.FC = () => {
           variant="secondary"
           onClick={() => navigate(`/projects/${confirmation.projectId}`)}
           className="flex-1"
+          aria-label="Ver projeto"
         >
           Ver Projeto
         </Button>
@@ -341,6 +392,7 @@ const InvestmentConfirmation: React.FC = () => {
           variant="outline"
           onClick={() => navigate('/projects')}
           className="flex-1"
+          aria-label="Explorar outros projetos"
         >
           Explorar Outros Projetos
         </Button>
@@ -350,7 +402,7 @@ const InvestmentConfirmation: React.FC = () => {
       <div className="mt-8">
         <Alert variant="info">
           <div className="flex items-start space-x-3">
-            <span className="text-xl">ℹ️</span>
+            <span className="text-xl" aria-hidden>ℹ️</span>
             <div>
               <h4 className="font-semibold mb-1">Informações Importantes</h4>
               <ul className="text-sm space-y-1">

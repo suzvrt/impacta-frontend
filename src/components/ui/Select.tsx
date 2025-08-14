@@ -46,7 +46,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
   placeholder,
   leftIcon
 }, ref) => {
-  const baseClasses = designSystem.select.base;
+  const baseClasses = `${designSystem.select.base} rounded-lg sm:rounded-xl py-3 sm:py-4 min-h-[40px] sm:min-h-[48px]`;
   const stateClasses = error 
     ? 'border-error-300 focus:ring-error-500' 
     : success 

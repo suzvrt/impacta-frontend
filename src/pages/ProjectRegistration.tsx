@@ -605,11 +605,11 @@ const ProjectRegistration = () => {
   }, [currentStep, handleNext, handlePrevious]);
 
   return (
-    <div className="min-h-screen  from-primary-900/5 via-primary-500/3 to-primary-500/5 py-12">
-      <div className="max-w-4xl mx-auto px-4">
-        <Card className="p-6 md:p-8">
-          <div className="text-center mb-8">
-            <div className="flex items-center justify-between mb-6">
+    <div className="min-h-screen  from-primary-900/5 via-primary-500/3 to-primary-500/5 pt-6 sm:pt-10 pb-12">
+      <div className="w-full sm:max-w-4xl sm:mx-auto px-4">
+        <Card className="p-4 sm:p-8 rounded-none sm:rounded-xl border-x-0 sm:border">
+          <div className="text-center mb-6 sm:mb-8">
+            <div className="flex items-center justify-between mb-4 sm:mb-6">
               <Button
                 variant="outline"
                 onClick={handleGoBack}
@@ -704,7 +704,7 @@ const ProjectRegistration = () => {
                       </>
                     ) : (
                       <>
-                        <span>Salvar (volta para análise)</span>
+                        <span>Salvar</span>
                       </>
                     )}
                   </Button>

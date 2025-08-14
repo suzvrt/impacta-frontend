@@ -143,6 +143,21 @@ export const useInvestments = () => {
     }
   }, []);
 
+  const bulkApproveInvestments = useCallback(async (ids: number[], notes?: string): Promise<Investment[]> => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await api.post(`/investments/bulk/approve`, { ids, notes });
+      return response.data as Investment[];
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Erro ao aprovar em lote';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
   const rejectInvestment = useCallback(async (id: number, rejectionReason: string): Promise<Investment> => {
     setIsLoading(true);
     setError(null);
@@ -159,6 +174,21 @@ export const useInvestments = () => {
     }
   }, []);
 
+  const bulkRejectInvestments = useCallback(async (ids: number[], rejectionReason: string): Promise<Investment[]> => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await api.post(`/investments/bulk/reject`, { ids, rejectionReason });
+      return response.data as Investment[];
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Erro ao rejeitar em lote';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
   const cancelInvestment = useCallback(async (id: number): Promise<Investment> => {
     setIsLoading(true);
     setError(null);
@@ -168,6 +198,21 @@ export const useInvestments = () => {
       return response.data as Investment;
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Erro ao cancelar investimento';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const disburseInvestment = useCallback(async (id: number, notes?: string): Promise<Investment> => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await api.post(`/investments/${id}/disburse`, { notes });
+      return response.data as Investment;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Erro ao desembolsar investimento';
       setError(errorMessage);
       throw new Error(errorMessage);
     } finally {
@@ -203,8 +248,11 @@ export const useInvestments = () => {
     getMyInvestments,
     getInvestmentById,
     approveInvestment,
+    bulkApproveInvestments,
     rejectInvestment,
+    bulkRejectInvestments,
     cancelInvestment,
+    disburseInvestment,
     getInvestmentStatistics,
     clearError,
   };

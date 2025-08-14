@@ -18,6 +18,7 @@ import { SDGInfoModal } from '../components/modals/SDGInfoModal';
 import { ProjectImagePlaceholder } from '../components/projects/ProjectImagePlaceholder';
 import { VideoCard } from '../components/projects/VideoCard';
 import { DocumentCard } from '../components/projects/DocumentCard';
+import { MilestoneTimeline } from '../components/projects/MilestoneTimeline';
 import { ProjectReport } from '../components/projects/ProjectReport';
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
@@ -43,7 +44,7 @@ export const ProjectDetails = () => {
 
 
   // Calculate temporary impact score for testing
-  const impactScore = project ? calculateTemporaryImpactScore(project) : 0;
+  const impactScore = project  ? calculateTemporaryImpactScore(project) : 0;
 
   useEffect(() => {
     const fetchProjectDetails = async () => {
@@ -124,6 +125,40 @@ export const ProjectDetails = () => {
     return false;
   };
 
+  // Determine if current user is an investor (eligible for investment CTA)
+  const isInvestorUser = currentUser?.role === 'investor_company';
+
+  const handleDownloadReport = async () => {
+    if (!project) return;
+    try {
+      setReportLoading(true);
+      const blob = await projectsApi.downloadReportPdf(project.id);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `relatorio-projeto-${project.id}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (e: any) {
+      console.error('Failed to download report PDF:', e);
+      setReportError('Não foi possível gerar o relatório. Verifique se você possui investimento aprovado neste projeto.');
+    } finally {
+      setReportLoading(false);
+    }
+  };
+
+  // Determine if current user can manage this specific project (beneficiary owner or admins)
+  const canManageProject = (
+    currentUser?.role === 'admin' ||
+    currentUser?.role === 'super_admin' ||
+    (
+      currentUser?.role === 'company' &&
+      Number(project?.beneficiaryCompanyId) === Number(currentUser?.companyId)
+    )
+  );
+
   // Check if project is in a non-draft editable status
   const isNonDraftEditable = () => {
     if (!project) return false;
@@ -160,9 +195,7 @@ export const ProjectDetails = () => {
   }
 
   return (
-    <PageLayout
-      title={project.name}
-    >
+    <PageLayout>
       {/* Hero Section */}
       <div className="relative rounded-xl overflow-hidden mb-8">
         <ProjectImagePlaceholder
@@ -200,7 +233,7 @@ export const ProjectDetails = () => {
       </div>
 
       {/* Executive Summary */}
-      <Card className="mb-8">
+      <Card className="mb-6 sm:mb-8">
         <div className="flex items-start justify-between mb-4">
           <h2 className={designSystem.heading.h2}>{messages.projectDetails.executiveSummary}</h2>
           {canEditProject() && (
@@ -268,7 +301,7 @@ export const ProjectDetails = () => {
 
       {/* Project Images Gallery - Only show if images exist */}
       {project.images && project.images.length > 1 && (
-        <Card className="mb-8">
+        <Card className="mb-6 sm:mb-8">
           <h3 className={`${designSystem.heading.h3} mb-4`}>Galeria de Imagens</h3>
           <div className={designSystem.responsive.gridGallery}>
             {project.images
@@ -299,12 +332,12 @@ export const ProjectDetails = () => {
           platform={project.promotionalVideoPlatform as VideoPlatform}
           embedId={project.promotionalVideoEmbedId}
           description={project.promotionalVideoDescription}
-          className="mb-8"
+          className="mb-6 sm:mb-8"
         />
       )}
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
         <div className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
           <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.investmentTarget}</p>
           <p className="text-2xl font-bold text-divino-500">
@@ -338,9 +371,40 @@ export const ProjectDetails = () => {
         </div>
       </div>
 
+      {/* Report Download - Investor companies and admins */}
+      {currentUser && (currentUser.role === 'investor_company' || currentUser.role === 'admin' || currentUser.role === 'super_admin') && (
+        <Card className="mb-6 sm:mb-8">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h3 className={designSystem.heading.h3}>Relatório do Projeto</h3>
+              <p className={`${designSystem.heading.body} text-gray-600`}>Baixe o PDF com análise narrativa por ODS (sem pontuações).</p>
+            </div>
+            <div className="flex items-center gap-3">
+              {reportError && (
+                <span className="text-sm text-red-600 mr-2">{reportError}</span>
+              )}
+              <Button
+                variant="primary"
+                size="small"
+                loading={reportLoading}
+                onClick={handleDownloadReport}
+                icon={
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                  </svg>
+                }
+                iconPosition="left"
+              >
+                Baixar PDF
+              </Button>
+            </div>
+          </div>
+        </Card>
+      )}
+
       {/* Investment Action Section - Only show for approved projects */}
-      {project.status === 'approved' && currentUser && (
-        <Card className="mb-8">
+      {project.status === 'approved' && isInvestorUser && (
+        <Card className="mb-6 sm:mb-8">
           <div className="text-center">
             <div className="mb-6">
               <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
@@ -357,18 +421,19 @@ export const ProjectDetails = () => {
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center" role="group" aria-label="Ações de investimento">
               <Button
                 onClick={() => navigate(`/projects/${project.id}/invest`)}
                 variant="primary"
                 size="large"
                 icon={
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 }
                 iconPosition="left"
                 className="px-8 py-4 text-lg font-semibold shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 min-w-[200px]"
+                aria-label="Investir agora neste projeto"
               >
                 Investir Agora
               </Button>
@@ -378,22 +443,23 @@ export const ProjectDetails = () => {
                 variant="secondary"
                 size="large"
                 icon={
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                   </svg>
                 }
                 iconPosition="left"
                 className="px-8 py-4 text-lg font-semibold min-w-[200px]"
+                aria-label="Ver investimentos deste projeto"
               >
                 Ver Investimentos
               </Button>
             </div>
 
-            <div className="mt-6 text-sm text-gray-500">
+            <div className="mt-6 text-sm text-gray-500" aria-live="polite">
               <p className="font-medium mb-3">Por que investir neste projeto?</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
                 <div className="flex flex-col items-center space-y-2">
-                  <div className="w-8 h-8 bg-divino-500/10 rounded-full flex items-center justify-center">
+                  <div className="w-8 h-8 bg-divino-500/10 rounded-full flex items-center justify-center" aria-hidden>
                     <svg className="w-4 h-4 text-divino-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -401,7 +467,7 @@ export const ProjectDetails = () => {
                   <span className="text-center">Projeto Aprovado</span>
                 </div>
                 <div className="flex flex-col items-center space-y-2">
-                  <div className="w-8 h-8 bg-divino-500/10 rounded-full flex items-center justify-center">
+                  <div className="w-8 h-8 bg-divino-500/10 rounded-full flex items-center justify-center" aria-hidden>
                     <svg className="w-4 h-4 text-divino-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
@@ -409,12 +475,12 @@ export const ProjectDetails = () => {
                   <span className="text-center">Impacto Social</span>
                 </div>
                 <div className="flex flex-col items-center space-y-2">
-                  <div className="w-8 h-8 bg-divino-500/10 rounded-full flex items-center justify-center">
+                  <div className="w-8 h-8 bg-divino-500/10 rounded-full flex items-center justify-center" aria-hidden>
                     <svg className="w-4 h-4 text-divino-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
-                  <span className="text-center">Impacto Social</span>
+                  <span className="text-center">Contribuição Direta</span>
                 </div>
               </div>
             </div>
@@ -423,7 +489,7 @@ export const ProjectDetails = () => {
       )}
 
       {/* Impact Score Section */}
-      <Card className="mb-8">
+      <Card className="mb-6 sm:mb-8">
         <h3 className={`${designSystem.heading.h3} mb-6`}>{messages.projectDetails.impactScore}</h3>
         <div className="space-y-4">
           <ImpactScoreBar
@@ -457,7 +523,7 @@ export const ProjectDetails = () => {
       </Card>
 
       {/* Project Details Grid */}
-      <div className={`${designSystem.responsive.gridTwoCol} mb-8`}>
+      <div className={`${designSystem.responsive.gridTwoCol} mb-6 sm:mb-8`}>
         {/* Objectives */}
         <Card>
           <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.objectives}</h3>
@@ -487,7 +553,7 @@ export const ProjectDetails = () => {
       </div>
 
       {/* Full Description */}
-      <Card className="mb-8">
+      <Card className="mb-6 sm:mb-8">
         <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.fullDescription}</h3>
         <div className={`${designSystem.heading.body} whitespace-pre-line leading-relaxed`}>
           {project.description}
@@ -495,25 +561,33 @@ export const ProjectDetails = () => {
       </Card>
 
       {/* Methodology */}
-      <Card className="mb-8">
+      <Card className="mb-6 sm:mb-8">
         <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.methodology}</h3>
         <p className={`${designSystem.heading.body} leading-relaxed`}>
           {project.methodology}
         </p>
       </Card>
 
+      {/* Milestones - Full width, placed above Documents */}
+      {project.milestones && project.milestones.length > 0 && (
+        <Card className="mb-6 sm:mb-8">
+          <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.timeline}</h3>
+          <MilestoneTimeline milestones={project.milestones} className="-mx-4 px-4 sm:mx-0 sm:px-0" />
+        </Card>
+      )}
+
       {/* Documents - Only show if documents exist */}
       {project.documents && project.documents.length > 0 && (
         <DocumentCard
           documents={project.documents}
           projectOwnerId={project.beneficiaryCompanyId}
-          className="mb-8"
+          className="mb-6 sm:mb-8"
         />
       )}
 
       {/* Timeline and Indicators Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-        {/* Timeline */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 mb-6 sm:mb-8">
+        {/* Timeline with Milestones */}
         <Card>
           <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.timeline}</h3>
           <div className="space-y-3">
@@ -640,8 +714,7 @@ export const ProjectDetails = () => {
       </div>*/}
 
       {/* Project Management Actions - Only for admins and beneficiaries */}
-      {(currentUser?.role === 'admin' || currentUser?.role === 'super_admin' ||
-        (currentUser?.role === 'company' && project?.beneficiaryCompanyId === currentUser.companyId)) && (
+      {canManageProject && (
           <div className="mt-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">
               Gerenciamento do Projeto

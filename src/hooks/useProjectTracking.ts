@@ -137,9 +137,14 @@ export const useProjectTracking = (projectId: number) => {
         });
       }
 
-      // Add external investments
+      // Add external investments (align with backend DTO key)
       if (updateData.newExternalInvestments?.length) {
-        formData.append('newExternalInvestments', JSON.stringify(updateData.newExternalInvestments));
+        formData.append('externalInvestments', JSON.stringify(updateData.newExternalInvestments.map((inv) => ({
+          ...inv,
+          // Backend expects 'investmentDate'
+          investmentDate: (inv as any).investmentDate || inv.expectedDate,
+          expectedDate: undefined,
+        }))));
       }
 
       // Add documents
@@ -176,7 +181,12 @@ export const useProjectTracking = (projectId: number) => {
     }
 
     try {
-      const response = await api.post(`/projects/${projectId}/tracking/external-investments`, investment);
+      const payload: any = {
+        ...investment,
+        investmentDate: (investment as any).investmentDate || investment.expectedDate,
+      };
+      delete payload.expectedDate;
+      const response = await api.post(`/projects/${projectId}/tracking/external-investments`, payload);
       
       // Refresh data after successful addition
       await fetchTrackingData();
@@ -194,7 +204,14 @@ export const useProjectTracking = (projectId: number) => {
     }
 
     try {
-      const response = await api.patch(`/projects/${projectId}/tracking/external-investments/${investmentId}`, updates);
+      const payload: any = {
+        ...updates,
+      };
+      if ((updates as any).expectedDate) {
+        payload.investmentDate = (updates as any).investmentDate || (updates as any).expectedDate;
+        delete payload.expectedDate;
+      }
+      const response = await api.patch(`/projects/${projectId}/tracking/external-investments/${investmentId}`, payload);
       
       // Refresh data after successful update
       await fetchTrackingData();

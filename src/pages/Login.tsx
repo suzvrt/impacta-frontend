@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { LoginForm } from '../components/auth/LoginForm';
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
-import { Button } from '../components/ui/Button';
 import { tokenManager } from '../services/authApi';
 
 export const Login = () => {
   const [isVisible, setIsVisible] = useState(false);
-  const navigate = useNavigate();
 
   useEffect(() => {
     // Clear failed auth attempts when user arrives at login page
@@ -27,9 +25,7 @@ export const Login = () => {
     console.log('Login successful');
   };
 
-  const handleGoBack = () => {
-    navigate(-1);
-  };
+  // No local navigation header on login
 
   return (
     <div className="min-h-screen relative">
@@ -40,45 +36,10 @@ export const Login = () => {
         <div className="absolute top-1/3 left-1/4 w-96 h-96 bg-divino-500/5 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob" style={{animationDelay: '4s'}}></div>
       </div>
 
-      <div className="relative z-10 flex flex-col justify-center py-12 sm:px-6 lg:px-8 min-h-screen">
-        {/* Navigation Header */}
-        <div className={`flex items-center justify-between mb-8 max-w-md mx-auto w-full px-6 transition-all duration-1000 ${
-          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-        }`}>
-          {/* Back button */}
-          <Button
-            variant="ghost"
-            onClick={handleGoBack}
-            icon={
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            }
-            iconPosition="left"
-            className="text-divino-500/70 hover:text-divino-500 p-2"
-          >
-            <span className="text-sm">Voltar</span>
-          </Button>
+      <div className="relative z-10 flex flex-col justify-start pt-4 sm:pt-8 pb-12 sm:px-6 lg:px-8 min-h-screen -mt-4 sm:mt-0">
 
-          {/* Logo/Home link */}
-          <a 
-            href="/" 
-            className="flex items-center gap-2 hover:opacity-80 transition-opacity"
-          >
-            <div className="w-8 h-8 rounded-xl bg-divino-500 flex items-center justify-center shadow-lg">
-              <span className="text-white font-bold text-lg">#</span>
-            </div>
-            <span className="text-lg font-bold text-divino-500">
-              É Divino
-            </span>
-          </a>
-
-          {/* Spacer to center the logo */}
-          <div className="w-16"></div>
-        </div>
-
-        {/* Header */}
-        <div className={`sm:mx-auto sm:w-full sm:max-w-md text-center mb-8 transition-all duration-1000 delay-300 ${
+        {/* Header 
+        <div className={`w-full sm:mx-auto sm:w-full sm:max-w-md text-center mb-8 transition-all duration-1000 delay-300 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}>
           <h1 className={`${designSystem.heading.heroDark} mb-4`}>
@@ -87,17 +48,17 @@ export const Login = () => {
           <p className={`${designSystem.heading.subtitle} max-w-sm mx-auto`}>
             Plataforma de investimento de impacto conectando investidores a projetos sustentáveis
           </p>
-        </div>
+        </div> */}
 
         {/* Login Form */}
-        <div className={`sm:mx-auto sm:w-full sm:max-w-md px-6 transition-all duration-1000 delay-500 ${
+        <div className={`w-full sm:mx-auto sm:w-full sm:max-w-md px-0 sm:px-6 transition-all duration-1000 delay-500 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}>
           <LoginForm onSuccess={handleLoginSuccess} />
         </div>
 
         {/* Features Section */}
-        <div className={`mt-16 max-w-4xl mx-auto px-6 transition-all duration-1000 delay-700 ${
+        <div className={`mt-10 sm:mt-16 w-full sm:max-w-4xl sm:mx-auto px-0 sm:px-6 transition-all duration-1000 delay-700 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}>
           <div className="text-center mb-12">
@@ -159,7 +120,7 @@ export const Login = () => {
         </div>
 
         {/* Additional Navigation Links */}
-        <div className={`mt-12 text-center max-w-md mx-auto px-6 transition-all duration-1000 delay-900 ${
+        <div className={`mt-8 sm:mt-12 text-center w-full sm:max-w-md sm:mx-auto px-0 sm:px-6 transition-all duration-1000 delay-900 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}>
           <div className="flex justify-center space-x-6 text-sm">

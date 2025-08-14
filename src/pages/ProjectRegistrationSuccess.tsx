@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { NavigationHeader } from '../components/common/NavigationHeader';
 import { PageLoader } from '../components/common/PageLoader';
 import { designSystem } from '../styles/components';
 import { projectApi } from '../services/projectApi';
@@ -71,17 +70,6 @@ export const ProjectRegistrationSuccess = () => {
 
   return (
     <div className={designSystem.container}>
-      <NavigationHeader 
-        showBack={false}
-        actions={[
-          { 
-            label: 'Meus Projetos', 
-            onClick: handleViewMyProjects, 
-            variant: 'outline' 
-          }
-        ]}
-      />
-
       <div className="max-w-2xl mx-auto">
         <Card className="text-center">
           <div className={designSystem.card.padding.lg}>

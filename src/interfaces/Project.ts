@@ -50,7 +50,7 @@ export enum VideoPlatform {
 }
 
 // Import from API types
-import type { ProjectImageResponse, DocumentResponse } from '../services/projectApi';
+import type { ProjectImageResponse, DocumentResponse, MilestoneResponse } from '../services/projectApi';
 
 // Core Project interface matching new backend entity
 export interface Project {
@@ -115,6 +115,9 @@ export interface Project {
   
   // Project Documents
   documents?: DocumentResponse[];
+  
+  // Project Milestones
+  milestones?: MilestoneResponse[];
   
   // SDGs (from project_sdgs table)
   sdgs: string[]; // Array of SDG numbers as strings

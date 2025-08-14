@@ -10,7 +10,7 @@ import { ProfileSettings } from '../components/profile/ProfileSettings';
 import { designSystem } from '../styles/components';
 import { tokenManager } from '../services/authApi';
 import type { User } from '../interfaces/Auth';
-import { NavigationHeader } from '../components/common/NavigationHeader';
+import { systemSettingsApi } from '../services/api';
 import {
   UserIcon,
   BellIcon,
@@ -31,6 +31,7 @@ const SETTINGS_TABS: SettingsTab[] = [
   { id: 'privacy', name: 'Privacidade', icon: 'shield' },
   { id: 'security', name: 'Segurança', icon: 'lock' },
   { id: 'preferences', name: 'Preferências', icon: 'cog' },
+  { id: 'platform', name: 'Plataforma', icon: 'cog' },
 ];
 
 export const Settings = () => {
@@ -39,6 +40,9 @@ export const Settings = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<string>('general');
   const [error] = useState<string | null>(null);
+  const [maintenanceEnabled, setMaintenanceEnabled] = useState(false);
+  const [maintenanceMessage, setMaintenanceMessage] = useState('');
+  const [allowAdminBypass, setAllowAdminBypass] = useState(true);
 
   useEffect(() => {
     const userData = tokenManager.getUserData();
@@ -48,6 +52,16 @@ export const Settings = () => {
     }
     setUser(userData);
     setLoading(false);
+    // Fetch platform settings if admin
+    if (userData?.role === 'admin' || userData?.role === 'super_admin') {
+      systemSettingsApi.get().then((settings) => {
+        if (settings) {
+          setMaintenanceEnabled(Boolean(settings.maintenanceEnabled));
+          setMaintenanceMessage(settings.maintenanceMessage || '');
+          setAllowAdminBypass(Boolean(settings.allowAdminBypass));
+        }
+      }).catch(() => {});
+    }
   }, [navigate]);
 
   const handleUserUpdate = (updatedUser: User) => {
@@ -491,6 +505,85 @@ export const Settings = () => {
     </div>
   );
 
+  const renderPlatformTab = () => (
+    <div className="space-y-6">
+      <Card size="lg">
+        <div className="mb-6">
+          <h3 className={designSystem.heading.h3}>Modo de Manutenção</h3>
+          <p className={designSystem.heading.body}>
+            Desative temporariamente a plataforma para usuários finais. Admins podem manter acesso se permitido.
+          </p>
+        </div>
+
+        <div className="space-y-4">
+          <div className="flex items-center justify-between p-4 border border-primary-200 rounded-lg">
+            <div>
+              <h4 className="font-medium text-secondary-900">Ativar manutenção</h4>
+              <p className="text-sm text-secondary-600">Bloqueia acesso às rotas e API, exibindo página de manutenção</p>
+            </div>
+            <input
+              type="checkbox"
+              checked={maintenanceEnabled}
+              onChange={(e) => setMaintenanceEnabled(e.target.checked)}
+              className="w-5 h-5 text-primary-600 border-primary-300 rounded focus:ring-primary-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-secondary-700 mb-2">Mensagem</label>
+            <textarea
+              value={maintenanceMessage}
+              onChange={(e) => setMaintenanceMessage(e.target.value)}
+              className="w-full px-3 py-2 border border-primary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="Ex.: Estamos atualizando nossos servidores e voltaremos em breve."
+            />
+          </div>
+
+          <div className="flex items-center justify-between p-4 border border-primary-200 rounded-lg">
+            <div>
+              <h4 className="font-medium text-secondary-900">Permitir acesso de administradores</h4>
+              <p className="text-sm text-secondary-600">Admins podem ignorar o modo de manutenção para validações</p>
+            </div>
+            <input
+              type="checkbox"
+              checked={allowAdminBypass}
+              onChange={(e) => setAllowAdminBypass(e.target.checked)}
+              className="w-5 h-5 text-primary-600 border-primary-300 rounded focus:ring-primary-500"
+            />
+          </div>
+
+          <div className="flex gap-3">
+            <Button
+              variant="primary"
+              onClick={async () => {
+                await systemSettingsApi.update({
+                  maintenanceEnabled,
+                  maintenanceMessage: maintenanceMessage || null,
+                  allowAdminBypass,
+                });
+              }}
+            >
+              Salvar
+            </Button>
+            <Button
+              variant="outline"
+              onClick={async () => {
+                const settings = await systemSettingsApi.get();
+                if (settings) {
+                  setMaintenanceEnabled(Boolean(settings.maintenanceEnabled));
+                  setMaintenanceMessage(settings.maintenanceMessage || '');
+                  setAllowAdminBypass(Boolean(settings.allowAdminBypass));
+                }
+              }}
+            >
+              Recarregar
+            </Button>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+
   const renderTabContent = () => {
     switch (activeTab) {
       case 'profile':
@@ -503,6 +596,15 @@ export const Settings = () => {
         return renderSecurityTab();
       case 'preferences':
         return renderPreferencesTab();
+      case 'platform':
+        if (user?.role === 'admin' || user?.role === 'super_admin') {
+          return renderPlatformTab();
+        }
+        return (
+          <Alert variant="warning" title="Acesso restrito">
+            Apenas administradores podem acessar esta seção.
+          </Alert>
+        );
       default:
         return null;
     }
@@ -527,26 +629,11 @@ export const Settings = () => {
     );
   }
 
-  // Navigation actions for the header
-  const navigationActions = [
-    {
-      label: 'Meu Perfil',
-      onClick: () => navigate('/profile'),
-      variant: 'outline' as const,
-    },
-  ];
-
   return (
     <PageLayout
       title="Configurações"
       subtitle="Gerencie suas preferências e configurações da conta"
     >
-      {/* Navigation Header */}
-      <NavigationHeader
-        showBack={true}
-        actions={navigationActions}
-      />
-
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Settings Navigation */}
         <div className="lg:w-64 flex-shrink-0">

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../components/auth';
-import { NavigationHeader } from '../components/common/NavigationHeader';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
@@ -20,7 +19,7 @@ const ProjectTracking: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'milestones' | 'financials' | 'documents' | 'history'>('milestones');
+  const [activeTab, setActiveTab] = useState<'contributions' | 'milestones' | 'documents' | 'history'>('contributions');
   const [isDirty, setIsDirty] = useState(false);
   const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
 
@@ -93,7 +92,6 @@ const ProjectTracking: React.FC = () => {
   if (error) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <NavigationHeader showBack />
         <div className="container mx-auto px-4 py-8">
           <Alert variant="error" title="Erro ao carregar dados">
             Não foi possível carregar os dados do projeto. Tente novamente.
@@ -106,7 +104,6 @@ const ProjectTracking: React.FC = () => {
   if (!trackingData) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <NavigationHeader showBack />
         <div className="container mx-auto px-4 py-8">
           <Alert variant="error" title="Projeto não encontrado">
             O projeto solicitado não foi encontrado.
@@ -117,25 +114,14 @@ const ProjectTracking: React.FC = () => {
   }
 
   const tabs = [
+    { id: 'contributions', label: 'Contribuições', icon: '💳' },
     { id: 'milestones', label: 'Marcos', icon: '📋' },
-    { id: 'financials', label: 'Financeiro', icon: '💰' },
     { id: 'documents', label: 'Documentos', icon: '📁' },
     { id: 'history', label: 'Histórico', icon: '📊' },
   ] as const;
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <NavigationHeader 
-        showBack 
-        actions={[
-          {
-            label: 'Salvar Alterações',
-            variant: 'primary',
-            onClick: () => setShowSaveConfirmation(true),
-          },
-        ]}
-      />
-
       <div className="container mx-auto px-4 py-8">
         {/* Project Header */}
         <div className="mb-8">
@@ -187,21 +173,20 @@ const ProjectTracking: React.FC = () => {
 
         {/* Tab Content */}
         <div className="space-y-6">
-          {activeTab === 'milestones' && (
-            <MilestoneManagement
-              milestones={trackingData.milestones}
-              onMilestoneUpdate={() => {
-                // Handle milestone updates
+          {activeTab === 'contributions' && (
+            <FinancialTracking
+              externalInvestments={trackingData.externalInvestments}
+              onInvestmentUpdate={() => {
                 setIsDirty(true);
               }}
             />
           )}
 
-          {activeTab === 'financials' && (
-            <FinancialTracking
-              externalInvestments={trackingData.externalInvestments}
-              onInvestmentUpdate={() => {
-                // Handle investment updates
+          {activeTab === 'milestones' && (
+            <MilestoneManagement
+              milestones={trackingData.milestones}
+              onMilestoneUpdate={() => {
+                // Handle milestone updates
                 setIsDirty(true);
               }}
             />

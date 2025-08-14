@@ -76,16 +76,17 @@ export const FinancialTracking: React.FC<FinancialTrackingProps> = ({ externalIn
     }
 
     const newInvestment = {
-      id: Date.now(), // Temporary ID for frontend
-      ...formData,
-      status: 'pending',
+      id: Date.now(),
+      fundingSourceName: formData.fundingSourceName,
+      fundingSourceType: formData.fundingSourceType,
+      amount: formData.amount,
+      description: formData.description,
+      expectedDate: formData.expectedDate,
+      status: 'received',
       createdAt: new Date().toISOString(),
-    };
+    } as ExternalInvestment;
 
-    onInvestmentUpdate({
-      type: 'add',
-      investment: newInvestment,
-    });
+    onInvestmentUpdate(newInvestment);
 
     setFormData({
       fundingSourceName: '',
@@ -118,10 +119,7 @@ export const FinancialTracking: React.FC<FinancialTrackingProps> = ({ externalIn
       ...formData,
     };
 
-    onInvestmentUpdate({
-      type: 'update',
-      investment: updatedInvestment,
-    });
+    onInvestmentUpdate(updatedInvestment);
 
     setEditingInvestment(null);
     setFormData({
@@ -135,10 +133,7 @@ export const FinancialTracking: React.FC<FinancialTrackingProps> = ({ externalIn
 
   const handleRemoveInvestment = useCallback((investment: ExternalInvestment) => {
     if (window.confirm(`Tem certeza que deseja remover o investimento "${investment.fundingSourceName}"?`)) {
-      onInvestmentUpdate({
-        type: 'remove',
-        investment,
-      });
+      onInvestmentUpdate({ ...investment, status: 'cancelled' });
     }
   }, [onInvestmentUpdate]);
 
@@ -165,7 +160,7 @@ export const FinancialTracking: React.FC<FinancialTrackingProps> = ({ externalIn
           onClick={() => setShowAddForm(true)}
           disabled={showAddForm || editingInvestment !== null}
         >
-          Adicionar Investimento
+          Registrar Contribuição
         </Button>
       </div>
 
@@ -173,13 +168,13 @@ export const FinancialTracking: React.FC<FinancialTrackingProps> = ({ externalIn
       {(showAddForm || editingInvestment) && (
         <Card className="p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">
-            {editingInvestment ? 'Editar Investimento' : 'Adicionar Novo Investimento'}
+            {editingInvestment ? 'Editar Contribuição' : 'Adicionar Nova Contribuição'}
           </h3>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nome da Fonte de Financiamento *
+                 Fonte *
               </label>
               <input
                 type="text"
@@ -192,7 +187,7 @@ export const FinancialTracking: React.FC<FinancialTrackingProps> = ({ externalIn
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Tipo de Fonte *
+                 Tipo *
               </label>
               <select
                 value={formData.fundingSourceType}
@@ -209,7 +204,7 @@ export const FinancialTracking: React.FC<FinancialTrackingProps> = ({ externalIn
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Valor (R$) *
+                 Valor (R$) *
               </label>
               <input
                 type="number"
@@ -224,7 +219,7 @@ export const FinancialTracking: React.FC<FinancialTrackingProps> = ({ externalIn
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Data Esperada *
+                 Data de Recebimento *
               </label>
               <input
                 type="date"
@@ -236,7 +231,7 @@ export const FinancialTracking: React.FC<FinancialTrackingProps> = ({ externalIn
 
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Descrição
+                 Descrição
               </label>
               <textarea
                 value={formData.description}
@@ -269,7 +264,7 @@ export const FinancialTracking: React.FC<FinancialTrackingProps> = ({ externalIn
             <div className="text-center py-8">
               <p className="text-gray-500">Nenhum investimento externo registrado ainda.</p>
               <p className="text-sm text-gray-400 mt-2">
-                Clique em "Adicionar Investimento" para começar.
+                 Clique em "Registrar Contribuição" para começar.
               </p>
             </div>
           </Card>

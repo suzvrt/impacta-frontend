@@ -85,7 +85,7 @@ export const Card: React.FC<CardProps> = ({
                        hover === 'none' ? '' : designSystem.microInteractions.cardHover;
     
     microInteractions = [
-      hoverEffect,
+      `sm:${hoverEffect}`,
       designSystem.microInteractions.cardClick,
       designSystem.microInteractions.focusVisible,
       designSystem.touchOptimization.touchMinimum,

@@ -84,12 +84,12 @@ export const BeneficiaryCompanyRegistration = () => {
         <div className="absolute top-1/3 left-1/4 w-96 h-96 bg-success-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob" style={{animationDelay: '4s'}}></div>
       </div>
 
-      <div className="relative z-10 py-12 px-4">
+      <div className="relative z-10 pt-6 sm:pt-10 pb-12 px-4">
         {/* Header */}
-        <div className={`text-center mb-8 transition-all duration-1000 ${
+        <div className={`text-center mb-6 sm:mb-8 transition-all duration-1000 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}>
-          <div className="flex items-center justify-between mb-6 max-w-5xl mx-auto">
+          <div className="flex items-center justify-between mb-4 sm:mb-6 max-w-5xl mx-auto">
             {/* Back button */}
             <Button
               variant="outline"
@@ -123,14 +123,14 @@ export const BeneficiaryCompanyRegistration = () => {
         </div>
 
         {/* Registration Form */}
-        <div className={`max-w-5xl mx-auto transition-all duration-1000 delay-300 ${
+        <div className={`w-full sm:max-w-5xl sm:mx-auto transition-all duration-1000 delay-300 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}>
           <BeneficiaryCompanyRegistrationForm onSuccess={handleRegistrationSuccess} />
         </div>
 
         {/* Login Link */}
-        <div className={`text-center mt-8 transition-all duration-1000 delay-500 ${
+        <div className={`text-center mt-6 sm:mt-8 transition-all duration-1000 delay-500 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}>
           <p className="text-secondary-700">
@@ -145,7 +145,7 @@ export const BeneficiaryCompanyRegistration = () => {
         </div>
 
         {/* Features Section */}
-        <div className={`mt-16 max-w-4xl mx-auto transition-all duration-1000 delay-700 ${
+        <div className={`mt-10 sm:mt-16 w-full sm:max-w-4xl sm:mx-auto transition-all duration-1000 delay-700 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}>
           <div className="text-center mb-12">

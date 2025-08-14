@@ -2,17 +2,19 @@ import { Suspense, lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { Layout } from './components/layout';
 import { LoadingSpinner } from './components/common';
-import { ProtectedRoute, GuestOnlyRoute, PublicRoute, SessionTimeoutProvider, AuthProvider } from './components/auth';
+import { ProtectedRoute, GuestOnlyRoute, PublicRoute, SessionTimeoutProvider, AuthProvider, AdminOnlyRoute } from './components/auth';
 import { Login } from './pages/Login';
 import { InvestorCompanyRegistration } from './pages/InvestorCompanyRegistration';
 import { BeneficiaryCompanyRegistration } from './pages/BeneficiaryCompanyRegistration';
 import { ProjectRegistrationSuccess } from './pages/ProjectRegistrationSuccess';
 import { ProjectReview } from './pages/ProjectReview';
 import { ModerationDashboard } from './pages/ModerationDashboard';
+import { AdminDashboard } from './pages/AdminDashboard';
 import { ModerationQueue } from './pages/ModerationQueue';
 import { Profile } from './pages/Profile';
 import { Settings } from './pages/Settings';
 import { NotImplemented } from './pages/NotImplemented';
+import Maintenance from './pages/Maintenance';
 
 // Lazy load heavy components
 const ProjectRegistration = lazy(() => import('./pages/ProjectRegistration'));
@@ -38,6 +40,7 @@ function App() {
         <Routes>
           {/* Public Routes - accessible to everyone, without the global layout */}
           <Route path="/" element={<PublicRoute><Landing /></PublicRoute>} />
+          <Route path="/maintenance" element={<PublicRoute><Maintenance /></PublicRoute>} />
           
           {/* Routes with Layout */}
           <Route path="/*" element={
@@ -61,6 +64,9 @@ function App() {
                 <Route path="/project-registration" element={<ProtectedRoute><ProjectRegistration /></ProtectedRoute>} />
                 <Route path="/project-registration/success" element={<ProtectedRoute><ProjectRegistrationSuccess /></ProtectedRoute>} />
                 <Route path="/companies" element={<ProtectedRoute><CompaniesDirectory /></ProtectedRoute>} />
+                {/* New explicit type-based route for public profiles */}
+                <Route path="/companies/:type/:id" element={<ProtectedRoute><CompanyProfile /></ProtectedRoute>} />
+                {/* Backward-compatibility fallback: if type omitted, CompanyProfile will resolve type via API */}
                 <Route path="/companies/:id" element={<ProtectedRoute><CompanyProfile /></ProtectedRoute>} />
                 <Route path="/my-drafts" element={<ProtectedRoute><MyDrafts /></ProtectedRoute>} />
                 <Route path="/investor/dashboard" element={<ProtectedRoute><InvestorDashboard /></ProtectedRoute>} />
@@ -70,6 +76,7 @@ function App() {
                 <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                 <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
                 <Route path="/moderation" element={<ProtectedRoute><ModerationDashboard /></ProtectedRoute>} />
+                <Route path="/admin/dashboard" element={<AdminOnlyRoute><AdminDashboard /></AdminOnlyRoute>} />
                 <Route path="/moderation/queue" element={<ProtectedRoute><ModerationQueue /></ProtectedRoute>} />
               </Routes>
             </Layout>

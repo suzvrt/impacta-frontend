@@ -72,6 +72,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
   baseClasses += ` ${designSystem.touchOptimization.touchMinimum}`;
   baseClasses += ` touch-manipulation`;
 
+  // Responsive compaction on mobile (smaller height/radius on xs)
+  baseClasses += ' rounded-lg sm:rounded-xl py-3 sm:py-4 min-h-[40px] sm:min-h-[48px]';
+
   // Adjust padding for icons
   if (leftIcon) {
     baseClasses += ' pl-12';

@@ -23,16 +23,24 @@ export const API_CONFIG = {
       changePassword: '/auth/change-password',
       register: '/auth/register',
     },
+    systemSettings: {
+      public: '/system-settings/public',
+      admin: '/system-settings',
+    },
     projects: {
       list: '/projects',
       listPublic: '/projects/public',
+      listPublicRanked: '/projects/public-ranked',
       details: (id: number) => `/projects/public/${id}`,
       detailsAuth: (id: number) => `/projects/${id}`,
+      reportPdf: (id: number) => `/projects/${id}/report/pdf`,
     },
     // Alias for backward compatibility
     companies: {
       list: '/beneficiary-companies',
       details: (id: number) => `/beneficiary-companies/${id}`,
+      // Generic company details to detect type (investor | beneficiary)
+      detailsGeneric: (id: number) => `/companies/${id}`,
     },
     // Beneficiary companies (companies that receive investments and run projects)
     beneficiaryCompanies: {

@@ -7,7 +7,7 @@ import { designSystem, mobileStyles } from "../../styles/components";
 import { PreloadWrapper } from "../common/PreloadWrapper";
 import { useAuth } from "../auth";
 
-export const Navbar = () => {
+export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparent?: boolean }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -32,6 +32,15 @@ export const Navbar = () => {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const prefersLight = useLightOnTransparent && !isScrolled;
+  const navTextBase = prefersLight ? 'text-white/90 hover:text-white' : 'text-gray-600 hover:text-navy';
+  const brandTextClass = prefersLight ? 'text-white' : 'text-navy';
+  const dividerColor = prefersLight ? 'bg-white/30' : 'bg-gray-200';
+  const profileHoverBg = prefersLight ? 'hover:bg-white/10' : 'hover:bg-gray-100';
+  const profileNameText = prefersLight ? 'text-white' : 'text-gray-900';
+  const profileRoleText = prefersLight ? 'text-white/70' : 'text-gray-500';
+  const profileChevronText = prefersLight ? 'text-white/80' : 'text-gray-400';
 
   // Close menus when clicking outside
   useEffect(() => {
@@ -112,7 +121,7 @@ export const Navbar = () => {
                 <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-navy flex items-center justify-center shadow-lg">
                   <span className="text-white font-bold text-lg sm:text-xl">#</span>
                 </div>
-                <span className="text-lg sm:text-xl font-bold text-navy">
+                <span className={`text-lg sm:text-xl font-bold ${brandTextClass}`}>
                   {messages.app.nameWithHash}
                 </span>
               </a>
@@ -123,7 +132,7 @@ export const Navbar = () => {
               <PreloadWrapper preloadComponents={['ProjectsMarketplace', 'ProjectDetails']}>
                 <Link
                   to="/projects"
-                  className={`text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
+                  className={`${navTextBase} font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
                 >
                   {messages.navbar.projects}
                 </Link>
@@ -132,7 +141,7 @@ export const Navbar = () => {
               <PreloadWrapper preloadComponents={['CompanyProfile']}>
                 <Link
                   to="/companies"
-                  className={`text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
+                  className={`${navTextBase} font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
                 >
                   Empresas
                 </Link>
@@ -145,7 +154,7 @@ export const Navbar = () => {
                     <PreloadWrapper preloadComponents={['BeneficiaryCompanyDashboard', 'ProjectRegistration']}>
                       <Link
                         to="/beneficiary/dashboard"
-                        className={`text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
+                        className={`${navTextBase} font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
                       >
                         {messages.navbar.beneficiaryCompany}
                       </Link>
@@ -156,7 +165,7 @@ export const Navbar = () => {
                     <PreloadWrapper preloadComponents={['InvestorDashboard', 'ProjectsMarketplace']}>
                       <Link
                         to="/investor/dashboard"
-                        className={`text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
+                        className={`${navTextBase} font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
                       >
                         {messages.navbar.investorCompany}
                       </Link>
@@ -200,14 +209,14 @@ export const Navbar = () => {
                     </PreloadWrapper>
                   )}
 
-                  <div className="h-4 w-px bg-gray-200" />
+              <div className={`h-4 w-px ${dividerColor}`} />
 
                   {/* User Profile Dropdown */}
                   <div className="relative">
                     <button
                       id="profile-button"
                       onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-                      className={`flex items-center gap-3 ${designSystem.touchOptimization.buttonTouchMedium} rounded-lg hover:bg-gray-100 transition-colors ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick} ${designSystem.microInteractions.focusVisible}`}
+                      className={`flex items-center gap-3 ${designSystem.touchOptimization.buttonTouchMedium} rounded-lg ${profileHoverBg} transition-colors ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick} ${designSystem.microInteractions.focusVisible}`}
                     >
                       <div className={`w-8 h-8 rounded-full bg-navy flex items-center justify-center text-white font-medium text-sm ${designSystem.microInteractions.iconScale}`}>
                         {user.profileImage ? (
@@ -221,10 +230,10 @@ export const Navbar = () => {
                         )}
                       </div>
                       <div className="text-left">
-                        <div className="text-sm font-medium text-gray-900">{user.name}</div>
-                        <div className="text-xs text-gray-500">{getRoleDisplayName(user.role)}</div>
+                        <div className={`text-sm font-medium ${profileNameText}`}>{user.name}</div>
+                        <div className={`text-xs ${profileRoleText}`}>{getRoleDisplayName(user.role)}</div>
                       </div>
-                      <svg className={`w-4 h-4 text-gray-400 ${designSystem.microInteractions.iconRotate}`} fill="currentColor" viewBox="0 0 20 20">
+                      <svg className={`w-4 h-4 ${profileChevronText} ${designSystem.microInteractions.iconRotate}`} fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
                       </svg>
                     </button>
@@ -291,11 +300,11 @@ export const Navbar = () => {
                 <>
                   <Link
                     to="/login"
-                    className="text-gray-600 hover:text-navy font-medium transition-colors"
+                    className={`${navTextBase} font-medium transition-colors`}
                   >
                     {messages.navbar.login}
                   </Link>
-                  <div className="h-4 w-px bg-gray-200" />
+                  <div className={`h-4 w-px ${dividerColor}`} />
                   <Link
                     to="/register/beneficiary"
                     className="px-5 py-2.5 bg-navy text-white rounded-xl font-medium hover:bg-navy-dark hover:shadow-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-navy/50 focus:ring-offset-2"

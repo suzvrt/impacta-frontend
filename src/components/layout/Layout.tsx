@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Navbar } from "./Navbar";
 import { ScrollToTopButton } from "../common/ScrollToTop";
+import { Footer } from "./Footer";
 
 type Props = {
   children: ReactNode;
@@ -17,7 +18,7 @@ export const Layout = ({ children }: Props) => {
       <Navbar />
       
       {/* Main Content */}
-      <main className="relative z-10 pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <main className="relative z-10 pt-20 sm:pt-24 pb-10 sm:pb-12 px-0 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="relative">
           {children}
         </div>
@@ -30,6 +31,9 @@ export const Layout = ({ children }: Props) => {
       
       {/* Scroll to Top Button */}
       <ScrollToTopButton />
+
+      {/* Global Footer */}
+      <Footer />
     </div>
   );
 }; 

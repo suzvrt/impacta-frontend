@@ -159,7 +159,13 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
 
   return (
     <>
-      <Card variant="elevated" size="lg" className="w-full max-w-md mx-auto">
+      <Card variant="elevated" size="lg" className="w-full sm:max-w-md sm:mx-auto rounded-none sm:rounded-lg border-x-0 sm:border">
+        <div className="flex items-center justify-center gap-3 mb-4">
+          <div className="w-10 h-10 rounded-xl bg-divino-500 flex items-center justify-center shadow-md">
+            <span className="text-white font-bold text-lg">#</span>
+          </div>
+          <span className="text-xl font-bold text-divino-500">É Divino</span>
+        </div>
         <div className="text-center mb-8">
           <h1 className="text-2xl md:text-3xl font-semibold text-navy mb-2 text-clip-safe">
             {messages.auth.login.title}

@@ -114,6 +114,20 @@ export const projectsApi = {
     }
   },
 
+  getAllPublicRanked: async (params?: { limit?: number; offset?: number }): Promise<Array<ProjectWithLegacy & { rankScore?: number }>> => {
+    try {
+      const query = new URLSearchParams();
+      if (params?.limit) query.set('limit', String(params.limit));
+      if (params?.offset) query.set('offset', String(params.offset));
+      const url = `${API_CONFIG.endpoints.projects.listPublicRanked}${query.toString() ? `?${query.toString()}` : ''}`;
+      const response = await api.get<Array<ProjectWithLegacy & { rankScore?: number }>>(url);
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching ranked public projects:', error);
+      return [];
+    }
+  },
+
   getById: async (id: number): Promise<{ project: ProjectWithStats; company: BeneficiaryCompany } | null> => {
     try {
       // Try authenticated endpoint first, fallback to public if it fails
@@ -173,6 +187,13 @@ export const projectsApi = {
       return null;
     }
   },
+
+  downloadReportPdf: async (id: number): Promise<Blob> => {
+    const response = await api.get(API_CONFIG.endpoints.projects.reportPdf(id), {
+      responseType: 'blob',
+    });
+    return response.data as Blob;
+  },
 };
 
 export const companiesApi = {
@@ -216,6 +237,24 @@ export const companiesApi = {
       console.error('Error fetching company details:', error);
       throw new Error('Failed to fetch company details');
     }
+  },
+
+  // Resolve a company by id trying specific endpoints to detect its type
+  getGenericById: async (id: number): Promise<BeneficiaryCompany | InvestorCompany | null> => {
+    // Try beneficiary first
+    try {
+      const res = await api.get<BeneficiaryCompany>(API_CONFIG.endpoints.beneficiaryCompanies.details(id));
+      if (res?.data) return res.data;
+    } catch (e) {
+      // ignore and try investor
+    }
+    try {
+      const res2 = await api.get<InvestorCompany>(API_CONFIG.endpoints.investorCompanies.details(id));
+      if (res2?.data) return res2.data;
+    } catch (e2) {
+      // ignore
+    }
+    return null;
   },
 
   getBeneficiaryPublicProfile: async (id: number): Promise<any | null> => {
@@ -617,3 +656,22 @@ export const registrationApi = {
     }
   }
 }; 
+
+// System settings API
+export const systemSettingsApi = {
+  get: async (): Promise<{ maintenanceEnabled: boolean; maintenanceMessage?: string | null; allowAdminBypass: boolean } | null> => {
+    try {
+      const res = await api.get<{ maintenanceEnabled: boolean; maintenanceMessage?: string | null; allowAdminBypass: boolean }>(
+        API_CONFIG.endpoints.systemSettings.public
+      );
+      return res.data;
+    } catch (e) {
+      console.warn('Failed to fetch system settings', e);
+      return null;
+    }
+  },
+  update: async (data: Partial<{ maintenanceEnabled: boolean; maintenanceMessage?: string | null; allowAdminBypass: boolean }>) => {
+    const res = await api.put(API_CONFIG.endpoints.systemSettings.admin, data);
+    return res.data;
+  },
+};
