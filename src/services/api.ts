@@ -41,6 +41,12 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
     
+    // Skip auth retry for blob responses to avoid corrupting binary data
+    // This is particularly important for PDF downloads
+    if (originalRequest.responseType === 'blob') {
+      return Promise.reject(error);
+    }
+    
     // Only try to refresh token if this is not already a refresh token request
     // and if we're not on a public page (login, register, etc.)
     if (error.response?.status === 401 && 
@@ -189,10 +195,46 @@ export const projectsApi = {
   },
 
   downloadReportPdf: async (id: number): Promise<Blob> => {
-    const response = await api.get(API_CONFIG.endpoints.projects.reportPdf(id), {
-      responseType: 'blob',
-    });
-    return response.data as Blob;
+    try {
+      const response = await api.get(API_CONFIG.endpoints.projects.reportPdf(id), {
+        responseType: 'blob',
+        timeout: 30000, // Extended timeout for PDF generation (30 seconds)
+      });
+      
+      // Validate that we received a proper PDF blob
+      if (!response.data || response.data.size === 0) {
+        throw new Error('Received empty or invalid PDF data');
+      }
+      
+      // Check if the response is actually an error disguised as a blob
+      if (response.data.type && response.data.type.includes('application/json')) {
+        // Try to read the blob as text to get the error message
+        const text = await response.data.text();
+        try {
+          const errorData = JSON.parse(text);
+          throw new Error(errorData.message || 'Erro no servidor');
+        } catch {
+          throw new Error('Formato de resposta inválido do servidor');
+        }
+      }
+      
+      return response.data as Blob;
+    } catch (error: any) {
+      // Re-throw with more specific error handling for blob responses
+      if (error.response?.status === 401) {
+        throw new Error('Você precisa estar autenticado para baixar o relatório');
+      } else if (error.response?.status === 403) {
+        throw new Error('Você não tem permissão para acessar este relatório');
+      } else if (error.response?.status === 404) {
+        throw new Error('Projeto não encontrado');
+      } else if (error.response?.status >= 500) {
+        throw new Error('Erro interno do servidor. Tente novamente em alguns momentos.');
+      } else if (error.message) {
+        throw error;
+      } else {
+        throw new Error('Erro ao baixar o PDF. Verifique sua conexão e tente novamente.');
+      }
+    }
   },
 };
 

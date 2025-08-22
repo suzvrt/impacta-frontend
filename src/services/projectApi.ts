@@ -580,18 +580,53 @@ export const projectApi = {
    * Only available for admins on completed projects
    */
   downloadReportPdf: async (projectId: number): Promise<void> => {
-    const response = await api.get(`/projects/${projectId}/report/pdf`, {
-      responseType: 'blob',
-    });
-    
-    const blob = new Blob([response.data as BlobPart], { type: 'application/pdf' });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `project-report-${projectId}.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.URL.revokeObjectURL(url);
+    try {
+      const response = await api.get(`/projects/${projectId}/report/pdf`, {
+        responseType: 'blob',
+        timeout: 30000, // Extended timeout for PDF generation (30 seconds)
+      });
+      
+      // Validate that we received a proper PDF blob
+      if (!response.data || response.data.size === 0) {
+        throw new Error('Received empty or invalid PDF data');
+      }
+      
+      // Check if the response is actually an error disguised as a blob
+      if (response.data.type && response.data.type.includes('application/json')) {
+        // Try to read the blob as text to get the error message
+        const text = await response.data.text();
+        try {
+          const errorData = JSON.parse(text);
+          throw new Error(errorData.message || 'Erro no servidor');
+        } catch {
+          throw new Error('Formato de resposta inválido do servidor');
+        }
+      }
+      
+      const blob = new Blob([response.data as BlobPart], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `project-report-${projectId}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error: any) {
+      // Re-throw with more specific error handling
+      if (error.response?.status === 401) {
+        throw new Error('Você precisa estar autenticado para baixar o relatório');
+      } else if (error.response?.status === 403) {
+        throw new Error('Você não tem permissão para acessar este relatório');
+      } else if (error.response?.status === 404) {
+        throw new Error('Projeto não encontrado');
+      } else if (error.response?.status >= 500) {
+        throw new Error('Erro interno do servidor. Tente novamente em alguns momentos.');
+      } else if (error.message) {
+        throw error;
+      } else {
+        throw new Error('Erro ao baixar o PDF. Verifique sua conexão e tente novamente.');
+      }
+    }
   },
 };
