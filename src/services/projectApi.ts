@@ -586,15 +586,17 @@ export const projectApi = {
         timeout: 30000, // Extended timeout for PDF generation (30 seconds)
       });
       
+      const blob = response.data as Blob;
+      
       // Validate that we received a proper PDF blob
-      if (!response.data || response.data.size === 0) {
+      if (!blob || blob.size === 0) {
         throw new Error('Received empty or invalid PDF data');
       }
       
       // Check if the response is actually an error disguised as a blob
-      if (response.data.type && response.data.type.includes('application/json')) {
+      if (blob.type && blob.type.includes('application/json')) {
         // Try to read the blob as text to get the error message
-        const text = await response.data.text();
+        const text = await blob.text();
         try {
           const errorData = JSON.parse(text);
           throw new Error(errorData.message || 'Erro no servidor');
@@ -603,8 +605,9 @@ export const projectApi = {
         }
       }
       
-      const blob = new Blob([response.data as BlobPart], { type: 'application/pdf' });
-      const url = window.URL.createObjectURL(blob);
+      // Create download blob with proper PDF type
+      const downloadBlob = new Blob([blob], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(downloadBlob);
       const link = document.createElement('a');
       link.href = url;
       link.download = `project-report-${projectId}.pdf`;
