@@ -35,8 +35,8 @@ export const API_CONFIG = {
       detailsAuth: (id: number) => `/projects/${id}`,
       reportPdf: (id: number) => `/projects/${id}/report/pdf`,
       startReportGeneration: (id: number) => `/projects/${id}/report/generate`,
-      reportStatus: (id: number, reportId?: number) =>
-        reportId ? `/projects/${id}/report/status/${reportId}` : `/projects/${id}/report/status`,
+      reportStatus: (id: number) => `/projects/${id}/report/status`,
+      specificReportStatus: (id: number, reportId: number) => `/projects/${id}/report/status/${reportId}`,
     },
     // Alias for backward compatibility
     companies: {

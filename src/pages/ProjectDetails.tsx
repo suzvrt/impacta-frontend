@@ -153,7 +153,7 @@ export const ProjectDetails = () => {
       });
 
       // Start polling for status
-      startStatusPolling(data.reportId);
+      startStatusPolling();
 
     } catch (e: any) {
       console.error('Failed to start report generation:', e);
@@ -165,14 +165,15 @@ export const ProjectDetails = () => {
   };
 
   // Poll for report generation status
-  const startStatusPolling = (reportId: number) => {
+  const startStatusPolling = () => {
     if (statusPollingInterval) {
       clearInterval(statusPollingInterval);
     }
 
     const pollStatus = async () => {
       try {
-        const data = await projectsApi.getReportStatus(project!.id, reportId);
+        // Use the general status endpoint to check the latest report for this project
+        const data = await projectsApi.getReportStatus(project!.id);
 
         setReportGenerationStatus({
           reportId: data.reportId,

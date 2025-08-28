@@ -270,8 +270,8 @@ export const projectsApi = {
     }
   },
 
-  // Check report generation status
-  getReportStatus: async (id: number, reportId?: number): Promise<{
+  // Check report generation status (for latest report)
+  getReportStatus: async (id: number): Promise<{
     reportId: number;
     status: string;
     cloudinaryUrl?: string;
@@ -283,11 +283,7 @@ export const projectsApi = {
     errorMessage?: string;
   }> => {
     try {
-      const endpoint = reportId
-        ? API_CONFIG.endpoints.projects.reportStatus(id, reportId)
-        : API_CONFIG.endpoints.projects.reportStatus(id);
-
-      const response = await api.get(endpoint);
+      const response = await api.get(API_CONFIG.endpoints.projects.reportStatus(id));
       return response.data as {
         reportId: number;
         status: string;
@@ -301,6 +297,45 @@ export const projectsApi = {
       };
     } catch (error: any) {
       console.error('Error checking report status:', error);
+      if (error.response?.status === 401) {
+        throw new Error('Você precisa estar autenticado para verificar o status');
+      } else if (error.response?.status === 403) {
+        throw new Error('Você não tem permissão para acessar este relatório');
+      } else if (error.response?.status === 404) {
+        throw new Error('Relatório não encontrado');
+      } else {
+        throw new Error(error.response?.data?.message || 'Erro ao verificar status do relatório');
+      }
+    }
+  },
+
+  // Check specific report generation status
+  getSpecificReportStatus: async (id: number, reportId: number): Promise<{
+    reportId: number;
+    status: string;
+    cloudinaryUrl?: string;
+    filename?: string;
+    fileSize?: number;
+    generationTimeMs?: number;
+    createdAt: string;
+    generatedAt?: string;
+    errorMessage?: string;
+  }> => {
+    try {
+      const response = await api.get(API_CONFIG.endpoints.projects.specificReportStatus(id, reportId));
+      return response.data as {
+        reportId: number;
+        status: string;
+        cloudinaryUrl?: string;
+        filename?: string;
+        fileSize?: number;
+        generationTimeMs?: number;
+        createdAt: string;
+        generatedAt?: string;
+        errorMessage?: string;
+      };
+    } catch (error: any) {
+      console.error('Error checking specific report status:', error);
       if (error.response?.status === 401) {
         throw new Error('Você precisa estar autenticado para verificar o status');
       } else if (error.response?.status === 403) {
