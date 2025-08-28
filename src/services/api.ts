@@ -238,6 +238,80 @@ export const projectsApi = {
       }
     }
   },
+
+  // Start asynchronous report generation
+  startReportGeneration: async (id: number): Promise<{
+    success: boolean;
+    message: string;
+    reportId: number;
+    status: string;
+    estimatedTime: string;
+  }> => {
+    try {
+      const response = await api.post(API_CONFIG.endpoints.projects.startReportGeneration(id));
+      return response.data as {
+        success: boolean;
+        message: string;
+        reportId: number;
+        status: string;
+        estimatedTime: string;
+      };
+    } catch (error: any) {
+      console.error('Error starting report generation:', error);
+      if (error.response?.status === 401) {
+        throw new Error('Você precisa estar autenticado para gerar relatórios');
+      } else if (error.response?.status === 403) {
+        throw new Error('Você não tem permissão para gerar relatórios');
+      } else if (error.response?.status === 404) {
+        throw new Error('Projeto não encontrado');
+      } else {
+        throw new Error(error.response?.data?.message || 'Erro ao iniciar geração do relatório');
+      }
+    }
+  },
+
+  // Check report generation status
+  getReportStatus: async (id: number, reportId?: number): Promise<{
+    reportId: number;
+    status: string;
+    cloudinaryUrl?: string;
+    filename?: string;
+    fileSize?: number;
+    generationTimeMs?: number;
+    createdAt: string;
+    generatedAt?: string;
+    errorMessage?: string;
+  }> => {
+    try {
+      const endpoint = reportId
+        ? API_CONFIG.endpoints.projects.reportStatus(id, reportId)
+        : API_CONFIG.endpoints.projects.reportStatus(id);
+
+      const response = await api.get(endpoint);
+      return response.data as {
+        reportId: number;
+        status: string;
+        cloudinaryUrl?: string;
+        filename?: string;
+        fileSize?: number;
+        generationTimeMs?: number;
+        createdAt: string;
+        generatedAt?: string;
+        errorMessage?: string;
+      };
+    } catch (error: any) {
+      console.error('Error checking report status:', error);
+      if (error.response?.status === 401) {
+        throw new Error('Você precisa estar autenticado para verificar o status');
+      } else if (error.response?.status === 403) {
+        throw new Error('Você não tem permissão para acessar este relatório');
+      } else if (error.response?.status === 404) {
+        throw new Error('Relatório não encontrado');
+      } else {
+        throw new Error(error.response?.data?.message || 'Erro ao verificar status do relatório');
+      }
+    }
+  },
 };
 
 export const companiesApi = {

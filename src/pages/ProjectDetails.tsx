@@ -41,6 +41,14 @@ export const ProjectDetails = () => {
   const [reportError, setReportError] = useState<string | null>(null);
   const [reportData, setReportData] = useState<any>(null);
   const [showReport, setShowReport] = useState(false);
+  const [reportGenerationStatus, setReportGenerationStatus] = useState<{
+    reportId: number | null;
+    status: 'idle' | 'generating' | 'completed' | 'failed' | 'not_found';
+    cloudinaryUrl?: string;
+    filename?: string;
+    errorMessage?: string;
+  }>({ reportId: null, status: 'idle' });
+  const [statusPollingInterval, setStatusPollingInterval] = useState<NodeJS.Timeout | null>(null);
 
 
   // Calculate temporary impact score for testing
@@ -128,30 +136,94 @@ export const ProjectDetails = () => {
   // Determine if current user is an investor (eligible for investment CTA)
   const isInvestorUser = currentUser?.role === 'investor_company';
 
-  const handleDownloadReport = async () => {
+  // Start asynchronous report generation
+  const startReportGeneration = async () => {
     if (!project) return;
+
     try {
       setReportLoading(true);
-      const blob = await projectsApi.downloadReportPdf(project.id);
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `relatorio-projeto-${project.id}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(url);
+      setReportError(null);
+      setReportGenerationStatus({ reportId: null, status: 'generating' });
+
+      const data = await projectsApi.startReportGeneration(project.id);
+
+      setReportGenerationStatus({
+        reportId: data.reportId,
+        status: 'generating'
+      });
+
+      // Start polling for status
+      startStatusPolling(data.reportId);
+
     } catch (e: any) {
-      console.error('Failed to download report PDF:', e);
-      if (e.response?.status === 403) {
-        setReportError('Você precisa ter um investimento aprovado neste projeto para acessar o relatório.');
-      } else {
-        setReportError('Erro ao gerar o relatório. Tente novamente em alguns momentos.');
-      }
+      console.error('Failed to start report generation:', e);
+      setReportError(e.message || 'Erro ao iniciar geração do relatório. Tente novamente.');
+      setReportGenerationStatus({ reportId: null, status: 'idle' });
     } finally {
       setReportLoading(false);
     }
   };
+
+  // Poll for report generation status
+  const startStatusPolling = (reportId: number) => {
+    if (statusPollingInterval) {
+      clearInterval(statusPollingInterval);
+    }
+
+    const pollStatus = async () => {
+      try {
+        const data = await projectsApi.getReportStatus(project!.id, reportId);
+
+        setReportGenerationStatus({
+          reportId: data.reportId,
+          status: data.status as 'idle' | 'generating' | 'completed' | 'failed' | 'not_found',
+          cloudinaryUrl: data.cloudinaryUrl,
+          filename: data.filename,
+          errorMessage: data.errorMessage
+        });
+
+        // Stop polling if completed or failed
+        if (data.status === 'completed' || data.status === 'failed') {
+          if (statusPollingInterval) {
+            clearInterval(statusPollingInterval);
+            setStatusPollingInterval(null);
+          }
+        }
+      } catch (error: any) {
+        console.error('Error polling status:', error);
+        setReportError(error.message || 'Erro ao verificar status do relatório.');
+        setReportGenerationStatus({ reportId: null, status: 'idle' });
+
+        if (statusPollingInterval) {
+          clearInterval(statusPollingInterval);
+          setStatusPollingInterval(null);
+        }
+      }
+    };
+
+    // Poll every 3 seconds
+    const interval = setInterval(pollStatus, 3000);
+    setStatusPollingInterval(interval);
+
+    // Initial poll
+    pollStatus();
+  };
+
+  // Download completed report
+  const downloadCompletedReport = () => {
+    if (reportGenerationStatus.cloudinaryUrl) {
+      window.open(reportGenerationStatus.cloudinaryUrl, '_blank');
+    }
+  };
+
+  // Cleanup polling on unmount
+  useEffect(() => {
+    return () => {
+      if (statusPollingInterval) {
+        clearInterval(statusPollingInterval);
+      }
+    };
+  }, [statusPollingInterval]);
 
   // Determine if current user can manage this specific project (beneficiary owner or admins)
   const canManageProject = (
@@ -393,23 +465,74 @@ export const ProjectDetails = () => {
               {reportError && (
                 <span className="text-sm text-red-600 mr-2">{reportError}</span>
               )}
-              {(currentUser.role === 'admin' || currentUser.role === 'super_admin' || 
-                (currentUser.role === 'investor_company' && (project.status === 'approved' || project.status === 'completed'))) ? (
+
+              {/* Show status messages based on report generation state */}
+              {reportGenerationStatus.status === 'generating' && (
+                <div className="flex items-center gap-2 text-blue-600">
+                  <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  <span className="text-sm">Gerando relatório...</span>
+                </div>
+              )}
+
+              {reportGenerationStatus.status === 'completed' && reportGenerationStatus.cloudinaryUrl && (
                 <Button
-                  variant="primary"
+                  variant="success"
                   size="small"
-                  loading={reportLoading}
-                  onClick={handleDownloadReport}
+                  onClick={downloadCompletedReport}
                   icon={
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                   }
                   iconPosition="left"
                 >
-                  Baixar PDF
+                  Baixar Relatório
+                </Button>
+              )}
+
+              {reportGenerationStatus.status === 'failed' && (
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-red-600">
+                    {reportGenerationStatus.errorMessage || 'Falha na geração do relatório'}
+                  </span>
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    onClick={startReportGeneration}
+                    icon={
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                      </svg>
+                    }
+                    iconPosition="left"
+                  >
+                    Tentar Novamente
+                  </Button>
+                </div>
+              )}
+
+              {/* Show generate button if no report is being generated and user has access */}
+              {(currentUser.role === 'admin' || currentUser.role === 'super_admin' ||
+                (currentUser.role === 'investor_company' && (project.status === 'approved' || project.status === 'completed'))) &&
+               reportGenerationStatus.status === 'idle' ? (
+                <Button
+                  variant="primary"
+                  size="small"
+                  loading={reportLoading}
+                  onClick={startReportGeneration}
+                  icon={
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  }
+                  iconPosition="left"
+                >
+                  Gerar Relatório
                 </Button>
               ) : (
+                // Show investment button for users without report access
                 <Button
                   variant="secondary"
                   size="small"
