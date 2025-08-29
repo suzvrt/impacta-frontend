@@ -194,50 +194,7 @@ export const projectsApi = {
     }
   },
 
-  downloadReportPdf: async (id: number): Promise<Blob> => {
-    try {
-      const response = await api.get(API_CONFIG.endpoints.projects.reportPdf(id), {
-        responseType: 'blob',
-        timeout: 30000, // Extended timeout for PDF generation (30 seconds)
-      });
-      
-      const blob = response.data as Blob;
-      
-      // Validate that we received a proper PDF blob
-      if (!blob || blob.size === 0) {
-        throw new Error('Received empty or invalid PDF data');
-      }
-      
-      // Check if the response is actually an error disguised as a blob
-      if (blob.type && blob.type.includes('application/json')) {
-        // Try to read the blob as text to get the error message
-        const text = await blob.text();
-        try {
-          const errorData = JSON.parse(text);
-          throw new Error(errorData.message || 'Erro no servidor');
-        } catch {
-          throw new Error('Formato de resposta inválido do servidor');
-        }
-      }
-      
-      return blob;
-    } catch (error: any) {
-      // Re-throw with more specific error handling for blob responses
-      if (error.response?.status === 401) {
-        throw new Error('Você precisa estar autenticado para baixar o relatório');
-      } else if (error.response?.status === 403) {
-        throw new Error('Você não tem permissão para acessar este relatório');
-      } else if (error.response?.status === 404) {
-        throw new Error('Projeto não encontrado');
-      } else if (error.response?.status >= 500) {
-        throw new Error('Erro interno do servidor. Tente novamente em alguns momentos.');
-      } else if (error.message) {
-        throw error;
-      } else {
-        throw new Error('Erro ao baixar o PDF. Verifique sua conexão e tente novamente.');
-      }
-    }
-  },
+
 
   // Start asynchronous report generation
   startReportGeneration: async (id: number): Promise<{

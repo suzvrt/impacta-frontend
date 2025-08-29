@@ -4,7 +4,7 @@ import { designSystem } from '../../styles/components';
 import { formatCurrency } from '../../utils/formatters';
 
 import { Button } from '../ui/Button';
-import { projectApi } from '../../services/projectApi';
+import { projectsApi } from '../../services/api';
 
 interface ProjectReportProps {
   report: any;
@@ -12,22 +12,89 @@ interface ProjectReportProps {
 }
 
 export const ProjectReport: React.FC<ProjectReportProps> = ({ report, onClose }) => {
-  const [pdfLoading, setPdfLoading] = useState(false);
+  const [reportGenerationStatus, setReportGenerationStatus] = useState<{
+    reportId: number | null;
+    status: 'idle' | 'generating' | 'completed' | 'failed' | 'not_found';
+    cloudinaryUrl?: string;
+    filename?: string;
+    errorMessage?: string;
+  }>({ reportId: null, status: 'idle' });
+
   const [pdfError, setPdfError] = useState<string | null>(null);
 
   const handleDownloadPDF = async () => {
     try {
-      setPdfLoading(true);
       setPdfError(null);
-      
-      await projectApi.downloadReportPdf(report.projectId);
-      
+
+      // Check if we already have a completed report
+      if (reportGenerationStatus.status === 'completed' && reportGenerationStatus.cloudinaryUrl) {
+        // Download directly
+        await projectsApi.downloadReport(report.projectId, reportGenerationStatus.reportId!);
+        return;
+      }
+
+      // Start new report generation
+      setReportGenerationStatus({ reportId: null, status: 'generating' });
+
+      const data = await projectsApi.startReportGeneration(report.projectId);
+      setReportGenerationStatus({
+        reportId: data.reportId,
+        status: 'generating'
+      });
+
+      // Start polling for status
+      startStatusPolling(data.reportId);
+
     } catch (error: any) {
-      console.error('Error downloading PDF:', error);
-      const errorMessage = error.response?.data?.message || error.message || 'Erro ao baixar o PDF. Tente novamente.';
+      console.error('Error starting PDF generation:', error);
+      const errorMessage = error.response?.data?.message || error.message || 'Erro ao iniciar geração do PDF. Tente novamente.';
       setPdfError(errorMessage);
-    } finally {
-      setPdfLoading(false);
+      setReportGenerationStatus({ reportId: null, status: 'idle' });
+    }
+  };
+
+  // Poll for report generation status
+  const startStatusPolling = (reportId: number) => {
+    const pollStatus = async () => {
+      try {
+        const data = await projectsApi.getSpecificReportStatus(report.projectId, reportId);
+
+        setReportGenerationStatus({
+          reportId: data.reportId,
+          status: data.status as 'idle' | 'generating' | 'completed' | 'failed' | 'not_found',
+          cloudinaryUrl: data.cloudinaryUrl,
+          filename: data.filename,
+          errorMessage: data.errorMessage
+        });
+
+        // Stop polling if completed or failed
+        if (data.status === 'completed' || data.status === 'failed') {
+          return;
+        }
+
+        // Continue polling
+        setTimeout(pollStatus, 3000);
+
+      } catch (error: any) {
+        console.error('Error polling status:', error);
+        setPdfError(error.message || 'Erro ao verificar status do relatório.');
+        setReportGenerationStatus({ reportId: null, status: 'idle' });
+      }
+    };
+
+    // Initial poll
+    setTimeout(pollStatus, 1000);
+  };
+
+  // Download completed report
+  const downloadCompletedReport = async () => {
+    if (!reportGenerationStatus.reportId) return;
+
+    try {
+      await projectsApi.downloadReport(report.projectId, reportGenerationStatus.reportId);
+    } catch (error: any) {
+      console.error('Failed to download report:', error);
+      setPdfError(error.message || 'Erro ao baixar relatório. Tente novamente.');
     }
   };
 
@@ -42,20 +109,61 @@ export const ProjectReport: React.FC<ProjectReportProps> = ({ report, onClose })
               <p className={designSystem.modal.report.subtitle}>{report.projectName}</p>
             </div>
             <div className={designSystem.modal.report.actions}>
-              <Button
-                onClick={handleDownloadPDF}
-                variant="primary"
-                size="small"
-                loading={pdfLoading}
-                icon={
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              {reportGenerationStatus.status === 'generating' && (
+                <div className="flex items-center gap-2 text-blue-600">
+                  <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                   </svg>
-                }
-                iconPosition="left"
-              >
-                {pdfLoading ? 'Gerando PDF...' : 'Baixar PDF'}
-              </Button>
+                  <span className="text-sm">O relatório em breve estará pronto</span>
+                </div>
+              )}
+
+              {reportGenerationStatus.status === 'completed' && reportGenerationStatus.cloudinaryUrl && (
+                <Button
+                  onClick={downloadCompletedReport}
+                  variant="success"
+                  size="small"
+                  icon={
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  }
+                  iconPosition="left"
+                >
+                  Baixar Relatório
+                </Button>
+              )}
+
+              {reportGenerationStatus.status === 'failed' && (
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-red-600">
+                    {reportGenerationStatus.errorMessage || 'Falha na geração do relatório'}
+                  </span>
+                  <Button
+                    onClick={handleDownloadPDF}
+                    variant="secondary"
+                    size="small"
+                  >
+                    Tentar Novamente
+                  </Button>
+                </div>
+              )}
+
+              {(reportGenerationStatus.status === 'idle' || reportGenerationStatus.status === 'not_found') && (
+                <Button
+                  onClick={handleDownloadPDF}
+                  variant="primary"
+                  size="small"
+                  icon={
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  }
+                  iconPosition="left"
+                >
+                  Gerar Relatório PDF
+                </Button>
+              )}
               <button
                 onClick={onClose}
                 className={designSystem.modal.report.closeButton}
