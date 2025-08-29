@@ -347,6 +347,25 @@ export const projectsApi = {
       }
     }
   },
+
+  // Download completed report
+  downloadReport: async (id: number, reportId: number): Promise<void> => {
+    try {
+      // This will redirect to Cloudinary URL
+      window.open(`${API_CONFIG.baseURL}${API_CONFIG.endpoints.projects.downloadReport(id, reportId)}`, '_blank');
+    } catch (error: any) {
+      console.error('Error downloading report:', error);
+      if (error.response?.status === 401) {
+        throw new Error('Você precisa estar autenticado para baixar relatórios');
+      } else if (error.response?.status === 403) {
+        throw new Error('Você não tem permissão para baixar este relatório');
+      } else if (error.response?.status === 404) {
+        throw new Error('Relatório não encontrado ou ainda não está pronto');
+      } else {
+        throw new Error(error.response?.data?.message || 'Erro ao baixar relatório');
+      }
+    }
+  },
 };
 
 export const companiesApi = {
