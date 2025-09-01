@@ -1,11 +1,12 @@
 const getApiBaseUrl = (): string => {
   const backendHost = import.meta.env.VITE_BACKEND_HOST || 'localhost';
   const port = import.meta.env.VITE_BACKEND_PORT || '3000';
-  
+
   if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL;
+    // Ensure no trailing slash
+    return import.meta.env.VITE_API_URL.replace(/\/$/, '');
   }
-  
+
   return `http://${backendHost}:${port}`;
 };
 

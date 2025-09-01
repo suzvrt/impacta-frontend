@@ -308,8 +308,12 @@ export const projectsApi = {
   // Download completed report
   downloadReport: async (id: number, reportId: number): Promise<void> => {
     try {
-      // This will redirect to Cloudinary URL
-      window.open(`${API_CONFIG.baseURL}${API_CONFIG.endpoints.projects.downloadReport(id, reportId)}`, '_blank');
+      console.log('📥 Downloading report:', { id, reportId });
+      const url = `${API_CONFIG.baseURL}${API_CONFIG.endpoints.projects.downloadReport(id, reportId)}`;
+      console.log('📥 Download URL:', url);
+
+      // Use window.location.href for redirect to avoid double slash issues
+      window.location.href = url;
     } catch (error: any) {
       console.error('Error downloading report:', error);
       if (error.response?.status === 401) {

@@ -166,8 +166,10 @@ export const ProjectDetails = () => {
 
   // Poll for report generation status
   const startStatusPolling = () => {
+    // Clear any existing polling
     if (statusPollingInterval) {
-      clearInterval(statusPollingInterval);
+      clearTimeout(statusPollingInterval);
+      setStatusPollingInterval(null);
     }
 
     const pollStatus = async () => {
@@ -183,31 +185,42 @@ export const ProjectDetails = () => {
           errorMessage: data.errorMessage
         });
 
-        // Stop polling if completed or failed
-        if (data.status === 'completed' || data.status === 'failed') {
-          if (statusPollingInterval) {
-            clearInterval(statusPollingInterval);
-            setStatusPollingInterval(null);
-          }
-        }
+        // Stop polling if completed or failed (handled by adaptive polling)
       } catch (error: any) {
         console.error('Error polling status:', error);
         setReportError(error.message || 'Erro ao verificar status do relatório.');
         setReportGenerationStatus({ reportId: null, status: 'idle' });
 
         if (statusPollingInterval) {
-          clearInterval(statusPollingInterval);
+          clearTimeout(statusPollingInterval);
           setStatusPollingInterval(null);
         }
       }
     };
 
-    // Poll every 3 seconds
-    const interval = setInterval(pollStatus, 3000);
-    setStatusPollingInterval(interval);
+    // Poll with adaptive intervals: fast at first, then slower
+    let pollCount = 0;
+    const pollWithAdaptiveInterval = () => {
+      pollCount++;
+      pollStatus();
 
-    // Initial poll
-    pollStatus();
+      // Stop polling if completed or failed
+      if (reportGenerationStatus.status === 'completed' || reportGenerationStatus.status === 'failed') {
+        if (statusPollingInterval) {
+          clearTimeout(statusPollingInterval);
+          setStatusPollingInterval(null);
+        }
+        return;
+      }
+
+      // Adaptive polling: fast for first 10 seconds, then slower
+      const delay = pollCount <= 3 ? 1000 : 3000; // 1s for first 3 polls, then 3s
+      const timeout = setTimeout(pollWithAdaptiveInterval, delay);
+      setStatusPollingInterval(timeout);
+    };
+
+    // Start with immediate poll
+    pollWithAdaptiveInterval();
   };
 
   // Download completed report
