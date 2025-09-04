@@ -35,10 +35,12 @@ export const API_CONFIG = {
       details: (id: number) => `/projects/public/${id}`,
       detailsAuth: (id: number) => `/projects/${id}`,
       reportPdf: (id: number) => `/projects/${id}/report/pdf`,
+      // Updated async report endpoints
       startReportGeneration: (id: number) => `/projects/${id}/report/generate`,
       reportStatus: (id: number) => `/projects/${id}/report/status`,
+      downloadReport: (id: number) => `/projects/${id}/report/download`, // Simplified - no reportId needed
+      // Admin-only specific report status (kept for backward compatibility)
       specificReportStatus: (id: number, reportId: number) => `/projects/${id}/report/status/${reportId}`,
-      downloadReport: (id: number, reportId: number) => `/projects/${id}/report/download/${reportId}`,
     },
     // Alias for backward compatibility
     companies: {

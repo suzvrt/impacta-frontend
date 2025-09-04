@@ -197,30 +197,53 @@ export const projectsApi = {
 
 
   // Start asynchronous report generation
-  startReportGeneration: async (id: number): Promise<{
+  startReportGeneration: async (
+    id: number, 
+    options?: { reportType?: string; investorId?: number }
+  ): Promise<{
     success: boolean;
     message: string;
     reportId: number;
     status: string;
     estimatedTime: string;
+    statusUrl: string;
   }> => {
     try {
-      const response = await api.post(API_CONFIG.endpoints.projects.startReportGeneration(id));
+      const response = await api.post(
+        API_CONFIG.endpoints.projects.startReportGeneration(id),
+        options || {}
+      );
       return response.data as {
         success: boolean;
         message: string;
         reportId: number;
         status: string;
         estimatedTime: string;
+        statusUrl: string;
       };
     } catch (error: any) {
       console.error('Error starting report generation:', error);
+      
+      // Handle new error structure from backend
+      const errorData = error.response?.data;
+      if (errorData?.errorType) {
+        // New structured error format
+        throw new Error(errorData.message || 'Erro ao iniciar geração do relatório');
+      }
+      
+      // Fallback for old error handling
       if (error.response?.status === 401) {
         throw new Error('Você precisa estar autenticado para gerar relatórios');
       } else if (error.response?.status === 403) {
         throw new Error('Você não tem permissão para gerar relatórios');
       } else if (error.response?.status === 404) {
         throw new Error('Projeto não encontrado');
+      } else if (error.response?.status === 422) {
+        throw new Error('Projeto não está elegível para geração de relatórios');
+      } else if (error.response?.status === 429) {
+        throw new Error('Muitas solicitações. Aguarde alguns minutos antes de tentar novamente.');
+      } else if (error.response?.status === 503) {
+        throw new Error('Serviço de geração temporariamente indisponível. Tente novamente em alguns minutos.');
       } else {
         throw new Error(error.response?.data?.message || 'Erro ao iniciar geração do relatório');
       }
@@ -231,35 +254,52 @@ export const projectsApi = {
   getReportStatus: async (id: number): Promise<{
     reportId: number;
     status: string;
+    progress?: number;
     cloudinaryUrl?: string;
     filename?: string;
     fileSize?: number;
     generationTimeMs?: number;
+    errorMessage?: string;
     createdAt: string;
     generatedAt?: string;
-    errorMessage?: string;
+    estimatedCompletion?: string;
+    message?: string;
   }> => {
     try {
       const response = await api.get(API_CONFIG.endpoints.projects.reportStatus(id));
       return response.data as {
         reportId: number;
         status: string;
+        progress?: number;
         cloudinaryUrl?: string;
         filename?: string;
         fileSize?: number;
         generationTimeMs?: number;
+        errorMessage?: string;
         createdAt: string;
         generatedAt?: string;
-        errorMessage?: string;
+        estimatedCompletion?: string;
+        message?: string;
       };
     } catch (error: any) {
       console.error('Error checking report status:', error);
+      
+      // Handle new error structure from backend
+      const errorData = error.response?.data;
+      if (errorData?.errorType) {
+        // New structured error format
+        throw new Error(errorData.message || 'Erro ao verificar status do relatório');
+      }
+      
+      // Fallback for old error handling
       if (error.response?.status === 401) {
         throw new Error('Você precisa estar autenticado para verificar o status');
       } else if (error.response?.status === 403) {
         throw new Error('Você não tem permissão para acessar este relatório');
       } else if (error.response?.status === 404) {
         throw new Error('Relatório não encontrado');
+      } else if (error.response?.status === 410) {
+        throw new Error('Relatório expirado. Solicite uma nova geração.');
       } else {
         throw new Error(error.response?.data?.message || 'Erro ao verificar status do relatório');
       }
@@ -305,23 +345,57 @@ export const projectsApi = {
     }
   },
 
-  // Download completed report
-  downloadReport: async (id: number, reportId: number): Promise<void> => {
+  // Download completed report (simplified - no reportId needed)
+  downloadReport: async (id: number): Promise<void> => {
     try {
-      console.log('📥 Downloading report:', { id, reportId });
-      const url = `${API_CONFIG.baseURL}${API_CONFIG.endpoints.projects.downloadReport(id, reportId)}`;
+      console.log('📥 Downloading latest report for project:', { id });
+      
+      const url = `${API_CONFIG.baseURL}${API_CONFIG.endpoints.projects.downloadReport(id)}`;
       console.log('📥 Download URL:', url);
 
-      // Use window.location.href for redirect to avoid double slash issues
-      window.location.href = url;
+      // Create a temporary link with authentication header
+      const link = document.createElement('a');
+      link.href = url;
+      link.style.display = 'none';
+      
+      // Add authorization header via fetch for better control
+      const response = await api.get(API_CONFIG.endpoints.projects.downloadReport(id), {
+        responseType: 'blob',
+      });
+      
+      // Create blob URL and trigger download
+      const blob = new Blob([response.data as BlobPart], { type: 'application/pdf' });
+      const blobUrl = window.URL.createObjectURL(blob);
+      
+      link.href = blobUrl;
+      link.download = `relatorio-projeto-${id}-${new Date().toISOString().split('T')[0]}.pdf`;
+      
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      // Clean up blob URL
+      window.URL.revokeObjectURL(blobUrl);
+      
     } catch (error: any) {
       console.error('Error downloading report:', error);
+      
+      // Handle new error structure from backend
+      const errorData = error.response?.data;
+      if (errorData?.errorType) {
+        // New structured error format
+        throw new Error(errorData.message || 'Erro ao baixar relatório');
+      }
+      
+      // Fallback for old error handling
       if (error.response?.status === 401) {
         throw new Error('Você precisa estar autenticado para baixar relatórios');
       } else if (error.response?.status === 403) {
         throw new Error('Você não tem permissão para baixar este relatório');
       } else if (error.response?.status === 404) {
         throw new Error('Relatório não encontrado ou ainda não está pronto');
+      } else if (error.response?.status === 410) {
+        throw new Error('Relatório expirado. Solicite uma nova geração.');
       } else {
         throw new Error(error.response?.data?.message || 'Erro ao baixar relatório');
       }

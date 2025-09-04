@@ -5,6 +5,8 @@ import { formatCurrency } from '../../utils/formatters';
 
 import { Button } from '../ui/Button';
 import { projectsApi } from '../../services/api';
+import { useReportPolling } from '../../hooks/useReportPolling';
+import { useToastContext } from '../ui/ToastProvider';
 
 interface ProjectReportProps {
   report: any;
@@ -12,15 +14,46 @@ interface ProjectReportProps {
 }
 
 export const ProjectReport: React.FC<ProjectReportProps> = ({ report, onClose }) => {
-  const [reportGenerationStatus, setReportGenerationStatus] = useState<{
-    reportId: number | null;
-    status: 'idle' | 'generating' | 'completed' | 'failed' | 'not_found';
-    cloudinaryUrl?: string;
-    filename?: string;
-    errorMessage?: string;
-  }>({ reportId: null, status: 'idle' });
-
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const toast = useToastContext();
+
+  // Use custom hook for intelligent polling
+  const {
+    status: reportGenerationStatus,
+    error: pollingError,
+    startReportGeneration,
+    resetStatus,
+  } = useReportPolling({
+    projectId: report.projectId,
+    onStatusChange: (status) => {
+      // Clear any previous errors when status changes
+      if (status.status !== 'failed') {
+        setPdfError(null);
+      }
+
+      // Show toast for status changes
+      if (status.status === 'generating' && status.message) {
+        toast.reportGenerating(status.message);
+      }
+    },
+    onComplete: (status) => {
+      console.log('Report generation completed:', status);
+      
+      if (status.status === 'completed') {
+        toast.reportSuccess(status.filename);
+      } else if (status.status === 'failed') {
+        toast.reportError(
+          status.errorMessage || 'Falha na geração do relatório',
+          true // isRetryable
+        );
+      }
+    },
+    onError: (error) => {
+      setPdfError(error);
+      toast.reportError(error, true);
+    },
+    adaptivePolling: true,
+  });
 
   const handleDownloadPDF = async () => {
     try {
@@ -28,75 +61,43 @@ export const ProjectReport: React.FC<ProjectReportProps> = ({ report, onClose })
 
       // Check if we already have a completed report
       if (reportGenerationStatus.status === 'completed' && reportGenerationStatus.cloudinaryUrl) {
-        // Download directly
-        await projectsApi.downloadReport(report.projectId, reportGenerationStatus.reportId!);
+        // Download directly using new simplified endpoint
+        await projectsApi.downloadReport(report.projectId);
         return;
       }
 
-      // Start new report generation
-      setReportGenerationStatus({ reportId: null, status: 'generating' });
-
-      const data = await projectsApi.startReportGeneration(report.projectId);
-      setReportGenerationStatus({
-        reportId: data.reportId,
-        status: 'generating'
-      });
-
-      // Start polling for status
-      startStatusPolling(data.reportId);
+      // Start new report generation using the hook
+      await startReportGeneration();
 
     } catch (error: any) {
       console.error('Error starting PDF generation:', error);
       const errorMessage = error.response?.data?.message || error.message || 'Erro ao iniciar geração do PDF. Tente novamente.';
       setPdfError(errorMessage);
-      setReportGenerationStatus({ reportId: null, status: 'idle' });
     }
   };
 
-  // Poll for report generation status
-  const startStatusPolling = (reportId: number) => {
-    const pollStatus = async () => {
-      try {
-        const data = await projectsApi.getSpecificReportStatus(report.projectId, reportId);
-
-        setReportGenerationStatus({
-          reportId: data.reportId,
-          status: data.status as 'idle' | 'generating' | 'completed' | 'failed' | 'not_found',
-          cloudinaryUrl: data.cloudinaryUrl,
-          filename: data.filename,
-          errorMessage: data.errorMessage
-        });
-
-        // Stop polling if completed or failed
-        if (data.status === 'completed' || data.status === 'failed') {
-          return;
-        }
-
-        // Continue polling
-        setTimeout(pollStatus, 3000);
-
-      } catch (error: any) {
-        console.error('Error polling status:', error);
-        setPdfError(error.message || 'Erro ao verificar status do relatório.');
-        setReportGenerationStatus({ reportId: null, status: 'idle' });
-      }
-    };
-
-    // Initial poll
-    setTimeout(pollStatus, 1000);
-  };
-
-  // Download completed report
+  // Download completed report using new simplified endpoint
   const downloadCompletedReport = async () => {
-    if (!reportGenerationStatus.reportId) return;
-
     try {
-      await projectsApi.downloadReport(report.projectId, reportGenerationStatus.reportId);
+      await projectsApi.downloadReport(report.projectId);
+      
+      // Show success toast
+      toast.success(
+        'Download Iniciado',
+        'O download do relatório foi iniciado. Verifique sua pasta de downloads.',
+        4000
+      );
+      
     } catch (error: any) {
       console.error('Failed to download report:', error);
-      setPdfError(error.message || 'Erro ao baixar relatório. Tente novamente.');
+      const errorMessage = error.message || 'Erro ao baixar relatório. Tente novamente.';
+      setPdfError(errorMessage);
+      toast.error('Erro no Download', errorMessage);
     }
   };
+
+  // Use polling error or local error
+  const displayError = pdfError || pollingError;
 
   return createPortal(
     <div className={designSystem.modal.report.overlay} onClick={onClose}>
@@ -110,11 +111,38 @@ export const ProjectReport: React.FC<ProjectReportProps> = ({ report, onClose })
             </div>
             <div className={designSystem.modal.report.actions}>
               {reportGenerationStatus.status === 'generating' && (
-                <div className="flex items-center gap-2 text-blue-600">
-                  <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                  </svg>
-                  <span className="text-sm">O relatório em breve estará pronto</span>
+                <div className="flex flex-col gap-3 min-w-[280px]">
+                  <div className="flex items-center gap-2 text-blue-600">
+                    <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span className="text-sm font-medium">
+                      {reportGenerationStatus.message || 'Gerando relatório...'}
+                    </span>
+                  </div>
+                  
+                  {/* Progress Bar */}
+                  {typeof reportGenerationStatus.progress === 'number' && (
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-xs text-gray-600">
+                        <span>Progresso</span>
+                        <span>{reportGenerationStatus.progress}%</span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div 
+                          className="bg-blue-600 h-2 rounded-full transition-all duration-500 ease-out"
+                          style={{ width: `${reportGenerationStatus.progress}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* Estimated Completion */}
+                  {reportGenerationStatus.estimatedCompletion && (
+                    <div className="text-xs text-gray-500">
+                      Previsão de conclusão: {new Date(reportGenerationStatus.estimatedCompletion).toLocaleTimeString()}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -179,15 +207,28 @@ export const ProjectReport: React.FC<ProjectReportProps> = ({ report, onClose })
           <div className={designSystem.modal.report.scrollableContent}>
             <div className="p-6">
               {/* Error Display */}
-              {pdfError && (
+              {displayError && (
                 <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
                   <div className="flex items-center gap-2">
                     <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span className="text-sm font-medium text-red-800">Erro ao baixar PDF</span>
+                    <span className="text-sm font-medium text-red-800">Erro com relatório</span>
                   </div>
-                  <p className="text-sm text-red-700 mt-1">{pdfError}</p>
+                  <p className="text-sm text-red-700 mt-1">{displayError}</p>
+                  {reportGenerationStatus.status === 'failed' && (
+                    <Button
+                      onClick={() => {
+                        setPdfError(null);
+                        resetStatus();
+                      }}
+                      variant="secondary"
+                      size="small"
+                      className="mt-2"
+                    >
+                      Limpar e Tentar Novamente
+                    </Button>
+                  )}
                 </div>
               )}
 
