@@ -175,11 +175,16 @@ export const ProjectDetails = () => {
                   message: 'Relatório sendo gerado...'
                 });
                 startStatusPolling();
+              } else if (reportStatus.status === 'not_found') {
+                // No report exists yet - this is normal, user can generate one
+                setReportGenerationStatus({
+                  reportId: null,
+                  status: 'idle'
+                });
               }
             } catch (reportError: any) {
-              if (!reportError.message?.includes('não encontrado')) {
-                console.warn('Error checking report status:', reportError);
-              }
+              // Only log unexpected errors, not "report not found" which is normal
+              console.warn('Error checking report status:', reportError);
             }
           }
         }, 300);
@@ -247,7 +252,10 @@ export const ProjectDetails = () => {
 
   // Start asynchronous report generation
   const startReportGeneration = async () => {
-    if (!project) return;
+    if (!project?.id) {
+      console.warn('Cannot start report generation: project not available');
+      return;
+    }
 
     try {
       setReportLoading(true);
@@ -275,6 +283,11 @@ export const ProjectDetails = () => {
 
   // Poll for report generation status
   const startStatusPolling = () => {
+    if (!project?.id) {
+      console.warn('Cannot start polling: project ID not available');
+      return;
+    }
+
     // Clear any existing polling
     if (statusPollingInterval) {
       clearTimeout(statusPollingInterval);
@@ -283,8 +296,10 @@ export const ProjectDetails = () => {
 
     const pollStatus = async () => {
       try {
+        if (!project?.id) return;
+        
         // Use the general status endpoint to check the latest report for this project
-        const data = await projectsApi.getReportStatus(project!.id);
+        const data = await projectsApi.getReportStatus(project.id);
 
         setReportGenerationStatus({
           reportId: data.reportId,
