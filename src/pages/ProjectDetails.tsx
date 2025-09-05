@@ -506,15 +506,47 @@ export const ProjectDetails = () => {
       {currentUser && (
         <Card className="mb-6 sm:mb-8">
           <div className="flex items-center justify-between gap-4">
-            <div>
-              <h3 className={designSystem.heading.h3}>Relatório do Projeto</h3>
-              <p className={`${designSystem.heading.body} text-gray-600`}>
-                {(currentUser.role === 'admin' || currentUser.role === 'super_admin') 
-                  ? 'Baixe o PDF com análise narrativa por ODS.' 
-                  : project.status === 'completed'
-                    ? 'Para acessar o relatório detalhado, você precisa ter investido neste projeto.'
-                    : 'Invista neste projeto para ter acesso ao relatório detalhado com análise por ODS.'}
-              </p>
+            <div className="flex-1">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 bg-divino-500/10 rounded-lg flex items-center justify-center">
+                  <svg className="w-5 h-5 text-divino-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <h3 className={designSystem.heading.h3}>Relatório de Impacto</h3>
+              </div>
+              <div className="space-y-2">
+                <p className={`${designSystem.heading.body} text-gray-600`}>
+                  {(currentUser.role === 'admin' || currentUser.role === 'super_admin') 
+                    ? 'Relatório completo com análise narrativa por ODS, métricas de impacto e progresso do projeto.' 
+                    : project.status === 'completed'
+                      ? 'Para acessar o relatório detalhado com métricas de impacto, você precisa ter investido neste projeto.'
+                      : 'Invista neste projeto para ter acesso ao relatório detalhado com análise por ODS e métricas de impacto.'}
+                </p>
+                {(currentUser.role === 'admin' || currentUser.role === 'super_admin' || 
+                  (currentUser.role === 'investor_company' && (project.status === 'approved' || project.status === 'completed'))) && (
+                  <div className="flex items-center gap-4 text-sm text-gray-500">
+                    <div className="flex items-center gap-1">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <span>~30-60 segundos para gerar</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                      </svg>
+                      <span>Formato PDF</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.031 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                      </svg>
+                      <span>Análise por IA</span>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
             <div className="flex items-center gap-3">
               {reportError && (
@@ -614,34 +646,28 @@ export const ProjectDetails = () => {
                   Gerar Relatório
                 </Button>
               ) : (
-                // Show investment button for users without report access
-                <Button
-                  variant="secondary"
-                  size="small"
-                  onClick={() => {
-                    if (project.status === 'approved' && currentUser.role === 'investor_company') {
-                      window.location.href = `/projects/${project.id}/invest`;
-                    } else if (project.status === 'completed') {
-                      alert('Este projeto já foi concluído e não aceita mais investimentos. Entre em contato para saber sobre próximos projetos.');
-                    } else {
-                      alert('Este projeto precisa estar aprovado para receber investimentos.');
-                    }
-                  }}
-                  icon={
-                    project.status === 'completed' ? (
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    ) : (
+                // Show investment button only for users without report access and project is not completed
+                project.status !== 'completed' && (
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    onClick={() => {
+                      if (project.status === 'approved' && currentUser.role === 'investor_company') {
+                        window.location.href = `/projects/${project.id}/invest`;
+                      } else {
+                        alert('Este projeto precisa estar aprovado para receber investimentos.');
+                      }
+                    }}
+                    icon={
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                       </svg>
-                    )
-                  }
-                  iconPosition="left"
-                >
-                  {project.status === 'completed' ? 'Projeto Concluído' : 'Investir para Acessar'}
-                </Button>
+                    }
+                    iconPosition="left"
+                  >
+                    Investir para Acessar
+                  </Button>
+                )
               )}
             </div>
           </div>
