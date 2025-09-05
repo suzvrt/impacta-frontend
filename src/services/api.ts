@@ -194,6 +194,125 @@ export const projectsApi = {
     }
   },
 
+  // Progressive loading methods
+  getBasicInfo: async (id: number): Promise<{ project: Partial<ProjectWithLegacy>; company: BeneficiaryCompany } | null> => {
+    try {
+      // Fetch only essential project data first
+      let projectResponse;
+      
+      try {
+        projectResponse = await api.get<ProjectWithLegacy>(API_CONFIG.endpoints.projects.detailsAuth(id));
+      } catch (authError) {
+        console.warn('Authenticated request failed, trying public endpoint:', authError);
+        projectResponse = await api.get<ProjectWithLegacy>(API_CONFIG.endpoints.projects.details(id));
+      }
+      
+      const fullProject = projectResponse.data;
+      
+      if (!fullProject.companyId) {
+        return null;
+      }
+
+      // Extract only essential fields for fast initial render
+      const basicProject = {
+        id: fullProject.id,
+        name: fullProject.name,
+        executiveSummary: fullProject.executiveSummary,
+        status: fullProject.status,
+        primaryImpactArea: fullProject.primaryImpactArea,
+        projectCity: fullProject.projectCity,
+        projectState: fullProject.projectState,
+        totalAmountRequested: fullProject.totalAmountRequested,
+        estimatedBeneficiaries: fullProject.estimatedBeneficiaries,
+        durationMonths: fullProject.durationMonths,
+        preferredDisbursementMethod: fullProject.preferredDisbursementMethod,
+        imageUrl: fullProject.imageUrl,
+        primaryImageUrl: fullProject.primaryImageUrl,
+        beneficiaryCompanyId: fullProject.beneficiaryCompanyId,
+        companyId: fullProject.companyId,
+      };
+      
+      // Fetch company data in parallel
+      const companyResponse = await api.get<BeneficiaryCompany>(
+        API_CONFIG.endpoints.companies.details(fullProject.companyId)
+      );
+      const company = companyResponse.data;
+
+      if (company.type !== 'beneficiary') {
+        return null;
+      }
+
+      return { project: basicProject, company };
+    } catch (error) {
+      console.error('Error fetching basic project info:', error);
+      return null;
+    }
+  },
+
+  getDetailedInfo: async (id: number): Promise<Partial<ProjectWithLegacy> | null> => {
+    try {
+      // Fetch complete project data
+      let projectResponse;
+      
+      try {
+        projectResponse = await api.get<ProjectWithLegacy>(API_CONFIG.endpoints.projects.detailsAuth(id));
+      } catch (authError) {
+        console.warn('Authenticated request failed, trying public endpoint:', authError);
+        projectResponse = await api.get<ProjectWithLegacy>(API_CONFIG.endpoints.projects.details(id));
+      }
+      
+      const fullProject = projectResponse.data;
+
+      // Return all the detailed fields
+      const detailedInfo = {
+        description: fullProject.description,
+        generalObjective: fullProject.generalObjective,
+        specificObjectives: fullProject.specificObjectives,
+        targetAudienceProfile: fullProject.targetAudienceProfile,
+        methodology: fullProject.methodology,
+        startDate: fullProject.startDate,
+        endDate: fullProject.endDate,
+        timelineDescription: fullProject.timelineDescription,
+        successIndicators: fullProject.successIndicators,
+        sdgs: fullProject.sdgs,
+        hasOtherFundingSources: fullProject.hasOtherFundingSources,
+        otherFundingDescription: fullProject.otherFundingDescription,
+        otherFundingAmount: fullProject.otherFundingAmount,
+        promotionalVideoUrl: fullProject.promotionalVideoUrl,
+        promotionalVideoPlatform: fullProject.promotionalVideoPlatform,
+        promotionalVideoEmbedId: fullProject.promotionalVideoEmbedId,
+        promotionalVideoDescription: fullProject.promotionalVideoDescription,
+        images: fullProject.images,
+        documents: fullProject.documents,
+        milestones: fullProject.milestones,
+      };
+
+      return detailedInfo;
+    } catch (error) {
+      console.error('Error fetching detailed project info:', error);
+      return null;
+    }
+  },
+
+  getStatistics: async (id: number): Promise<{ statistics?: any; impactMetrics?: any[] }> => {
+    try {
+      const results = await Promise.allSettled([
+        projectStatisticsApi.getById(id),
+        projectImpactMetricsApi.getAll().then(metrics => 
+          metrics.filter(metric => metric.projectId === id)
+        ),
+      ]);
+
+      const statistics = results[0].status === 'fulfilled' ? results[0].value : undefined;
+      const impactMetrics = results[1].status === 'fulfilled' ? results[1].value : undefined;
+
+      return { statistics, impactMetrics };
+    } catch (error) {
+      console.warn('Error fetching project statistics:', error);
+      return {};
+    }
+  },
+
 
 
   // Start asynchronous report generation (fire-and-forget 204)

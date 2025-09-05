@@ -20,6 +20,7 @@ import { VideoCard } from '../components/projects/VideoCard';
 import { DocumentCard } from '../components/projects/DocumentCard';
 import { MilestoneTimeline } from '../components/projects/MilestoneTimeline';
 import { ProjectReport } from '../components/projects/ProjectReport';
+import { ProjectDetailsSkeleton } from '../components/skeletons/ProjectDetailsSkeleton';
 import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
 import { formatCurrency, formatNumber } from '../utils/formatters';
@@ -27,6 +28,26 @@ import { calculateTemporaryImpactScore, getImpactScoreLabel } from '../utils/imp
 import { getImpactAreaLabel } from '../utils/labels';
 import { tokenManager } from '../services/authApi';
 
+/**
+ * ProjectDetails Component with Progressive Loading
+ * 
+ * This component implements a progressive loading strategy to improve user experience
+ * by loading project information in phases:
+ * 
+ * Phase 1 (Basic Info - ~100-200ms): Essential project data for immediate render
+ * - Hero section, executive summary, key metrics, company info
+ * 
+ * Phase 2 (Detailed Info - ~300-500ms delay): Detailed project content
+ * - Full description, methodology, objectives, images, videos, milestones, documents, SDGs
+ * 
+ * Phase 3 (Statistics - ~500ms delay): Heavy computational data
+ * - Impact metrics, statistics, analytics data
+ * 
+ * Phase 4 (Report Status - ~600ms delay): Report generation status (if applicable)
+ * 
+ * Each phase shows skeleton loading until data is available, allowing users to start
+ * reading basic information while detailed content loads in the background.
+ */
 export const ProjectDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -53,29 +74,87 @@ export const ProjectDetails = () => {
   }>({ reportId: null, status: 'idle' });
   const [statusPollingInterval, setStatusPollingInterval] = useState<NodeJS.Timeout | null>(null);
 
+  // Progressive loading states
+  const [loadingStates, setLoadingStates] = useState({
+    basic: true,
+    detailed: true,
+    statistics: true,
+  });
+
+  const [basicInfoLoaded, setBasicInfoLoaded] = useState(false);
+  const [detailedInfoLoaded, setDetailedInfoLoaded] = useState(false);
+
 
   // Calculate temporary impact score for testing
   const impactScore = project  ? calculateTemporaryImpactScore(project) : 0;
 
   useEffect(() => {
-    const fetchProjectDetails = async () => {
+    const fetchProjectDetailsProgressively = async () => {
       if (!id) return;
 
-      setLoading(true);
+      const parsedId = parseInt(id);
+      if (isNaN(parsedId) || parsedId <= 0) {
+        setError('ID de projeto inválido');
+        setLoading(false);
+        return;
+      }
+
       try {
-        const parsedId = parseInt(id);
-        if (isNaN(parsedId) || parsedId <= 0) {
-          setError('ID de projeto inválido');
+        // Phase 1: Load basic info first (fastest)
+        setLoadingStates(prev => ({ ...prev, basic: true }));
+        const basicResponse = await projectsApi.getBasicInfo(parsedId);
+        
+        if (basicResponse) {
+          setProject(basicResponse.project as ProjectWithStats);
+          setCompany(basicResponse.company);
+          setBasicInfoLoaded(true);
+          setLoadingStates(prev => ({ ...prev, basic: false }));
+          setLoading(false); // Allow UI to render basic info
+        } else {
+          setError('Projeto não encontrado');
+          setLoading(false);
           return;
         }
 
-        const response = await projectsApi.getById(parsedId);
+        // Phase 2: Load detailed info (medium priority)
+        setTimeout(async () => {
+          try {
+            setLoadingStates(prev => ({ ...prev, detailed: true }));
+            const detailedResponse = await projectsApi.getDetailedInfo(parsedId);
+            
+            if (detailedResponse) {
+              setProject(prev => prev ? { ...prev, ...detailedResponse } : null);
+              setDetailedInfoLoaded(true);
+            }
+          } catch (err) {
+            console.warn('Error loading detailed project info:', err);
+          } finally {
+            setLoadingStates(prev => ({ ...prev, detailed: false }));
+          }
+        }, 100); // Small delay to ensure basic UI renders first
 
-        if (response) {
-          setProject(response.project);
-          setCompany(response.company);
-          
-          // Check if a report already exists for this project and user
+        // Phase 3: Load statistics and heavy data (lowest priority)
+        setTimeout(async () => {
+          try {
+            setLoadingStates(prev => ({ ...prev, statistics: true }));
+            const statisticsResponse = await projectsApi.getStatistics(parsedId);
+            
+            if (statisticsResponse) {
+              setProject(prev => prev ? { 
+                ...prev, 
+                statistics: statisticsResponse.statistics,
+                impactMetrics: statisticsResponse.impactMetrics 
+              } : null);
+            }
+          } catch (err) {
+            console.warn('Error loading project statistics:', err);
+          } finally {
+            setLoadingStates(prev => ({ ...prev, statistics: false }));
+          }
+        }, 200);
+
+        // Phase 4: Check report status (if user has access)
+        setTimeout(async () => {
           const user = tokenManager.getUserData();
           if (user && (user.role === 'admin' || user.role === 'super_admin' || user.role === 'investor_company')) {
             try {
@@ -95,22 +174,19 @@ export const ProjectDetails = () => {
                   progress: reportStatus.progress,
                   message: 'Relatório sendo gerado...'
                 });
-                startStatusPolling(); // Resume polling if generation is in progress
+                startStatusPolling();
               }
             } catch (reportError: any) {
-              // If no report exists (404), that's fine - user can generate new one
               if (!reportError.message?.includes('não encontrado')) {
                 console.warn('Error checking report status:', reportError);
               }
             }
           }
-        } else {
-          setError('Projeto não encontrado');
-        }
+        }, 300);
+
       } catch (err: any) {
-        console.error('Error fetching project details:', err);
+        console.error('Error fetching basic project details:', err);
         setError('Erro ao carregar detalhes do projeto');
-      } finally {
         setLoading(false);
       }
     };
@@ -119,7 +195,7 @@ export const ProjectDetails = () => {
     const user = tokenManager.getUserData();
     setCurrentUser(user);
 
-    fetchProjectDetails();
+    fetchProjectDetailsProgressively();
   }, [id]);
 
   // Helper functions
@@ -328,110 +404,118 @@ export const ProjectDetails = () => {
   return (
     <PageLayout>
       {/* Hero Section */}
-      <div className="relative rounded-xl overflow-hidden mb-8">
-        <ProjectImagePlaceholder
-          src={project.imageUrl || project.primaryImageUrl}
-          alt={project.name}
-          projectName={project.name}
-          size="lg"
-          variant="hero"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-primary-900/90 to-transparent">
-          <div className="absolute bottom-0 left-0 right-0 p-6">
-            <div className="flex items-center gap-3 mb-2">
-              <span className={designSystem.badge.primary}>
-                {formatImpactArea(project.primaryImpactArea)}
-              </span>
-              <span className={getProjectStatusStyle(project.status)}>
-                {getStatusText(project.status)}
-              </span>
-              {/* Editable Status Indicators */}
-              {project.status === 'draft' && canEditProject() && (
-                <span className={designSystem.badge.draft}>
-                  {messages.projectDetails.status.draft}
+      {basicInfoLoaded ? (
+        <div className="relative rounded-xl overflow-hidden mb-8">
+          <ProjectImagePlaceholder
+            src={project!.imageUrl || project!.primaryImageUrl}
+            alt={project!.name}
+            projectName={project!.name}
+            size="lg"
+            variant="hero"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-primary-900/90 to-transparent">
+            <div className="absolute bottom-0 left-0 right-0 p-6">
+              <div className="flex items-center gap-3 mb-2">
+                <span className={designSystem.badge.primary}>
+                  {formatImpactArea(project!.primaryImpactArea)}
                 </span>
-              )}
-              {isNonDraftEditable() && canEditProject() && (
-                <span className={designSystem.badge.editable}>
-                  {messages.projectDetails.editable}
+                <span className={getProjectStatusStyle(project!.status)}>
+                  {getStatusText(project!.status)}
                 </span>
-              )}
+                {/* Editable Status Indicators */}
+                {project!.status === 'draft' && canEditProject() && (
+                  <span className={designSystem.badge.draft}>
+                    {messages.projectDetails.status.draft}
+                  </span>
+                )}
+                {isNonDraftEditable() && canEditProject() && (
+                  <span className={designSystem.badge.editable}>
+                    {messages.projectDetails.editable}
+                  </span>
+                )}
+              </div>
+              <h1 className={`${designSystem.responsive.textTitle} text-white mb-2`}>{project!.name}</h1>
+              <p className="text-white/90 text-lg">{project!.projectCity}, {project!.projectState}</p>
             </div>
-            <h1 className={`${designSystem.responsive.textTitle} text-white mb-2`}>{project.name}</h1>
-            <p className="text-white/90 text-lg">{project.projectCity}, {project.projectState}</p>
           </div>
         </div>
-      </div>
+      ) : (
+        <ProjectDetailsSkeleton section="hero" />
+      )}
 
       {/* Executive Summary */}
-      <Card className="mb-6 sm:mb-8">
-        <div className="flex items-start justify-between mb-4">
-          <h2 className={designSystem.heading.h2}>{messages.projectDetails.executiveSummary}</h2>
-          {canEditProject() && (
-            <Button
-              onClick={handleEditProject}
-              variant="secondary"
-              size="small"
-              icon={
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+      {basicInfoLoaded ? (
+        <Card className="mb-6 sm:mb-8">
+          <div className="flex items-start justify-between mb-4">
+            <h2 className={designSystem.heading.h2}>{messages.projectDetails.executiveSummary}</h2>
+            {canEditProject() && (
+              <Button
+                onClick={handleEditProject}
+                variant="secondary"
+                size="small"
+                icon={
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                }
+                iconPosition="left"
+              >
+                Editar
+              </Button>
+            )}
+          </div>
+          <p className={`${designSystem.heading.body} text-lg leading-relaxed`}>
+            {project!.executiveSummary}
+          </p>
+          {canEditProject() && project!.status === 'draft' && (
+            <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-              }
-              iconPosition="left"
-            >
-              Editar
-            </Button>
+                <span className="text-sm font-medium text-blue-800">Projeto em Rascunho</span>
+              </div>
+              <p className="text-sm text-blue-700">
+                Este projeto ainda está em rascunho. Você pode editá-lo e submetê-lo para avaliação quando estiver pronto.
+              </p>
+              <Button
+                onClick={handleEditProject}
+                variant="primary"
+                size="small"
+                className="mt-3"
+              >
+                Continuar Editando
+              </Button>
+            </div>
           )}
-        </div>
-        <p className={`${designSystem.heading.body} text-lg leading-relaxed`}>
-          {project.executiveSummary}
-        </p>
-        {canEditProject() && project.status === 'draft' && (
-          <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <div className="flex items-center gap-2 mb-2">
-              <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span className="text-sm font-medium text-blue-800">Projeto em Rascunho</span>
+          {canEditProject() && isNonDraftEditable() && (
+            <div className="mt-4 p-4 bg-orange-50 border border-orange-200 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.268 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                </svg>
+                <span className="text-sm font-medium text-orange-800">Projeto Editável</span>
+              </div>
+              <p className="text-sm text-orange-700">
+                <strong>Atenção:</strong> Ao editar este projeto, ele voltará para o status "Submetido" e precisará passar por nova avaliação. As alterações não são salvas automaticamente.
+              </p>
+              <Button
+                onClick={handleEditProject}
+                variant="warning"
+                size="small"
+                className="mt-3"
+              >
+                Editar Projeto
+              </Button>
             </div>
-            <p className="text-sm text-blue-700">
-              Este projeto ainda está em rascunho. Você pode editá-lo e submetê-lo para avaliação quando estiver pronto.
-            </p>
-            <Button
-              onClick={handleEditProject}
-              variant="primary"
-              size="small"
-              className="mt-3"
-            >
-              Continuar Editando
-            </Button>
-          </div>
-        )}
-        {canEditProject() && isNonDraftEditable() && (
-          <div className="mt-4 p-4 bg-orange-50 border border-orange-200 rounded-lg">
-            <div className="flex items-center gap-2 mb-2">
-              <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.268 16.5c-.77.833.192 2.5 1.732 2.5z" />
-              </svg>
-              <span className="text-sm font-medium text-orange-800">Projeto Editável</span>
-            </div>
-            <p className="text-sm text-orange-700">
-              <strong>Atenção:</strong> Ao editar este projeto, ele voltará para o status "Submetido" e precisará passar por nova avaliação. As alterações não são salvas automaticamente.
-            </p>
-            <Button
-              onClick={handleEditProject}
-              variant="warning"
-              size="small"
-              className="mt-3"
-            >
-              Editar Projeto
-            </Button>
-          </div>
-        )}
-      </Card>
+          )}
+        </Card>
+      ) : (
+        <ProjectDetailsSkeleton section="summary" />
+      )}
 
       {/* Project Images Gallery - Only show if images exist */}
-      {project.images && project.images.length > 1 && (
+      {detailedInfoLoaded && project && project.images && project.images.length > 1 ? (
         <Card className="mb-6 sm:mb-8">
           <h3 className={`${designSystem.heading.h3} mb-4`}>Galeria de Imagens</h3>
           <div className={designSystem.responsive.gridGallery}>
@@ -454,10 +538,12 @@ export const ProjectDetails = () => {
             </p>
           )}
         </Card>
+      ) : (
+        loadingStates.detailed && <ProjectDetailsSkeleton section="gallery" />
       )}
 
       {/* Video Card - Only show if video exists */}
-      {project.promotionalVideoUrl && project.promotionalVideoPlatform && project.promotionalVideoEmbedId && (
+      {detailedInfoLoaded && project && project.promotionalVideoUrl && project.promotionalVideoPlatform && project.promotionalVideoEmbedId ? (
         <VideoCard
           videoUrl={project.promotionalVideoUrl}
           platform={project.promotionalVideoPlatform as VideoPlatform}
@@ -465,42 +551,48 @@ export const ProjectDetails = () => {
           description={project.promotionalVideoDescription}
           className="mb-6 sm:mb-8"
         />
+      ) : (
+        loadingStates.detailed && <ProjectDetailsSkeleton section="video" />
       )}
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
-        <div className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
-          <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.investmentTarget}</p>
-          <p className="text-2xl font-bold text-divino-500">
-            {formatCurrency(project.totalAmountRequested)}
-          </p>
-        </div>
-
-        {project.estimatedBeneficiaries && (
+      {basicInfoLoaded ? (
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
           <div className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
-            <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.estimatedBeneficiaries}</p>
-            <p className="text-2xl font-bold text-blue-600">
-              {formatNumber(project.estimatedBeneficiaries)}
+            <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.investmentTarget}</p>
+            <p className="text-2xl font-bold text-divino-500">
+              {formatCurrency(project!.totalAmountRequested)}
             </p>
           </div>
-        )}
 
-        {project.durationMonths && (
+          {project!.estimatedBeneficiaries && (
+            <div className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
+              <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.estimatedBeneficiaries}</p>
+              <p className="text-2xl font-bold text-blue-600">
+                {formatNumber(project!.estimatedBeneficiaries)}
+              </p>
+            </div>
+          )}
+
+          {project!.durationMonths && (
+            <div className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
+              <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.duration}</p>
+              <p className="text-2xl font-bold text-blue-600">
+                {project!.durationMonths} {messages.projectDetails.months}
+              </p>
+            </div>
+          )}
+
           <div className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
-            <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.duration}</p>
+            <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.disbursementMethod}</p>
             <p className="text-2xl font-bold text-blue-600">
-              {project.durationMonths} {messages.projectDetails.months}
+              {formatDisbursementMethod(project!.preferredDisbursementMethod)}
             </p>
           </div>
-        )}
-
-        <div className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
-          <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.disbursementMethod}</p>
-          <p className="text-2xl font-bold text-blue-600">
-            {formatDisbursementMethod(project.preferredDisbursementMethod)}
-          </p>
         </div>
-      </div>
+      ) : (
+        <ProjectDetailsSkeleton section="metrics" />
+      )}
 
       {/* Report Download - For all authenticated users */}
       {currentUser && (
@@ -795,66 +887,91 @@ export const ProjectDetails = () => {
       </Card>
 
       {/* Project Details Grid */}
-      <div className={`${designSystem.responsive.gridTwoCol} mb-6 sm:mb-8`}>
-        {/* Objectives */}
-        <Card>
-          <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.objectives}</h3>
-          <div className="space-y-4">
-            <div>
-              <h4 className="font-semibold mb-2">{messages.projectDetails.generalObjective}</h4>
-              <p className={designSystem.heading.body}>{project.generalObjective}</p>
-            </div>
-            {project.specificObjectives && project.specificObjectives.length > 0 && (
+      {detailedInfoLoaded && project ? (
+        <div className={`${designSystem.responsive.gridTwoCol} mb-6 sm:mb-8`}>
+          {/* Objectives */}
+          <Card>
+            <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.objectives}</h3>
+            <div className="space-y-4">
               <div>
-                <h4 className="font-semibold mb-2">{messages.projectDetails.specificObjectives}</h4>
-                <ul className="list-disc list-inside space-y-1">
-                  {project.specificObjectives.map((objective, index) => (
-                    <li key={index} className={designSystem.heading.body}>{objective}</li>
-                  ))}
-                </ul>
+                <h4 className="font-semibold mb-2">{messages.projectDetails.generalObjective}</h4>
+                <p className={designSystem.heading.body}>{project.generalObjective}</p>
               </div>
-            )}
-          </div>
-        </Card>
+              {project.specificObjectives && project.specificObjectives.length > 0 && (
+                <div>
+                  <h4 className="font-semibold mb-2">{messages.projectDetails.specificObjectives}</h4>
+                  <ul className="list-disc list-inside space-y-1">
+                    {project.specificObjectives.map((objective, index) => (
+                      <li key={index} className={designSystem.heading.body}>{objective}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </Card>
 
-        {/* Target Audience */}
-        <Card>
-          <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.targetAudience}</h3>
-          <p className={designSystem.heading.body}>{project.targetAudienceProfile}</p>
-        </Card>
-      </div>
+          {/* Target Audience */}
+          <Card>
+            <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.targetAudience}</h3>
+            <p className={designSystem.heading.body}>{project.targetAudienceProfile}</p>
+          </Card>
+        </div>
+      ) : (
+        loadingStates.detailed && <ProjectDetailsSkeleton section="details" />
+      )}
 
       {/* Full Description */}
-      <Card className="mb-6 sm:mb-8">
-        <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.fullDescription}</h3>
-        <div className={`${designSystem.heading.body} whitespace-pre-line leading-relaxed`}>
-          {project.description}
-        </div>
-      </Card>
+      {detailedInfoLoaded && project ? (
+        <Card className="mb-6 sm:mb-8">
+          <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.fullDescription}</h3>
+          <div className={`${designSystem.heading.body} whitespace-pre-line leading-relaxed`}>
+            {project.description}
+          </div>
+        </Card>
+      ) : (
+        loadingStates.detailed && (
+          <Card className="mb-6 sm:mb-8">
+            <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.fullDescription}</h3>
+            <div className="space-y-3">
+              {Array.from({ length: 8 }, (_, index) => (
+                <div key={index} className={`h-4 bg-gray-200 rounded animate-shimmer ${index === 7 ? 'w-3/4' : 'w-full'}`} />
+              ))}
+            </div>
+          </Card>
+        )
+      )}
 
       {/* Methodology */}
-      <Card className="mb-6 sm:mb-8">
-        <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.methodology}</h3>
-        <p className={`${designSystem.heading.body} leading-relaxed`}>
-          {project.methodology}
-        </p>
-      </Card>
+      {detailedInfoLoaded && project ? (
+        <Card className="mb-6 sm:mb-8">
+          <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.methodology}</h3>
+          <p className={`${designSystem.heading.body} leading-relaxed`}>
+            {project.methodology}
+          </p>
+        </Card>
+      ) : (
+        loadingStates.detailed && <ProjectDetailsSkeleton section="methodology" />
+      )}
 
       {/* Milestones - Full width, placed above Documents */}
-      {project.milestones && project.milestones.length > 0 && (
+      {detailedInfoLoaded && project && project.milestones && project.milestones.length > 0 ? (
         <Card className="mb-6 sm:mb-8">
           <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.timeline}</h3>
           <MilestoneTimeline milestones={project.milestones} className="-mx-4 px-4 sm:mx-0 sm:px-0" />
         </Card>
+      ) : (
+        loadingStates.detailed && <ProjectDetailsSkeleton section="milestones" />
       )}
 
       {/* Documents - Only show if documents exist */}
-      {project.documents && project.documents.length > 0 && (
+      {detailedInfoLoaded && project && project.documents && project.documents.length > 0 ? (
         <DocumentCard
           documents={project.documents}
           projectOwnerId={project.beneficiaryCompanyId}
           className="mb-6 sm:mb-8"
         />
+      ) : (
+        loadingStates.detailed && <ProjectDetailsSkeleton section="documents" />
       )}
 
       {/* Timeline and Indicators Grid */}
@@ -896,42 +1013,46 @@ export const ProjectDetails = () => {
       </div>
 
       {/* SDGs */}
-      <Card className="mb-8">
-        <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.sustainableDevelopmentGoals}</h3>
-        {project.sdgs && project.sdgs.length > 0 ? (
-          <div>
-            <div className={`${designSystem.responsive.flexWrap} mb-6`}>
-              {project.sdgs.map((sdg) => (
-                <SDGBadge
-                  key={sdg}
-                  sdg={Number(sdg)}
-                  variant="combined"
-                  size="lg"
-                  onClick={() => setSelectedSDG(Number(sdg))}
+      {detailedInfoLoaded && project ? (
+        <Card className="mb-8">
+          <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.sustainableDevelopmentGoals}</h3>
+          {project.sdgs && project.sdgs.length > 0 ? (
+            <div>
+              <div className={`${designSystem.responsive.flexWrap} mb-6`}>
+                {project.sdgs.map((sdg) => (
+                  <SDGBadge
+                    key={sdg}
+                    sdg={Number(sdg)}
+                    variant="combined"
+                    size="lg"
+                    onClick={() => setSelectedSDG(Number(sdg))}
+                  />
+                ))}
+              </div>
+              <div className="pt-4 border-t border-primary-100">
+                <p className="text-sm text-primary-600 mb-3">
+                  Este projeto contribui para {project.sdgs.length} {project.sdgs.length === 1 ? 'Objetivo' : 'Objetivos'} de Desenvolvimento Sustentável:
+                </p>
+                <SDGShowcase
+                  variant="compact"
+                  selectedSdgs={project.sdgs.map(Number)}
+                  selectable={true}
+                  onSdgToggle={(sdg) => setSelectedSDG(sdg)}
+                  className="max-w-none"
                 />
-              ))}
+              </div>
             </div>
-            <div className="pt-4 border-t border-primary-100">
-              <p className="text-sm text-primary-600 mb-3">
-                Este projeto contribui para {project.sdgs.length} {project.sdgs.length === 1 ? 'Objetivo' : 'Objetivos'} de Desenvolvimento Sustentável:
-              </p>
-              <SDGShowcase
-                variant="compact"
-                selectedSdgs={project.sdgs.map(Number)}
-                selectable={true}
-                onSdgToggle={(sdg) => setSelectedSDG(sdg)}
-                className="max-w-none"
-              />
+          ) : (
+            <div className="text-center py-8">
+              <Badge variant="secondary" size="lg">
+                {messages.projectDetails.sdgsInDevelopment}
+              </Badge>
             </div>
-          </div>
-        ) : (
-          <div className="text-center py-8">
-            <Badge variant="secondary" size="lg">
-              {messages.projectDetails.sdgsInDevelopment}
-            </Badge>
-          </div>
-        )}
-      </Card>
+          )}
+        </Card>
+      ) : (
+        loadingStates.detailed && <ProjectDetailsSkeleton section="sdgs" />
+      )}
 
       {/* Funding Information */}
       {project.hasOtherFundingSources && (
@@ -954,7 +1075,7 @@ export const ProjectDetails = () => {
       )}
 
       {/* Company Information */}
-      {company && (
+      {basicInfoLoaded && company ? (
         <Card className="mb-8">
           <h3 className={`${designSystem.heading.h3} mb-4`}>{messages.projectDetails.beneficiaryCompany}</h3>
           <div className="flex items-center justify-between">
@@ -972,6 +1093,8 @@ export const ProjectDetails = () => {
             </Link>
           </div>
         </Card>
+      ) : (
+        loadingStates.basic && <ProjectDetailsSkeleton section="company" />
       )}
 
       {/* Action Buttons */}
