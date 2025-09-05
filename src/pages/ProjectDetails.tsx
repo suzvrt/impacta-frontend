@@ -74,6 +74,36 @@ export const ProjectDetails = () => {
         if (response) {
           setProject(response.project);
           setCompany(response.company);
+          
+          // Check if a report already exists for this project and user
+          const user = tokenManager.getUserData();
+          if (user && (user.role === 'admin' || user.role === 'super_admin' || user.role === 'investor_company')) {
+            try {
+              const reportStatus = await projectsApi.getReportStatus(parsedId);
+              if (reportStatus.status === 'completed' && reportStatus.cloudinaryUrl) {
+                setReportGenerationStatus({
+                  reportId: reportStatus.reportId,
+                  status: 'completed',
+                  cloudinaryUrl: reportStatus.cloudinaryUrl,
+                  filename: reportStatus.filename,
+                  message: 'Relatório disponível para download'
+                });
+              } else if (reportStatus.status === 'generating' || reportStatus.status === 'processing') {
+                setReportGenerationStatus({
+                  reportId: reportStatus.reportId,
+                  status: 'generating',
+                  progress: reportStatus.progress,
+                  message: 'Relatório sendo gerado...'
+                });
+                startStatusPolling(); // Resume polling if generation is in progress
+              }
+            } catch (reportError: any) {
+              // If no report exists (404), that's fine - user can generate new one
+              if (!reportError.message?.includes('não encontrado')) {
+                console.warn('Error checking report status:', reportError);
+              }
+            }
+          }
         } else {
           setError('Projeto não encontrado');
         }
