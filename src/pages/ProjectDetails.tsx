@@ -148,12 +148,11 @@ export const ProjectDetails = () => {
       setReportError(null);
       setReportGenerationStatus({ reportId: null, status: 'generating' });
 
-      const data = await projectsApi.startReportGeneration(project.id);
-
+      await projectsApi.startReportGeneration(project.id);
       setReportGenerationStatus({
-        reportId: data.reportId,
+        reportId: null,
         status: 'generating',
-        message: data.message,
+        message: 'Relatório sendo gerado em segundo plano...',
       });
 
       // Start polling for status

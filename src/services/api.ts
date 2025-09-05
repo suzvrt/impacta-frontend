@@ -196,31 +196,18 @@ export const projectsApi = {
 
 
 
-  // Start asynchronous report generation
+  // Start asynchronous report generation (fire-and-forget 204)
   startReportGeneration: async (
     id: number, 
     options?: { reportType?: string; investorId?: number }
-  ): Promise<{
-    success: boolean;
-    message: string;
-    reportId: number;
-    status: string;
-    estimatedTime: string;
-    statusUrl: string;
-  }> => {
+  ): Promise<void> => {
     try {
-      const response = await api.post(
+      await api.post(
         API_CONFIG.endpoints.projects.startReportGeneration(id),
-        options || {}
+        options || {},
+        { validateStatus: (s) => s === 204 || (s >= 200 && s < 300) }
       );
-      return response.data as {
-        success: boolean;
-        message: string;
-        reportId: number;
-        status: string;
-        estimatedTime: string;
-        statusUrl: string;
-      };
+      // No content expected; return void
     } catch (error: any) {
       console.error('Error starting report generation:', error);
       
