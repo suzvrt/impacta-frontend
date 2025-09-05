@@ -191,18 +191,15 @@ export const useReportPolling = (options: UseReportPollingOptions) => {
       setError(null);
       setStatus(prev => ({ ...prev, status: 'generating' }));
 
-      const data = await projectsApi.startReportGeneration(projectId, options);
-      
+      await projectsApi.startReportGeneration(projectId, options);
       if (!mountedRef.current) return;
 
-      const newStatus: ReportStatus = {
-        reportId: data.reportId,
+      setStatus(prev => ({
+        ...prev,
         status: 'generating',
-        message: data.message,
-      };
-
-      setStatus(newStatus);
-      startPolling(data.reportId);
+        message: 'Relatório sendo gerado em segundo plano...'
+      }));
+      startPolling();
 
     } catch (error: any) {
       if (!mountedRef.current) return;
@@ -224,3 +221,5 @@ export const useReportPolling = (options: UseReportPollingOptions) => {
     resetStatus,
   };
 };
+
+
