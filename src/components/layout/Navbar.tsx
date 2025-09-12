@@ -177,7 +177,7 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
                       <PreloadWrapper preloadComponents={['AdminDashboard']}>
                         <Link
                           to="/admin/dashboard"
-                          className={`text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
+                          className={`${navTextBase} font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
                         >
                           Admin
                         </Link>

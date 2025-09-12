@@ -31,8 +31,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const checkAuth = async () => {
     try {
-      const isAuth = await authService.checkAuthStatus();
+      // First check if we have cached user data to avoid unnecessary API calls
       let userData = tokenManager.getUserData();
+      
+      // If we have user data, assume we're authenticated and skip the API call
+      // This prevents loops on Safari where cookies might not be sent properly
+      if (userData) {
+        setIsAuthenticated(true);
+        setUser(userData);
+        tokenManager.clearFailedAuthAttempts();
+        setIsLoading(false);
+        return;
+      }
+
+      // Only call the API if we don't have cached user data
+      const isAuth = await authService.checkAuthStatus();
 
       // If authenticated but we don't have cached user data, fetch it
       if (isAuth && !userData) {

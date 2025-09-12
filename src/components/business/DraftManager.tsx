@@ -20,7 +20,7 @@ export const DraftManager: React.FC<DraftManagerProps> = ({ onContinueEdit }) =>
     if (onContinueEdit) {
       onContinueEdit(draft);
     } else {
-      navigate(`/projects/${draft.id}/edit`);
+      navigate(`/projects/${draft.id}/management`);
     }
   };
 

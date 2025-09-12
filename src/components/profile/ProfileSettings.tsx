@@ -4,6 +4,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Badge } from '../ui/Badge';
 import { Alert } from '../ui/Alert';
+import { PasswordChangeForm } from '../auth/PasswordChangeForm';
 import { designSystem } from '../../styles/components';
 import { authService } from '../../services/authApi';
 import type { User, BulkConsentUpdateDto } from '../../interfaces/Auth';
@@ -18,6 +19,7 @@ export const ProfileSettings = ({ user, onUserUpdate }: ProfileSettingsProps) =>
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
   
   const [editData, setEditData] = useState({
     name: user.name,
@@ -346,12 +348,25 @@ export const ProfileSettings = ({ user, onUserUpdate }: ProfileSettingsProps) =>
                 Atualize sua senha para manter sua conta segura
               </p>
             </div>
-            <Button variant="outline" size="small">
-              Alterar Senha
+            <Button 
+              variant="outline" 
+              size="small"
+              onClick={() => setShowPasswordForm(!showPasswordForm)}
+            >
+              {showPasswordForm ? 'Ocultar' : 'Alterar Senha'}
             </Button>
           </div>
         </div>
       </Card>
+
+      {/* Password Change Form */}
+      {showPasswordForm && (
+        <PasswordChangeForm 
+          onSuccess={() => setShowPasswordForm(false)}
+          onCancel={() => setShowPasswordForm(false)}
+          showCancel={true}
+        />
+      )}
     </div>
   );
 }; 

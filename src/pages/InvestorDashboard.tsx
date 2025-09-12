@@ -234,10 +234,9 @@ export const InvestorDashboard = () => {
           </div>
         </div>
 
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className={designSystem.table.header}>
+        <div className={designSystem.table.container}>
+          <table className={designSystem.table.table}>
+            <thead className={designSystem.table.header}>
                 <tr>
                   <th className={designSystem.table.headerCell}>
                     {messages.common.project}
@@ -301,8 +300,7 @@ export const InvestorDashboard = () => {
                 ))}
               </tbody>
             </table>
-          </div>
-        </Card>
+        </div>
 
         {filteredInvestments.length === 0 && (
           <Card className="text-center py-12">

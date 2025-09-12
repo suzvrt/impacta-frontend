@@ -66,7 +66,7 @@ export const designSystem = {
     loading: {
       spinner: 'animate-spin rounded-full h-8 w-8 border-b-2 border-divino-500',
       skeleton: 'animate-pulse bg-divino-500/10 rounded',
-      overlay: 'fixed inset-0 bg-white/95 backdrop-blur-sm flex items-center justify-center z-50 transition-all duration-300',
+      overlay: 'fixed inset-0 bg-white/95 backdrop-blur-sm flex items-center justify-center z-[9999] transition-all duration-300',
       container: 'flex items-center justify-center p-8',
       text: 'text-divino-500/70 text-sm mt-2',
       pageContainer: 'min-h-screen flex items-center justify-center bg-gray-50',
@@ -1223,7 +1223,7 @@ export const designSystem = {
 
     // Modal/Dialog System
     modal: {
-      overlay: 'fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4',
+      overlay: 'fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[9999] p-4',
       content: 'bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-divino-500/20',
       header: 'flex justify-between items-center p-6 border-b border-divino-500/20',
       body: 'p-6',
@@ -1233,7 +1233,7 @@ export const designSystem = {
       
       // Report Modal Variants
       report: {
-        overlay: 'fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity z-50 overflow-hidden',
+        overlay: 'fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity z-[9999] overflow-hidden',
         container: 'fixed inset-0 flex items-center justify-center p-4',
         content: 'relative bg-white rounded-lg shadow-2xl max-w-6xl max-h-[90vh] overflow-hidden flex flex-col',
         header: 'flex items-center justify-between p-6 border-b border-gray-200',
@@ -1248,9 +1248,9 @@ export const designSystem = {
     
 
 
-    // Tables
+    // Tables - Updated to match Card component styling with white background
     table: {
-      container: 'overflow-x-auto shadow-md rounded-xl border border-divino-500/20',
+      container: 'bg-white rounded-xl shadow-sm border border-divino-500/20 overflow-hidden overflow-x-auto',
       table: 'min-w-full divide-y divide-divino-500/20',
       header: 'bg-divino-500/5',
       headerCell: 'px-6 py-3 text-left text-xs font-medium text-divino-700 uppercase tracking-wider',

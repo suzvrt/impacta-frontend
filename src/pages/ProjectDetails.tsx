@@ -85,8 +85,10 @@ export const ProjectDetails = () => {
   const [detailedInfoLoaded, setDetailedInfoLoaded] = useState(false);
 
 
-  // Calculate temporary impact score for testing
-  const impactScore = project  ? calculateTemporaryImpactScore(project) : 0;
+  // Prefer backend impactScore if present; fallback to temporary helper
+  const impactScore = project
+    ? (typeof project.impactScore === 'number' ? project.impactScore : calculateTemporaryImpactScore(project))
+    : 0;
 
   useEffect(() => {
     const fetchProjectDetailsProgressively = async () => {
@@ -100,27 +102,39 @@ export const ProjectDetails = () => {
       }
 
       try {
-        // Phase 1: Load basic info first (fastest)
+        // Phase 1: Load basic info first (fastest) with timeout
         setLoadingStates(prev => ({ ...prev, basic: true }));
-        const basicResponse = await projectsApi.getBasicInfo(parsedId);
+        
+        const basicResponse = await Promise.race([
+          projectsApi.getBasicInfo(parsedId),
+          new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('Basic info timeout')), 10000)
+          )
+        ]) as any;
         
         if (basicResponse) {
           setProject(basicResponse.project as ProjectWithStats);
           setCompany(basicResponse.company);
           setBasicInfoLoaded(true);
           setLoadingStates(prev => ({ ...prev, basic: false }));
-          setLoading(false); // Allow UI to render basic info
+          setLoading(false); // Allow UI to render basic info immediately
         } else {
           setError('Projeto não encontrado');
           setLoading(false);
           return;
         }
 
-        // Phase 2: Load detailed info (medium priority)
+        // Phase 2: Load detailed info (medium priority) with timeout
         setTimeout(async () => {
           try {
             setLoadingStates(prev => ({ ...prev, detailed: true }));
-            const detailedResponse = await projectsApi.getDetailedInfo(parsedId);
+            
+            const detailedResponse = await Promise.race([
+              projectsApi.getDetailedInfo(parsedId),
+              new Promise((_, reject) => 
+                setTimeout(() => reject(new Error('Detailed info timeout')), 15000)
+              )
+            ]) as any;
             
             if (detailedResponse) {
               setProject(prev => prev ? { ...prev, ...detailedResponse } : null);
@@ -128,16 +142,23 @@ export const ProjectDetails = () => {
             }
           } catch (err) {
             console.warn('Error loading detailed project info:', err);
+            // Don't show error to user, just log it
           } finally {
             setLoadingStates(prev => ({ ...prev, detailed: false }));
           }
         }, 100); // Small delay to ensure basic UI renders first
 
-        // Phase 3: Load statistics and heavy data (lowest priority)
+        // Phase 3: Load statistics and heavy data (lowest priority) with timeout
         setTimeout(async () => {
           try {
             setLoadingStates(prev => ({ ...prev, statistics: true }));
-            const statisticsResponse = await projectsApi.getStatistics(parsedId);
+            
+            const statisticsResponse = await Promise.race([
+              projectsApi.getStatistics(parsedId),
+              new Promise((_, reject) => 
+                setTimeout(() => reject(new Error('Statistics timeout')), 20000)
+              )
+            ]) as any;
             
             if (statisticsResponse) {
               setProject(prev => prev ? { 
@@ -148,6 +169,7 @@ export const ProjectDetails = () => {
             }
           } catch (err) {
             console.warn('Error loading project statistics:', err);
+            // Don't show error to user, just log it
           } finally {
             setLoadingStates(prev => ({ ...prev, statistics: false }));
           }
@@ -191,7 +213,20 @@ export const ProjectDetails = () => {
 
       } catch (err: any) {
         console.error('Error fetching basic project details:', err);
-        setError('Erro ao carregar detalhes do projeto');
+        
+        // More specific error messages based on error type
+        if (err.message?.includes('timeout')) {
+          setError('O carregamento está demorando mais que o esperado. Tente recarregar a página.');
+        } else if (err.message?.includes('Network Error') || err.code === 'NETWORK_ERROR') {
+          setError('Erro de conexão. Verifique sua internet e tente novamente.');
+        } else if (err.response?.status === 404) {
+          setError('Projeto não encontrado.');
+        } else if (err.response?.status >= 500) {
+          setError('Erro interno do servidor. Tente novamente em alguns instantes.');
+        } else {
+          setError('Erro ao carregar detalhes do projeto. Tente novamente em alguns instantes.');
+        }
+        
         setLoading(false);
       }
     };
@@ -388,10 +423,10 @@ export const ProjectDetails = () => {
     return nonDraftStatuses.includes(project.status);
   };
 
-  // Handle edit button click
+  // Handle edit button click - now redirects to management panel
   const handleEditProject = () => {
     if (project && canEditProject()) {
-      navigate(`/projects/${project.id}/edit`);
+      navigate(`/projects/${project.id}/management`);
     }
   };
 
@@ -405,12 +440,61 @@ export const ProjectDetails = () => {
   }
 
   if (error || !project) {
+    const handleRetry = () => {
+      setError(null);
+      setLoading(true);
+      // Re-trigger the useEffect by changing a dependency
+      window.location.reload();
+    };
+
     return (
       <PageLayout
         title={messages.projectDetails.aboutProject}
       >
         <div className="text-center py-12">
-          <p className={designSystem.heading.h3}>{error || messages.projectDetails.projectNotFound}</p>
+          <div className="max-w-md mx-auto">
+            <div className="mb-4">
+              <svg className="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <p className={designSystem.heading.h3}>{error || messages.projectDetails.projectNotFound}</p>
+            </div>
+            
+            {error && (
+              <div className="space-y-4">
+                <p className="text-gray-600 text-sm">
+                  {error.includes('timeout') 
+                    ? 'O carregamento está demorando mais que o esperado.'
+                    : error.includes('conexão')
+                    ? 'Verifique sua conexão com a internet.'
+                    : 'Algo deu errado ao carregar os dados do projeto.'
+                  }
+                </p>
+                
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <Button
+                    onClick={handleRetry}
+                    variant="primary"
+                    size="default"
+                    className="flex items-center gap-2"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Tentar Novamente
+                  </Button>
+                  
+                  <Button
+                    onClick={() => window.history.back()}
+                    variant="secondary"
+                    size="default"
+                  >
+                    Voltar
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </PageLayout>
     );
@@ -520,7 +604,7 @@ export const ProjectDetails = () => {
                 size="small"
                 className="mt-3"
               >
-                Editar Projeto
+                Gerenciar Projeto
               </Button>
             </div>
           )}
@@ -1147,12 +1231,12 @@ export const ProjectDetails = () => {
                 </Button>
               </Link>
               {canEditProject() && (
-                <Link to={`/projects/${project?.id}/edit`}>
+                <Link to={`/projects/${project?.id}/management`}>
                   <Button variant="secondary" size="large" className="flex-1 sm:flex-none">
                     <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                     </svg>
-                    Editar Projeto
+                    Gerenciar Projeto
                   </Button>
                 </Link>
               )}

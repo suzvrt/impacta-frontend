@@ -83,6 +83,9 @@ export const useToast = () => {
     );
   }, [info]);
 
+  // Alias for success method
+  const showToast = success;
+
   return {
     toasts,
     addToast,
@@ -92,6 +95,7 @@ export const useToast = () => {
     error,
     warning,
     info,
+    showToast,
     reportSuccess,
     reportError,
     reportGenerating,

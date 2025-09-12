@@ -337,13 +337,7 @@ export const projectApi = {
     },
   },
 
-  /**
-   * Update a submitted or approved project (reverts to submitted status)
-   */
-  updateSubmittedProject: async (id: number, projectData: Partial<CreateProjectData>): Promise<ProjectResponse> => {
-    const response = await api.patch<ProjectResponse>(`/projects/${id}/edit-submitted`, projectData);
-    return response.data;
-  },
+  // Deprecated: updateSubmittedProject removed. Use management panel endpoints instead.
 
   // Document-related API calls
   documents: {

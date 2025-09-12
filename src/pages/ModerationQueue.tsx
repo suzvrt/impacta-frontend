@@ -108,7 +108,7 @@ const QuickApprovalModal = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
       <div className="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
         <h3 className="text-lg font-semibold text-green-600 mb-4">
           Aprovação Rápida
@@ -167,7 +167,7 @@ const QuickRejectionModal = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
       <div className="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
         <h3 className="text-lg font-semibold text-red-600 mb-4">
           Rejeição Rápida
@@ -230,7 +230,7 @@ const QuickAssignModal = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
       <div className="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
         <h3 className="text-lg font-semibold text-primary-900 mb-4">
           Atribuir Moderador
@@ -626,7 +626,7 @@ export const ModerationQueue = () => {
         {/* Projects Table */}
         {projects.length > 0 && (
           <div className={designSystem.table.container}>
-            <table className="w-full">
+            <table className={designSystem.table.table}>
               <thead className={designSystem.table.header}>
                 <tr>
                   <th className={designSystem.table.headerCell}>

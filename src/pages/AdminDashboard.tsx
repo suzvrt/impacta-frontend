@@ -39,11 +39,9 @@ export const AdminDashboard: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!isAdmin) {
-      navigate('/projects');
-      return;
-    }
-  }, [isAdmin, navigate]);
+    // Remove the automatic redirect - let AdminOnlyRoute handle permissions
+    // The AdminOnlyRoute component already handles access control properly
+  }, []);
 
   const loadCompanies = async () => {
     setLoadingCompanies(true);
@@ -164,13 +162,13 @@ export const AdminDashboard: React.FC = () => {
   const renderTabs = () => (
     <div className="flex gap-2 mb-4">
       <button
-        className={`px-4 py-2 rounded-xl border ${activeTab === 'users' ? 'bg-navy-700 text-white border-navy-700' : 'bg-white border-navy-200 text-navy-700 hover:bg-navy-50'}`}
+        className={`px-4 py-2 rounded-xl border transition-all duration-200 ${activeTab === 'users' ? 'bg-navy text-white border-navy shadow-sm' : 'bg-white border-navy-200 text-navy hover:bg-navy-50 hover:border-navy-300'}`}
         onClick={() => setActiveTab('users')}
       >
         Usuários
       </button>
       <button
-        className={`px-4 py-2 rounded-xl border ${activeTab === 'companies' ? 'bg-navy-700 text-white border-navy-700' : 'bg-white border-navy-200 text-navy-700 hover:bg-navy-50'}`}
+        className={`px-4 py-2 rounded-xl border transition-all duration-200 ${activeTab === 'companies' ? 'bg-navy text-white border-navy shadow-sm' : 'bg-white border-navy-200 text-navy hover:bg-navy-50 hover:border-navy-300'}`}
         onClick={() => setActiveTab('companies')}
       >
         Empresas
@@ -179,30 +177,29 @@ export const AdminDashboard: React.FC = () => {
   );
 
   const renderUsers = () => (
-    <div className={designSystem.card.base + ' ' + designSystem.card.padding.md}>
+    <div className={designSystem.table.container}>
       {loadingUsers ? (
-        <div className="flex items-center gap-2 text-navy-600"><ArrowPathIcon className="w-5 h-5 animate-spin" /> Carregando usuários...</div>
+        <div className="flex items-center gap-2 text-navy-600 p-6"><ArrowPathIcon className="w-5 h-5 animate-spin" /> Carregando usuários...</div>
       ) : errorUsers ? (
-        <div className="text-red-600">{errorUsers}</div>
+        <div className="text-red-600 p-6">{errorUsers}</div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full">
-            <thead className="bg-gray-50">
+        <table className={designSystem.table.table}>
+            <thead className={designSystem.table.header}>
               <tr>
-                <th className="text-left p-3 text-sm text-gray-600">Nome</th>
-                <th className="text-left p-3 text-sm text-gray-600">E-mail</th>
-                <th className="text-left p-3 text-sm text-gray-600">Papel</th>
-                <th className="text-left p-3 text-sm text-gray-600">Status</th>
-                <th className="text-left p-3 text-sm text-gray-600">Último acesso</th>
-                <th className="text-left p-3 text-sm text-gray-600">Ações</th>
+                <th className={designSystem.table.headerCell}>Nome</th>
+                <th className={designSystem.table.headerCell}>E-mail</th>
+                <th className={designSystem.table.headerCell}>Papel</th>
+                <th className={designSystem.table.headerCell}>Status</th>
+                <th className={designSystem.table.headerCell}>Último acesso</th>
+                <th className={designSystem.table.headerCell}>Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className={designSystem.table.body}>
               {users.map((u) => (
-                <tr key={u.id} className="hover:bg-gray-50">
-                  <td className="p-3 text-sm text-navy-800">{u.name}</td>
-                  <td className="p-3 text-sm text-navy-800">{u.email}</td>
-                  <td className="p-3 text-sm">
+                <tr key={u.id} className={designSystem.table.row}>
+                  <td className={designSystem.table.cell}>{u.name}</td>
+                  <td className={designSystem.table.cell}>{u.email}</td>
+                  <td className={designSystem.table.cell}>
                     <select
                       className="border border-navy-200 rounded-lg px-2 py-1"
                       value={u.role}
@@ -214,15 +211,15 @@ export const AdminDashboard: React.FC = () => {
                       <option value="investor_company">Investidor</option>
                     </select>
                   </td>
-                  <td className="p-3 text-sm">
+                  <td className={designSystem.table.cell}>
                     {u.isActive ? (
                       <span className="inline-flex items-center gap-1 text-green-700"><CheckCircleIcon className="w-4 h-4" /> Ativo</span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-red-700"><XCircleIcon className="w-4 h-4" /> Inativo</span>
                     )}
                   </td>
-                  <td className="p-3 text-sm text-gray-600">{u.lastLogin ? new Date(u.lastLogin).toLocaleString() : '-'}</td>
-                  <td className="p-3 text-sm">
+                  <td className={designSystem.table.cell}>{u.lastLogin ? new Date(u.lastLogin).toLocaleString() : '-'}</td>
+                  <td className={designSystem.table.cell}>
                     <div className="flex items-center gap-2">
                       <Button variant="outline" size="small" onClick={() => handleUserStatusToggle(u.id, u.isActive)}>
                         {u.isActive ? 'Desativar' : 'Ativar'}
@@ -233,55 +230,91 @@ export const AdminDashboard: React.FC = () => {
               ))}
             </tbody>
           </table>
-        </div>
       )}
     </div>
   );
 
+  // Helper functions for translations
+  const getCompanyTypeText = (type: string) => {
+    switch (type) {
+      case 'beneficiary':
+        return 'Beneficiária';
+      case 'investor':
+        return 'Investidora';
+      default:
+        return type;
+    }
+  };
+
+  const getStatusText = (status: string, isBeneficiary: boolean) => {
+    if (isBeneficiary) {
+      switch (status) {
+        case 'verified':
+          return 'Verificada';
+        case 'pending':
+          return 'Pendente';
+        case 'rejected':
+          return 'Rejeitada';
+        default:
+          return status;
+      }
+    } else {
+      switch (status) {
+        case 'approved':
+          return 'Aprovada';
+        case 'pending':
+          return 'Pendente';
+        case 'rejected':
+          return 'Rejeitada';
+        default:
+          return status;
+      }
+    }
+  };
+
   const renderCompanies = () => (
-    <div className={designSystem.card.base + ' ' + designSystem.card.padding.md}>
-      <div className="flex items-center gap-2 mb-4">
+    <div className={designSystem.table.container}>
+      <div className="flex items-center gap-2 mb-4 p-6 pb-4">
         <button
-          className={`px-3 py-2 rounded-lg border ${companySubTab === 'beneficiary' ? 'bg-navy-700 text-white border-navy-700' : 'bg-white border-navy-200 text-navy-700 hover:bg-navy-50'}`}
+          className={`px-3 py-2 rounded-lg border transition-all duration-200 ${companySubTab === 'beneficiary' ? 'bg-navy text-white border-navy shadow-sm' : 'bg-white border-navy-200 text-navy hover:bg-navy-50 hover:border-navy-300'}`}
           onClick={() => setCompanySubTab('beneficiary')}
         >
           Beneficiárias
         </button>
         <button
-          className={`px-3 py-2 rounded-lg border ${companySubTab === 'investor' ? 'bg-navy-700 text-white border-navy-700' : 'bg-white border-navy-200 text-navy-700 hover:bg-navy-50'}`}
+          className={`px-3 py-2 rounded-lg border transition-all duration-200 ${companySubTab === 'investor' ? 'bg-navy text-white border-navy shadow-sm' : 'bg-white border-navy-200 text-navy hover:bg-navy-50 hover:border-navy-300'}`}
           onClick={() => setCompanySubTab('investor')}
         >
           Investidoras
         </button>
       </div>
       {loadingCompanies ? (
-        <div className="flex items-center gap-2 text-navy-600"><ArrowPathIcon className="w-5 h-5 animate-spin" /> Carregando empresas...</div>
+        <div className="flex items-center gap-2 text-navy-600 p-6"><ArrowPathIcon className="w-5 h-5 animate-spin" /> Carregando empresas...</div>
       ) : errorCompanies ? (
-        <div className="text-red-600">{errorCompanies}</div>
+        <div className="text-red-600 p-6">{errorCompanies}</div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full">
-            <thead className="bg-gray-50">
+        <table className={designSystem.table.table}>
+            <thead className={designSystem.table.header}>
               <tr>
-                <th className="text-left p-3 text-sm text-gray-600">Nome</th>
-                <th className="text-left p-3 text-sm text-gray-600">Tipo</th>
-                <th className="text-left p-3 text-sm text-gray-600">Status</th>
-                <th className="text-left p-3 text-sm text-gray-600">Ações</th>
+                <th className={designSystem.table.headerCell}>Nome</th>
+                <th className={designSystem.table.headerCell}>Tipo</th>
+                <th className={designSystem.table.headerCell}>Status</th>
+                <th className={designSystem.table.headerCell}>Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className={designSystem.table.body}>
               {(companySubTab === 'beneficiary' ? beneficiaries : investors).map((c: any) => (
-                <tr key={c.id} className="hover:bg-gray-50">
-                  <td className="p-3 text-sm text-navy-800">{c.name}</td>
-                  <td className="p-3 text-sm text-navy-800">{c.type}</td>
-                  <td className="p-3 text-sm">
+                <tr key={c.id} className={designSystem.table.row}>
+                  <td className={designSystem.table.cell}>{c.name}</td>
+                  <td className={designSystem.table.cell}>{getCompanyTypeText(c.type)}</td>
+                  <td className={designSystem.table.cell}>
                     {companySubTab === 'beneficiary' ? (
-                      <span className="inline-flex items-center gap-1 text-navy-700">{c?.beneficiaryDetails?.verificationStatus || 'pending'}</span>
+                      <span className="inline-flex items-center gap-1 text-navy-700">{getStatusText(c?.beneficiaryDetails?.verificationStatus || 'pending', true)}</span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-navy-700">{c.complianceStatus || 'pending'}</span>
+                      <span className="inline-flex items-center gap-1 text-navy-700">{getStatusText(c.complianceStatus || 'pending', false)}</span>
                     )}
                   </td>
-                  <td className="p-3 text-sm">
+                  <td className={designSystem.table.cell}>
                     <div className="flex items-center gap-2 flex-wrap">
                       {companySubTab === 'beneficiary' ? (
                         <>
@@ -305,7 +338,6 @@ export const AdminDashboard: React.FC = () => {
               ))}
             </tbody>
           </table>
-        </div>
       )}
     </div>
   );
@@ -313,45 +345,56 @@ export const AdminDashboard: React.FC = () => {
   const renderNewAdminModal = () => {
     if (!newAdminOpen) return null;
     return (
-      <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 z-50">
-        <div className={designSystem.card.base + ' ' + designSystem.card.padding.md + ' w-full max-w-lg'}>
-          <h3 className={designSystem.heading.h3 + ' mb-4'}>Adicionar Administrador</h3>
-          <form onSubmit={handleCreateAdmin} className="space-y-3">
-            <div>
-              <label className="block text-sm text-gray-600 mb-1">Nome</label>
-              <input
-                className="w-full px-4 py-3 rounded-xl border border-navy-200 bg-white focus:ring-2 focus:ring-navy-500"
-                value={newAdmin.name}
-                onChange={(e) => setNewAdmin((s) => ({ ...s, name: e.target.value }))}
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm text-gray-600 mb-1">E-mail</label>
-              <input
-                type="email"
-                className="w-full px-4 py-3 rounded-xl border border-navy-200 bg-white focus:ring-2 focus:ring-navy-500"
-                value={newAdmin.email}
-                onChange={(e) => setNewAdmin((s) => ({ ...s, email: e.target.value }))}
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm text-gray-600 mb-1">Papel</label>
-              <select
-                className="w-full px-4 py-3 rounded-xl border border-navy-200 bg-white focus:ring-2 focus:ring-navy-500"
-                value={newAdmin.role}
-                onChange={(e) => setNewAdmin((s) => ({ ...s, role: e.target.value as any }))}
-              >
-                <option value="admin">Admin</option>
-                <option value="super_admin">Super Admin</option>
-              </select>
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="ghost" onClick={() => setNewAdminOpen(false)}>Cancelar</Button>
-              <Button type="submit" loading={creatingAdmin}>Salvar</Button>
-            </div>
-          </form>
+      <div className={designSystem.modal.overlay}>
+        <div className={`${designSystem.modal.content} w-full max-w-lg`}>
+          <div className={designSystem.modal.header}>
+            <h3 className={designSystem.modal.title}>Novo Usuário</h3>
+            <button
+              onClick={() => setNewAdminOpen(false)}
+              className={designSystem.modal.closeButton}
+              aria-label="Fechar modal"
+            >
+              ✕
+            </button>
+          </div>
+          <div className={designSystem.modal.body}>
+            <form onSubmit={handleCreateAdmin} className="space-y-4">
+              <div>
+                <label className={designSystem.form.label.base}>Nome</label>
+                <input
+                  className={designSystem.input.base}
+                  value={newAdmin.name}
+                  onChange={(e) => setNewAdmin((s) => ({ ...s, name: e.target.value }))}
+                  required
+                />
+              </div>
+              <div>
+                <label className={designSystem.form.label.base}>E-mail</label>
+                <input
+                  type="email"
+                  className={designSystem.input.base}
+                  value={newAdmin.email}
+                  onChange={(e) => setNewAdmin((s) => ({ ...s, email: e.target.value }))}
+                  required
+                />
+              </div>
+              <div>
+                <label className={designSystem.form.label.base}>Papel</label>
+                <select
+                  className={designSystem.select.base}
+                  value={newAdmin.role}
+                  onChange={(e) => setNewAdmin((s) => ({ ...s, role: e.target.value as any }))}
+                >
+                  <option value="admin">Admin</option>
+                  <option value="super_admin">Super Admin</option>
+                </select>
+              </div>
+            </form>
+          </div>
+          <div className={designSystem.modal.footer}>
+            <Button type="button" variant="ghost" onClick={() => setNewAdminOpen(false)}>Cancelar</Button>
+            <Button type="submit" loading={creatingAdmin} onClick={handleCreateAdmin}>Salvar</Button>
+          </div>
         </div>
       </div>
     );

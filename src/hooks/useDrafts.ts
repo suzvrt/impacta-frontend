@@ -459,7 +459,7 @@ export const useSubmittedProjectEdit = (
     }
   }, [formData, originalFormData]);
 
-  const saveProject = useCallback(async (id: number, data: Partial<CreateProjectData>): Promise<ProjectResponse | null> => {
+  const saveProject = useCallback(async (_id: number, _data: Partial<CreateProjectData>): Promise<ProjectResponse | null> => {
     try {
       setIsSaving(true);
       
@@ -472,13 +472,8 @@ export const useSubmittedProjectEdit = (
         return null;
       }
 
-      const updatedProject = await projectApi.updateSubmittedProject(id, data);
-      
-      // Reset unsaved changes flag
-      setHasUnsavedChanges(false);
-      setOriginalFormData(JSON.stringify(data));
-      
-      return updatedProject;
+      // Deprecated: centralized in management panel. Redirect callers to use new endpoints.
+      throw new Error('A edição de projetos submetidos foi centralizada no Painel de Acompanhamento. Use o botão "Editar Dados Gerais" na aba Visão Geral.');
     } catch (err) {
       console.error('Erro ao salvar projeto:', err);
       throw err;

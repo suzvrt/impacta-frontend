@@ -227,6 +227,7 @@ authApi.interceptors.response.use(
       const isLoginRequest = url.includes('/auth/login');
       const isRefreshRequest = url.includes('/auth/refresh');
       const isVerifyRequest = url.includes('/auth/verify-token');
+      const isConsentRequest = url.includes('/consent/');
       // const isAuthRequest = url.includes('/auth/');
 
       const isOnPublicPage =
@@ -234,19 +235,34 @@ authApi.interceptors.response.use(
         window.location.pathname.includes('/login') ||
         window.location.pathname.includes('/register');
 
-      // Never attempt refresh for these cases to avoid loops and wrong UX
-      if (isLoginRequest || isRefreshRequest || isVerifyRequest || isOnPublicPage) {
+      // Never attempt refresh for these cases to avoid loops and wrong UX,
+      // EXCEPT allow refresh for consent endpoints even on public pages (login flow shows modal there)
+      if (
+        isLoginRequest ||
+        isRefreshRequest ||
+        isVerifyRequest ||
+        (isOnPublicPage && !isConsentRequest)
+      ) {
         return Promise.reject(error);
       }
 
       // Optional: only attempt refresh for authenticated endpoints (not strictly necessary)
       // if (!isAuthRequest) { /* allow refresh for any request that 401s */ }
 
-      // Check if we should attempt authentication (rate-limit attempts)
-      if (!tokenManager.shouldAttemptAuth()) {
-        console.warn('Too many failed auth attempts, skipping refresh');
-        return Promise.reject(error);
-      }
+  // Check if we should attempt authentication (rate-limit attempts)
+  if (!tokenManager.shouldAttemptAuth()) {
+    console.warn('Too many failed auth attempts, skipping refresh');
+    return Promise.reject(error);
+  }
+
+  // Additional Safari-specific check: if we're on iOS and have user data, 
+  // don't attempt refresh to prevent loops
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const hasUserData = tokenManager.getUserData();
+  if (isIOS && hasUserData) {
+    console.warn('iOS detected with user data, skipping refresh to prevent loop');
+    return Promise.reject(error);
+  }
 
       originalRequest._retry = true;
 
@@ -438,12 +454,12 @@ export const authService = {
     await authApi.post('/consent/request-deletion', { reason });
   },
 
-  // Authentication status - now relies on attempting authenticated requests
+  // Authentication status - now relies on cached user data
   isAuthenticated: (): boolean => {
     // Since tokens are in HttpOnly cookies, we can't directly check them
-    // This method is kept for backward compatibility but now always returns false
-    // Authentication status should be determined by attempting API calls
-    return false;
+    // But we can check if we have cached user data as an indicator
+    const userData = tokenManager.getUserData();
+    return userData !== null;
   },
 
   // New method to check authentication status via API call

@@ -592,7 +592,7 @@ const InvestmentManagement: React.FC = () => {
 
       {/* Bulk Approve Modal */}
       {isAdmin && showBulkApprove && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
           <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Aprovar Selecionados</h3>
             <p className="text-gray-600 mb-4">Você está prestes a aprovar <span className="font-semibold">{selectedIds.size}</span> investimento(s).</p>
@@ -610,7 +610,7 @@ const InvestmentManagement: React.FC = () => {
 
       {/* Bulk Reject Modal */}
       {isAdmin && showBulkReject && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
           <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Rejeitar Selecionados</h3>
             <p className="text-gray-600 mb-4">Você está prestes a rejeitar <span className="font-semibold">{selectedIds.size}</span> investimento(s).</p>
@@ -647,7 +647,7 @@ const InvestmentManagement: React.FC = () => {
 
       {/* Approval Modal */}
       {showApprovalModal && selectedInvestment && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
           <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Aprovar Investimento</h3>
             <p className="text-gray-600 mb-4">Tem certeza que deseja aprovar o investimento de <span className="font-semibold">{formatCurrency(selectedInvestment.amount)}</span> por <span className="font-semibold">{selectedInvestment.investor.name}</span>?</p>
@@ -665,7 +665,7 @@ const InvestmentManagement: React.FC = () => {
 
       {/* Rejection Modal */}
       {showRejectionModal && selectedInvestment && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
           <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Rejeitar Investimento</h3>
             <p className="text-gray-600 mb-4">Tem certeza que deseja rejeitar o investimento de <span className="font-semibold">{formatCurrency(selectedInvestment.amount)}</span> por <span className="font-semibold">{selectedInvestment.investor.name}</span>?</p>

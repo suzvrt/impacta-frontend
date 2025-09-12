@@ -63,12 +63,20 @@ export const ProjectsMarketplace = () => {
     };
   }, [isMobileFilterOpen]);
 
-  // Load projects
+  // Load projects with enhanced error handling and timeout
   useEffect(() => {
     const fetchProjects = async () => {
       try {
         setLoading(true);
-        const response = await projectsApi.getAll();
+        setError(null); // Clear any previous errors
+        
+        // Add timeout to prevent hanging
+        const response = await Promise.race([
+          projectsApi.getAll(),
+          new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('Projects loading timeout')), 25000)
+          )
+        ]) as any;
         
         if (Array.isArray(response)) {
           setProjects(response);
@@ -87,11 +95,21 @@ export const ProjectsMarketplace = () => {
           setAvailableStatuses(statuses);
         } else {
           console.error('Unexpected API response format:', response);
-          setError(messages.common.unexpectedDataFormat);
+          setError('Formato de dados inesperado. Tente recarregar a página.');
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error('Error fetching projects:', err);
-        setError(messages.common.failedToLoad);
+        
+        // More specific error messages
+        if (err.message?.includes('timeout')) {
+          setError('O carregamento está demorando mais que o esperado. Tente recarregar a página.');
+        } else if (err.message?.includes('Network Error') || err.code === 'NETWORK_ERROR') {
+          setError('Erro de conexão. Verifique sua internet e tente novamente.');
+        } else if (err.response?.status >= 500) {
+          setError('Erro interno do servidor. Tente novamente em alguns instantes.');
+        } else {
+          setError('Erro ao carregar projetos. Tente novamente em alguns instantes.');
+        }
       } finally {
         setLoading(false);
       }
@@ -166,8 +184,8 @@ export const ProjectsMarketplace = () => {
 
     if (sortBy === 'rank') {
       filtered.sort((a, b) => {
-        const sa = calculateTemporaryImpactScore(a);
-        const sb = calculateTemporaryImpactScore(b);
+        const sa = typeof a.impactScore === 'number' ? a.impactScore : calculateTemporaryImpactScore(a);
+        const sb = typeof b.impactScore === 'number' ? b.impactScore : calculateTemporaryImpactScore(b);
         if (sb !== sa) return sb - sa;
         // Tie-breaker: most recent first
         return (new Date(getDate(b)).getTime() || 0) - (new Date(getDate(a)).getTime() || 0);
@@ -218,16 +236,59 @@ export const ProjectsMarketplace = () => {
   }
 
   if (error) {
+    const handleRetry = () => {
+      setError(null);
+      setLoading(true);
+      window.location.reload();
+    };
+
     return (
       <PageLayout
         title={messages.marketplace.title}
         subtitle={messages.marketplace.subtitle}
       >
         <div className="text-center py-12">
-          <p className="text-error-600 mb-4">{error}</p>
-          <Button onClick={() => window.location.reload()} variant="primary">
-            {messages.common.tryAgain}
-          </Button>
+          <div className="max-w-md mx-auto">
+            <div className="mb-4">
+              <svg className="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <p className="text-error-600 mb-2 font-semibold">Erro ao carregar projetos</p>
+            </div>
+            
+            <div className="space-y-4">
+              <p className="text-gray-600 text-sm">
+                {error.includes('timeout') 
+                  ? 'O carregamento está demorando mais que o esperado.'
+                  : error.includes('conexão')
+                  ? 'Verifique sua conexão com a internet.'
+                  : 'Algo deu errado ao carregar a lista de projetos.'
+                }
+              </p>
+              
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <Button
+                  onClick={handleRetry}
+                  variant="primary"
+                  size="default"
+                  className="flex items-center gap-2"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  Tentar Novamente
+                </Button>
+                
+                <Button
+                  onClick={() => window.history.back()}
+                  variant="secondary"
+                  size="default"
+                >
+                  Voltar
+                </Button>
+              </div>
+            </div>
+          </div>
         </div>
       </PageLayout>
     );
@@ -337,12 +398,12 @@ export const ProjectsMarketplace = () => {
             <>
               {/* Overlay */}
               <div
-                className="fixed inset-0 bg-black bg-opacity-40 z-50 transition-opacity duration-300"
+                className="fixed inset-0 bg-black bg-opacity-40 z-[9999] transition-opacity duration-300"
                 onClick={() => setIsMobileFilterOpen(false)}
                 aria-label="Fechar filtros"
               />
               {/* Sidebar from bottom with animation */}
-              <div className="fixed inset-0 z-50 flex items-end sm:hidden">
+              <div className="fixed inset-0 z-[9999] flex items-end sm:hidden">
                 <div className="w-full bg-white rounded-t-2xl shadow-2xl max-h-[90vh] overflow-hidden transition-transform duration-300 ease-in-out transform relative flex flex-col">
                   <div className="flex items-center justify-between px-4 py-3 border-b border-divino-blue/10 flex-shrink-0">
                     <span className="text-lg font-semibold text-divino-blue">Filtros</span>

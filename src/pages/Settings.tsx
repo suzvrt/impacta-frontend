@@ -7,6 +7,7 @@ import { Badge } from '../components/ui/Badge';
 import { PageLoader } from '../components/common/PageLoader';
 import { Alert } from '../components/ui/Alert';
 import { ProfileSettings } from '../components/profile/ProfileSettings';
+import { PasswordChangeForm } from '../components/auth/PasswordChangeForm';
 import { designSystem } from '../styles/components';
 import { tokenManager } from '../services/authApi';
 import type { User } from '../interfaces/Auth';
@@ -267,53 +268,7 @@ export const Settings = () => {
 
   const renderSecurityTab = () => (
     <div className="space-y-6">
-      <Card size="lg">
-        <div className="mb-6">
-          <h3 className={designSystem.heading.h3}>Alteração de Senha</h3>
-          <p className={designSystem.heading.body}>
-            Mantenha sua conta segura com uma senha forte
-          </p>
-        </div>
-
-        <div className="space-y-4 max-w-md">
-          <div>
-            <label className="block text-sm font-medium text-secondary-700 mb-2">
-              Senha Atual
-            </label>
-            <input
-              type="password"
-              className="w-full px-3 py-2 border border-primary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-              placeholder="Digite sua senha atual"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-secondary-700 mb-2">
-              Nova Senha
-            </label>
-            <input
-              type="password"
-              className="w-full px-3 py-2 border border-primary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-              placeholder="Digite sua nova senha"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-secondary-700 mb-2">
-              Confirmar Nova Senha
-            </label>
-            <input
-              type="password"
-              className="w-full px-3 py-2 border border-primary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-              placeholder="Confirme sua nova senha"
-            />
-          </div>
-
-          <Button variant="primary">
-            Alterar Senha
-          </Button>
-        </div>
-      </Card>
+      <PasswordChangeForm />
 
       <Card size="lg">
         <div className="mb-6">

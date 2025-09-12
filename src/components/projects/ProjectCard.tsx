@@ -24,8 +24,10 @@ interface ProjectCardProps {
 export const ProjectCard = ({ project }: ProjectCardProps) => {
   const [showImpactInfo, setShowImpactInfo] = useState(false);
   
-  // Calculate temporary impact score for testing
-  const impactScore = calculateTemporaryImpactScore(project);
+  // Prefer backend impactScore if present; fallback to temporary helper
+  const impactScore = typeof project.impactScore === 'number'
+    ? project.impactScore
+    : calculateTemporaryImpactScore(project);
   
   // Helper function to format impact area for display
   const formatImpactArea = (area: string) => {

@@ -6,9 +6,12 @@ import type { Investment, InvestmentWithDetails } from '../interfaces/Investment
 import type { ProjectWithStats, ProjectWithLegacy, ProjectStatistics, ProjectImpactMetric } from '../interfaces/Project';
 import type { BeneficiaryCompany, InvestorCompany, CompanyImpactMetric } from '../interfaces/Company';
 
+// Note: Retry logic can be added later if needed
+// For now, we're focusing on the timeout increase which is the most critical fix
+
 export const api = axios.create({
   baseURL: API_CONFIG.baseURL,
-  timeout: 10000, // 10 second timeout
+  timeout: 30000, // 30 second timeout for better reliability
   headers: {
     'Content-Type': 'application/json',
   },
@@ -49,11 +52,14 @@ api.interceptors.response.use(
     
     // Only try to refresh token if this is not already a refresh token request
     // and if we're not on a public page (login, register, etc.)
+    // Skip refresh on iOS to prevent loops
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
     if (error.response?.status === 401 && 
         !originalRequest._retry && 
         !originalRequest.url?.includes('/auth/refresh') &&
         !window.location.pathname.includes('/login') &&
-        !window.location.pathname.includes('/register')) {
+        !window.location.pathname.includes('/register') &&
+        !isIOS) {
       
       // Check if we should attempt authentication
       const { tokenManager } = await import('./authApi');
@@ -230,6 +236,7 @@ export const projectsApi = {
         primaryImageUrl: fullProject.primaryImageUrl,
         beneficiaryCompanyId: fullProject.beneficiaryCompanyId,
         companyId: fullProject.companyId,
+        impactScore: (fullProject as any).impactScore,
       };
       
       // Fetch company data in parallel

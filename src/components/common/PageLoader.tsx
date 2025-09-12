@@ -45,7 +45,7 @@ export const PageLoader = memo(({
 
   if (variant === 'overlay') {
     return (
-      <div className="fixed inset-0 bg-white/95 backdrop-blur-sm flex items-center justify-center z-50 transition-all duration-300">
+      <div className="fixed inset-0 bg-white/95 backdrop-blur-sm flex items-center justify-center z-[9999] transition-all duration-300">
         <div className="bg-white rounded-2xl shadow-xl border border-divino-500/20 p-8 max-w-sm w-full mx-4 animate-fadeIn">
           {content}
         </div>

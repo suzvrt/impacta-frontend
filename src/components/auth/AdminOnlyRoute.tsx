@@ -33,8 +33,10 @@ export const AdminOnlyRoute = ({
           const userRole = userData.role.toLowerCase();
           const hasAccess = allowedRoles.some(role => role.toLowerCase() === userRole);
           setHasPermission(hasAccess);
+          console.log('AdminOnlyRoute: User role:', userRole, 'Has access:', hasAccess);
         } else {
           setHasPermission(false);
+          console.log('AdminOnlyRoute: No user data or not authenticated');
         }
       } catch (error) {
         console.error('AdminOnlyRoute auth check error:', error);

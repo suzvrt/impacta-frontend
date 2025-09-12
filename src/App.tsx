@@ -31,6 +31,7 @@ const ProjectTracking = lazy(() => import('./pages/ProjectTracking'));
 const InvestmentManagement = lazy(() => import('./pages/InvestmentManagement'));
 const InvestmentPage = lazy(() => import('./pages/InvestmentPage'));
 const InvestmentConfirmation = lazy(() => import('./pages/InvestmentConfirmation'));
+const ProjectManagementPanel = lazy(() => import('./components/projects/ProjectManagementPanel').then(m => ({ default: m.ProjectManagementPanel })));
 
 function App() {
   return (
@@ -54,12 +55,14 @@ function App() {
                 {/* Protected Routes - require authentication */}
                 <Route path="/projects" element={<ProtectedRoute><ProjectsMarketplace /></ProtectedRoute>} />
                 <Route path="/projects/:id" element={<ProtectedRoute><ProjectDetails /></ProtectedRoute>} />
-                <Route path="/projects/:id/edit" element={<ProtectedRoute><ProjectRegistration /></ProtectedRoute>} />
+                {/* Legacy edit route now points to management panel for backwards compatibility */}
+                <Route path="/projects/:id/edit" element={<ProtectedRoute><ProjectManagementPanel /></ProtectedRoute>} />
                 <Route path="/projects/:id/tracking" element={<ProtectedRoute><ProjectTracking /></ProtectedRoute>} />
                 <Route path="/projects/:id/investments" element={<ProtectedRoute><InvestmentManagement /></ProtectedRoute>} />
                 <Route path="/projects/:id/invest" element={<ProtectedRoute><InvestmentPage /></ProtectedRoute>} />
                 <Route path="/projects/:id/investment-confirmation" element={<ProtectedRoute><InvestmentConfirmation /></ProtectedRoute>} />
                 <Route path="/projects/:id/success-indicators" element={<ProtectedRoute><ProjectSuccessIndicators /></ProtectedRoute>} />
+                <Route path="/projects/:id/management" element={<ProtectedRoute><ProjectManagementPanel /></ProtectedRoute>} />
                 <Route path="/projects/:id/review" element={<ProtectedRoute><ProjectReview /></ProtectedRoute>} />
                 <Route path="/project-registration" element={<ProtectedRoute><ProjectRegistration /></ProtectedRoute>} />
                 <Route path="/project-registration/success" element={<ProtectedRoute><ProjectRegistrationSuccess /></ProtectedRoute>} />
