@@ -995,6 +995,18 @@ export const designSystem = {
       statCard: 'bg-white rounded-xl p-6 shadow-sm border border-divino-500/20 hover:shadow-md transition-shadow'
     },
 
+    // Dropdown Menu - Standardized dropdown component
+    dropdown: {
+      menu: 'bg-white rounded-lg shadow-lg border border-navy/20 py-1 min-w-40 z-[9999]',
+      menuItem: 'w-full flex items-center px-3 py-2 text-sm font-medium text-gray-700 hover:bg-navy/5 transition-colors duration-200 first:rounded-t-lg last:rounded-b-lg',
+      menuItemVariants: {
+        default: 'text-gray-700 hover:bg-navy/5',
+        danger: 'text-red-700 hover:bg-red-50',
+        warning: 'text-amber-700 hover:bg-amber-50'
+      },
+      menuItemDisabled: 'opacity-50 cursor-not-allowed hover:bg-transparent'
+    },
+
     // Moderation specific styles - Enhanced consistency
     moderation: {
       queue: 'space-y-4',
@@ -1013,21 +1025,21 @@ export const designSystem = {
     
     // Buttons - Enhanced with better landing page alignment and proper text centering
     button: {
-      primary: 'min-h-[44px] px-6 py-3 bg-divino-500 text-white border-2 border-divino-500 rounded-xl font-medium hover:bg-divino-600 hover:border-divino-600 hover:shadow-lg hover:scale-[1.02] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center',
-      secondary: 'min-h-[44px] px-6 py-3 border-2 border-divino-500 text-divino-500 bg-transparent rounded-xl font-medium hover:bg-divino-500/5 hover:scale-[1.02] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center',
-      tertiary: 'min-h-[44px] px-6 py-3 bg-divino-500/10 text-divino-500 rounded-xl font-medium hover:bg-divino-500/15 hover:scale-[1.02] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center',
-      ghost: 'min-h-[44px] px-4 py-2 text-divino-500 hover:bg-divino-500/5 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center',
-      outline: 'min-h-[44px] px-6 py-3 border-2 border-divino-500/30 text-divino-500 bg-transparent rounded-xl font-medium hover:bg-divino-500/5 hover:border-divino-500/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center', // For light backgrounds (default)
-      outlineDark: 'min-h-[44px] px-6 py-3 border-2 border-white/50 text-white bg-transparent rounded-xl font-medium hover:bg-white/10 hover:border-white transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center', // For dark backgrounds
-      accent: 'min-h-[44px] px-6 py-3 bg-cyan-accent-500 text-divino-500 rounded-xl font-bold hover:opacity-90 hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-cyan-accent-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center', // Landing page style
-      impact: 'min-h-[44px] px-6 py-3 bg-impact-500 text-white rounded-xl font-medium hover:bg-impact-600 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-impact-400 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center',
-      success: 'min-h-[44px] px-6 py-3 bg-green-600 text-white rounded-xl font-medium hover:bg-green-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center',
-      warning: 'min-h-[44px] px-6 py-3 bg-amber-500 text-white rounded-xl font-medium hover:bg-amber-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center',
-      danger: 'min-h-[44px] px-6 py-3 bg-red-600 text-white rounded-xl font-medium hover:bg-red-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center',
-      large: 'min-h-[52px] px-8 py-4 text-base sm:text-lg font-semibold text-center',
-      small: 'min-h-[36px] px-4 py-2 text-xs sm:text-sm font-medium text-center',
-      cta: 'w-full sm:w-auto bg-cyan-accent-500 hover:opacity-90 text-divino-500 font-bold py-4 px-8 rounded-lg text-lg transition-opacity transform hover:scale-105 touch-manipulation text-center', // Landing page CTA style
-      ctaSecondary: 'w-full sm:w-auto bg-transparent border-2 border-white/50 hover:bg-white/10 hover:border-white text-white font-medium py-4 px-8 rounded-lg text-lg transition-colors touch-manipulation text-center' // Landing page secondary CTA
+      primary: 'min-h-[44px] px-6 py-3 bg-divino-500 text-white border-2 border-divino-500 rounded-xl font-medium hover:bg-divino-600 hover:border-divino-600 hover:shadow-lg hover:scale-[1.02] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
+      secondary: 'min-h-[44px] px-6 py-3 border-2 border-divino-500 text-divino-500 bg-transparent rounded-xl font-medium hover:bg-divino-500/5 hover:scale-[1.02] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
+      tertiary: 'min-h-[44px] px-6 py-3 bg-divino-500/10 text-divino-500 rounded-xl font-medium hover:bg-divino-500/15 hover:scale-[1.02] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
+      ghost: 'min-h-[44px] px-4 py-2 text-divino-500 hover:bg-divino-500/5 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
+      outline: 'min-h-[44px] px-6 py-3 border-2 border-divino-500/30 text-divino-500 bg-transparent rounded-xl font-medium hover:bg-divino-500/5 hover:border-divino-500/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap', // For light backgrounds (default)
+      outlineDark: 'min-h-[44px] px-6 py-3 border-2 border-white/50 text-white bg-transparent rounded-xl font-medium hover:bg-white/10 hover:border-white transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap', // For dark backgrounds
+      accent: 'min-h-[44px] px-6 py-3 bg-cyan-accent-500 text-divino-500 rounded-xl font-bold hover:opacity-90 hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-cyan-accent-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap', // Landing page style
+      impact: 'min-h-[44px] px-6 py-3 bg-impact-500 text-white rounded-xl font-medium hover:bg-impact-600 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-impact-400 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
+      success: 'min-h-[44px] px-6 py-3 bg-green-600 text-white rounded-xl font-medium hover:bg-green-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
+      warning: 'min-h-[44px] px-6 py-3 bg-amber-500 text-white rounded-xl font-medium hover:bg-amber-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
+      danger: 'min-h-[44px] px-6 py-3 bg-red-600 text-white rounded-xl font-medium hover:bg-red-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
+      large: 'min-h-[52px] px-8 py-4 text-base sm:text-lg font-semibold text-center whitespace-nowrap',
+      small: 'min-h-[36px] px-4 py-2 text-xs sm:text-sm font-medium text-center whitespace-nowrap',
+      cta: 'w-full sm:w-auto bg-cyan-accent-500 hover:opacity-90 text-divino-500 font-bold py-4 px-8 rounded-lg text-lg transition-opacity transform hover:scale-105 touch-manipulation text-center whitespace-nowrap', // Landing page CTA style
+      ctaSecondary: 'w-full sm:w-auto bg-transparent border-2 border-white/50 hover:bg-white/10 hover:border-white text-white font-medium py-4 px-8 rounded-lg text-lg transition-colors touch-manipulation text-center whitespace-nowrap' // Landing page secondary CTA
     },
     
     // Typography - Enhanced hierarchy aligned with landing page

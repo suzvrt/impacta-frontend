@@ -437,9 +437,9 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
             variant="outline"
             size="small"
             onClick={() => onDownload(document)}
-            className="flex items-center gap-1"
+            icon={<ArrowDownTrayIcon className="h-4 w-4" />}
+            iconPosition="left"
           >
-            <ArrowDownTrayIcon className="h-4 w-4" />
             Baixar
           </Button>
           
@@ -451,8 +451,9 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
                 onClick={() => onValidate(document.id, 'approved')}
                 disabled={validating}
                 className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                icon={<CheckIcon className="h-4 w-4" />}
+                iconPosition="left"
               >
-                <CheckIcon className="h-4 w-4" />
                 {validating ? 'Validando...' : 'Aprovar'}
               </Button>
               
@@ -462,8 +463,9 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
                 onClick={() => onValidate(document.id, 'rejected')}
                 disabled={validating}
                 className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                icon={<XMarkIcon className="h-4 w-4" />}
+                iconPosition="left"
               >
-                <XMarkIcon className="h-4 w-4" />
                 {validating ? 'Validando...' : 'Rejeitar'}
               </Button>
             </>
@@ -475,8 +477,9 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
             onClick={() => onDelete(document.id)}
             disabled={deleting}
             className="text-red-600 hover:text-red-700 hover:bg-red-50"
+            icon={<TrashIcon className="h-4 w-4" />}
+            iconPosition="left"
           >
-            <TrashIcon className="h-4 w-4" />
             {deleting ? 'Excluindo...' : 'Excluir'}
           </Button>
         </div>

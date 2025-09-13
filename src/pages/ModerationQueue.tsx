@@ -5,6 +5,7 @@ import { PageLayout } from '../components/ui/PageLayout';
 import { Button } from '../components/ui/Button';
 import { Select } from '../components/ui/Select';
 import { Alert } from '../components/ui/Alert';
+import { DropdownMenu } from '../components/common/DropdownMenu';
 import { designSystem } from '../styles/components';
 import { messages } from '../i18n/messages';
 import { 
@@ -354,37 +355,36 @@ const ProjectRow = ({
           >
             {messages.moderation.queue.actions.review}
           </Button>
-          <div className="relative group">
-            <Button variant="ghost" size="small">
-              •••
-            </Button>
-            <div className="absolute right-0 top-full mt-1 bg-white rounded-lg shadow-lg border border-navy/20 py-2 min-w-40 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
-              <button 
-                className={`${designSystem.moderation.actionButton} w-full text-left hover:bg-navy/5`}
-                onClick={() => onAction(project.id, 'approve')}
-              >
-                {messages.moderation.queue.actions.approve}
-              </button>
-              <button 
-                className={`${designSystem.moderation.actionButton} w-full text-left hover:bg-navy/5`}
-                onClick={() => onAction(project.id, 'reject')}
-              >
-                {messages.moderation.queue.actions.reject}
-              </button>
-              <button 
-                className={`${designSystem.moderation.actionButton} w-full text-left hover:bg-navy/5`}
-                onClick={() => onAction(project.id, 'assign')}
-              >
-                {messages.moderation.queue.actions.assign}
-              </button>
-              <button 
-                className={`${designSystem.moderation.actionButton} w-full text-left hover:bg-navy/5`}
-                onClick={() => onAction(project.id, 'priority')}
-              >
-                {messages.moderation.queue.actions.changePriority}
-              </button>
-            </div>
-          </div>
+          <DropdownMenu
+            trigger={
+              <Button variant="ghost" size="small">
+                •••
+              </Button>
+            }
+            items={[
+              {
+                label: messages.moderation.queue.actions.approve,
+                onClick: () => onAction(project.id, 'approve'),
+                variant: 'default'
+              },
+              {
+                label: messages.moderation.queue.actions.reject,
+                onClick: () => onAction(project.id, 'reject'),
+                variant: 'danger'
+              },
+              {
+                label: messages.moderation.queue.actions.assign,
+                onClick: () => onAction(project.id, 'assign'),
+                variant: 'default'
+              },
+              {
+                label: messages.moderation.queue.actions.changePriority,
+                onClick: () => onAction(project.id, 'priority'),
+                variant: 'warning'
+              }
+            ]}
+            position="right"
+          />
         </div>
       </td>
     </tr>

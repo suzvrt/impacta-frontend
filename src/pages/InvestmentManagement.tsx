@@ -7,6 +7,7 @@ import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { Alert } from '../components/ui/Alert';
 import { Input } from '../components/ui/Input';
 import { Select } from '../components/ui/Select';
+import { DropdownMenu } from '../components/common/DropdownMenu';
 import { useAuth } from '../components/auth';
 import { useInvestments } from '../hooks/useInvestments';
 import { api } from '../services/api';
@@ -200,9 +201,7 @@ const InvestmentManagement: React.FC = () => {
     return filteredInvestments.slice(start, start + pageSize);
   }, [filteredInvestments, page, pageSize]);
 
-  // Per-row actions dropdown
-  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
-  const toggleMenu = (id: number) => setOpenMenuId(prev => (prev === id ? null : id));
+  // Per-row actions dropdown - now handled by DropdownMenu component
 
   // Local demo actions (placeholder)
   const markAsDisbursed = async (inv: Investment) => {
@@ -211,14 +210,11 @@ const InvestmentManagement: React.FC = () => {
       setInvestments(prev => prev.map(i => i.id === inv.id ? (updated as any) : i));
     } catch (e) {
       // noop; error surface handled by hook error state elsewhere
-    } finally {
-      setOpenMenuId(null);
     }
   };
 
   const cancelInvestmentLocal = (inv: Investment) => {
     setInvestments(prev => prev.map(i => i.id === inv.id ? { ...i, status: 'cancelled' } as Investment : i));
-    setOpenMenuId(null);
   };
 
   // Reconciliation summary (placeholder)
@@ -538,24 +534,34 @@ const InvestmentManagement: React.FC = () => {
 
                       {/* More actions dropdown */}
                       {isAdmin && (
-                        <div className="relative">
-                          <Button variant="outline" size="small" onClick={() => toggleMenu(investment.id)} aria-expanded={openMenuId === investment.id} aria-haspopup>
-                            Mais Ações
-                          </Button>
-                          {openMenuId === investment.id && (
-                            <div className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-lg z-10" role="menu">
-                              <button className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50" role="menuitem" onClick={() => markAsDisbursed(investment)} disabled={investment.status !== 'approved'}>
-                                Marcar como Desembolsado
-                              </button>
-                              <button className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50" role="menuitem" onClick={() => cancelInvestmentLocal(investment)} disabled={!(investment.status === 'pending' || investment.status === 'approved')}>
-                                Cancelar (local)
-                              </button>
-                              <button className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50" role="menuitem" onClick={() => setOpenMenuId(null)}>
-                                Reenviar Email (em breve)
-                              </button>
-                            </div>
-                          )}
-                        </div>
+                        <DropdownMenu
+                          trigger={
+                            <Button variant="outline" size="small">
+                              Mais Ações
+                            </Button>
+                          }
+                          items={[
+                            {
+                              label: 'Marcar como Desembolsado',
+                              onClick: () => markAsDisbursed(investment),
+                              disabled: investment.status !== 'approved',
+                              variant: 'default'
+                            },
+                            {
+                              label: 'Cancelar (local)',
+                              onClick: () => cancelInvestmentLocal(investment),
+                              disabled: !(investment.status === 'pending' || investment.status === 'approved'),
+                              variant: 'danger'
+                            },
+                            {
+                              label: 'Reenviar Email (em breve)',
+                              onClick: () => {},
+                              disabled: true,
+                              variant: 'default'
+                            }
+                          ]}
+                          position="right"
+                        />
                       )}
                     </div>
                   </Card>

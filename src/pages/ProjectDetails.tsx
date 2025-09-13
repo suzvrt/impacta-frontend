@@ -15,6 +15,7 @@ import { ImpactScoreInfoModal } from '../components/modals/ImpactScoreInfoModal'
 import { SDGBadge } from '../components/sdg/SDGBadge';
 import { SDGShowcase } from '../components/sdg/SDGShowcase';
 import { SDGInfoModal } from '../components/modals/SDGInfoModal';
+import { ImageViewer } from '../components/modals/ImageViewer';
 import { ProjectImagePlaceholder } from '../components/projects/ProjectImagePlaceholder';
 import { VideoCard } from '../components/projects/VideoCard';
 import { DocumentCard } from '../components/projects/DocumentCard';
@@ -58,6 +59,7 @@ export const ProjectDetails = () => {
   const [selectedSDG, setSelectedSDG] = useState<number | null>(null);
   const [showImpactInfo, setShowImpactInfo] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [selectedImage, setSelectedImage] = useState<{ url: string; altText?: string } | null>(null);
   const [reportLoading, setReportLoading] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
   const [reportData, setReportData] = useState<any>(null);
@@ -621,7 +623,20 @@ export const ProjectDetails = () => {
             {project.images
               .filter(image => !image.isPrimary) // Don't show primary image again
               .map((image, index) => (
-                <div key={image.id} className="aspect-video bg-gray-100 rounded-lg overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow">
+                <div 
+                  key={image.id} 
+                  className="aspect-video bg-gray-100 rounded-lg overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow"
+                  onClick={() => setSelectedImage({ url: image.url, altText: image.altText })}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Visualizar imagem ${index + 1}`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedImage({ url: image.url, altText: image.altText });
+                    }
+                  }}
+                >
                   <img
                     src={image.url}
                     alt={image.altText || `Imagem do projeto ${index + 1}`}
@@ -1272,6 +1287,14 @@ export const ProjectDetails = () => {
           }}
         />
       )}
+
+      {/* Image Viewer Modal */}
+      <ImageViewer
+        isOpen={selectedImage !== null}
+        imageUrl={selectedImage?.url || ''}
+        altText={selectedImage?.altText}
+        onClose={() => setSelectedImage(null)}
+      />
     </PageLayout>
   );
 }; 
