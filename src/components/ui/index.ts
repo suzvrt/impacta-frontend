@@ -17,4 +17,6 @@ export { SkeletonCard } from './SkeletonCard';
 export { ProgressBar } from './ProgressBar';
 export { CircularProgress } from './CircularProgress';
 export { StepProgress, type Step } from './StepProgress';
-export { Textarea } from './Textarea'; 
+export { Textarea } from './Textarea';
+export { ValidatedInput } from './ValidatedInput';
+export { ValidatedSelect } from './ValidatedSelect'; 

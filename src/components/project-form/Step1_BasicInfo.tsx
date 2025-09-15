@@ -1,14 +1,10 @@
-import { memo, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Input } from '../ui/Input';
-import { Textarea } from '../ui/Textarea';
-import { Select } from '../ui/Select';
+import { memo, useCallback, useEffect } from 'react';
+import { Button } from '../ui/Button';
+import { ValidatedInput, ValidatedSelect } from '../ui';
 import { designSystem } from '../../styles/components';
 import { messages } from '../../i18n/messages';
 import { useProjectFormStore } from '../../stores/project-form-store';
-import { basicInfoSchema, type BasicInfoData } from '../../lib/validators/project-schema';
-import { Controller } from 'react-hook-form';
+import { useFormValidation } from '../../hooks/useFormValidation';
 
 // Constants for impact areas and Brazilian states
 const IMPACT_AREAS = [
@@ -23,11 +19,33 @@ const IMPACT_AREAS = [
 ];
 
 const BRAZILIAN_STATES = [
-  'Acre', 'Alagoas', 'Amapá', 'Amazonas', 'Bahia', 'Ceará', 'Distrito Federal',
-  'Espírito Santo', 'Goiás', 'Maranhão', 'Mato Grosso', 'Mato Grosso do Sul',
-  'Minas Gerais', 'Pará', 'Paraíba', 'Paraná', 'Pernambuco', 'Piauí',
-  'Rio de Janeiro', 'Rio Grande do Norte', 'Rio Grande do Sul', 'Rondônia',
-  'Roraima', 'Santa Catarina', 'São Paulo', 'Sergipe', 'Tocantins'
+  { value: 'Acre', label: 'Acre' },
+  { value: 'Alagoas', label: 'Alagoas' },
+  { value: 'Amapá', label: 'Amapá' },
+  { value: 'Amazonas', label: 'Amazonas' },
+  { value: 'Bahia', label: 'Bahia' },
+  { value: 'Ceará', label: 'Ceará' },
+  { value: 'Distrito Federal', label: 'Distrito Federal' },
+  { value: 'Espírito Santo', label: 'Espírito Santo' },
+  { value: 'Goiás', label: 'Goiás' },
+  { value: 'Maranhão', label: 'Maranhão' },
+  { value: 'Mato Grosso', label: 'Mato Grosso' },
+  { value: 'Mato Grosso do Sul', label: 'Mato Grosso do Sul' },
+  { value: 'Minas Gerais', label: 'Minas Gerais' },
+  { value: 'Pará', label: 'Pará' },
+  { value: 'Paraíba', label: 'Paraíba' },
+  { value: 'Paraná', label: 'Paraná' },
+  { value: 'Pernambuco', label: 'Pernambuco' },
+  { value: 'Piauí', label: 'Piauí' },
+  { value: 'Rio de Janeiro', label: 'Rio de Janeiro' },
+  { value: 'Rio Grande do Norte', label: 'Rio Grande do Norte' },
+  { value: 'Rio Grande do Sul', label: 'Rio Grande do Sul' },
+  { value: 'Rondônia', label: 'Rondônia' },
+  { value: 'Roraima', label: 'Roraima' },
+  { value: 'Santa Catarina', label: 'Santa Catarina' },
+  { value: 'São Paulo', label: 'São Paulo' },
+  { value: 'Sergipe', label: 'Sergipe' },
+  { value: 'Tocantins', label: 'Tocantins' }
 ];
 
 interface Step1BasicInfoProps {
@@ -38,212 +56,179 @@ const Step1_BasicInfo = memo(({ onNext }: Step1BasicInfoProps) => {
   // Zustand store
   const { 
     formData, 
-    setFormData, 
-    setErrors
+    updateFormField
   } = useProjectFormStore();
 
-  // React Hook Form with Zod validation
+  // Form validation hook
   const {
-    register,
-    handleSubmit,
-    formState: { errors: formErrors, isValid },
-    watch,
-    reset,
-    control
-  } = useForm<BasicInfoData>({
-    resolver: zodResolver(basicInfoSchema),
-    mode: 'onBlur',
-    defaultValues: {
-      project_name: formData.project_name || '',
-      executive_summary: formData.executive_summary || '',
-      primary_impact_area: formData.primary_impact_area || '',
-      project_city: formData.project_city || '',
-      project_state: formData.project_state || '',
-      project_country: formData.project_country || 'Brasil'
-    }
+    isValid,
+    getFieldError,
+    handleFieldBlur,
+    markFieldAsTouched
+  } = useFormValidation({ 
+    step: 1, 
+    validateOnChange: false, 
+    validateOnBlur: true 
   });
 
-  // Watch form values to sync with store
-  const watchedValues = watch();
+  // Handle field changes
+  const handleInputChange = useCallback((fieldName: string, value: any) => {
+    updateFormField(fieldName as keyof typeof formData, value);
+    // Mark as touched but don't validate yet
+    markFieldAsTouched(fieldName);
+  }, [updateFormField, markFieldAsTouched]);
 
-  // Reset form when project data is loaded (for edit mode)
-  useEffect(() => {
-    // Only reset if we have actual project data (not empty strings)
-    const hasProjectData = formData.project_name && formData.project_name.trim() !== '';
-    
-    if (hasProjectData) {
-      reset({
-        project_name: formData.project_name,
-        executive_summary: formData.executive_summary,
-        primary_impact_area: formData.primary_impact_area,
-        project_city: formData.project_city,
-        project_state: formData.project_state,
-        project_country: formData.project_country
-      });
+  const handleInputBlur = useCallback((fieldName: string, value: any) => {
+    handleFieldBlur(fieldName, value);
+  }, [handleFieldBlur]);
+
+  // Handle form submission
+  const handleSubmit = useCallback(() => {
+    if (isValid) {
+      onNext();
     }
-  }, [formData.project_name, formData.executive_summary, formData.primary_impact_area, formData.project_city, formData.project_state, formData.project_country, reset]);
+  }, [isValid, onNext]);
 
-  // Convert React Hook Form errors to store format
+  // Mark all fields as touched on mount if they have values
   useEffect(() => {
-    const errorMessages: Record<string, string> = {};
-    Object.keys(formErrors).forEach(key => {
-      const error = formErrors[key as keyof BasicInfoData];
-      if (error) {
-        errorMessages[key] = error.message || 'Campo inválido';
+    const fieldsToTouch = [
+      'project_name',
+      'executive_summary',
+      'primary_impact_area',
+      'project_city',
+      'project_state',
+      'project_country'
+    ];
+
+    fieldsToTouch.forEach(field => {
+      if (formData[field as keyof typeof formData]) {
+        markFieldAsTouched(field);
       }
     });
-    setErrors(errorMessages);
-  }, [formErrors, setErrors]);
-
-  const onSubmit = (data: BasicInfoData) => {
-    // Save to store
-    setFormData(data);
-    
-    // Clear errors
-    setErrors({});
-    
-    // Proceed to next step
-    onNext();
-  };
+  }, [formData, markFieldAsTouched]);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <div className="space-y-6">
       <h3 className={`${designSystem.heading.h3} text-center mb-6`}>
         Informações Básicas do Projeto
       </h3>
       
-      <div>
-        <label className="block text-sm font-medium text-primary-900 mb-2">
-          Nome do Projeto *
-        </label>
-        <Input
-          {...register('project_name')}
-          placeholder={messages.forms.placeholders.projectName}
-          error={!!formErrors.project_name}
-        />
-        {formErrors.project_name && (
-          <p className="mt-1 text-sm text-red-600">
-            {formErrors.project_name.message}
-          </p>
-        )}
-      </div>
+      {/* Project Name */}
+      <ValidatedInput
+        label="Nome do Projeto"
+        name="project_name"
+        value={formData.project_name}
+        placeholder={messages.forms.placeholders.projectName}
+        required
+        error={getFieldError('project_name')}
+        helperText="Escolha um nome claro e descritivo para seu projeto"
+        showCharCount
+        maxLength={255}
+        onChange={(e) => handleInputChange('project_name', e.target.value)}
+        onBlur={(e) => handleInputBlur('project_name', e.target.value)}
+      />
 
-      <div>
-        <label className="block text-sm font-medium text-primary-900 mb-2">
-          Resumo Executivo * (máx. 500 caracteres)
-        </label>
-        <Textarea
-          {...register('executive_summary')}
-          placeholder={messages.forms.placeholders.executiveSummary}
-          rows={3}
-          maxLength={500}
-          error={!!formErrors.executive_summary}
-        />
-        <div className="flex justify-between items-center mt-1">
-          {formErrors.executive_summary && (
-            <p className="text-sm text-red-600">
-              {formErrors.executive_summary.message}
-            </p>
-          )}
-          <p className="text-sm text-secondary-500 ml-auto">
-            {watchedValues.executive_summary?.length || 0}/500 caracteres
-          </p>
-        </div>
-      </div>
+      {/* Executive Summary */}
+      <ValidatedInput
+        label="Resumo Executivo"
+        type="textarea"
+        name="executive_summary"
+        value={formData.executive_summary}
+        placeholder={messages.forms.placeholders.executiveSummary}
+        rows={3}
+        required
+        maxLength={500}
+        error={getFieldError('executive_summary')}
+        helperText="Descreva de forma concisa o que é o projeto, qual problema resolve e como"
+        showCharCount
+        onChange={(e) => handleInputChange('executive_summary', e.target.value)}
+        onBlur={(e) => handleInputBlur('executive_summary', e.target.value)}
+      />
 
-      <div>
-        <label className="block text-sm font-medium text-primary-900 mb-2">
-          Área de Impacto Principal *
-        </label>
-        <Controller
-          control={control}
-          name="primary_impact_area"
-          render={({ field }) => (
-            <Select
-              options={IMPACT_AREAS}
-              value={field.value || ''}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              name={field.name}
-              ref={field.ref}
-              placeholder={messages.forms.placeholders.impactArea}
-              error={!!formErrors.primary_impact_area}
-            />
-          )}
-        />
-        {formErrors.primary_impact_area && (
-          <p className="mt-1 text-sm text-red-600">
-            {formErrors.primary_impact_area.message}
-          </p>
-        )}
-      </div>
+      {/* Primary Impact Area */}
+      <ValidatedSelect
+        label="Área de Impacto Principal"
+        name="primary_impact_area"
+        value={formData.primary_impact_area}
+        options={IMPACT_AREAS}
+        placeholder={messages.forms.placeholders.impactArea}
+        required
+        error={getFieldError('primary_impact_area')}
+        helperText="Selecione a área principal onde seu projeto terá impacto"
+        onChange={(e) => handleInputChange('primary_impact_area', e.target.value)}
+        onBlur={(e) => handleInputBlur('primary_impact_area', e.target.value)}
+      />
 
+      {/* Location */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            Cidade *
-          </label>
-          <Input
-            {...register('project_city')}
-            placeholder={messages.forms.placeholders.city}
-            error={!!formErrors.project_city}
-          />
-          {formErrors.project_city && (
-            <p className="mt-1 text-sm text-red-600">
-              {formErrors.project_city.message}
-            </p>
-          )}
-        </div>
+        <ValidatedInput
+          label="Cidade"
+          name="project_city"
+          value={formData.project_city}
+          placeholder={messages.forms.placeholders.city}
+          required
+          maxLength={100}
+          error={getFieldError('project_city')}
+          helperText="Cidade onde o projeto será executado"
+          onChange={(e) => handleInputChange('project_city', e.target.value)}
+          onBlur={(e) => handleInputBlur('project_city', e.target.value)}
+        />
         
-        <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            Estado *
-          </label>
-          <Controller
-            control={control}
-            name="project_state"
-            render={({ field }) => (
-              <Select
-                options={BRAZILIAN_STATES.map(state => ({ value: state, label: state }))}
-                value={field.value || ''}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                name={field.name}
-                ref={field.ref}
-                placeholder={messages.forms.placeholders.state}
-                error={!!formErrors.project_state}
-              />
-            )}
-          />
-        </div>
+        <ValidatedSelect
+          label="Estado"
+          name="project_state"
+          value={formData.project_state}
+          options={BRAZILIAN_STATES}
+          placeholder={messages.forms.placeholders.state}
+          required
+          error={getFieldError('project_state')}
+          helperText="Estado onde o projeto será executado"
+          onChange={(e) => handleInputChange('project_state', e.target.value)}
+          onBlur={(e) => handleInputBlur('project_state', e.target.value)}
+        />
         
-        <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            País *
-          </label>
-          <Input
-            {...register('project_country')}
-            readOnly
-            className="bg-gray-50"
-          />
-        </div>
+        <ValidatedInput
+          label="País"
+          name="project_country"
+          value={formData.project_country || 'Brasil'}
+          readOnly
+          className="bg-gray-50"
+          helperText="País onde o projeto será executado"
+        />
       </div>
 
+      {/* Navigation Button */}
       <div className="flex justify-end pt-6">
-        <button
-          type="submit"
+        <Button
+          type="button"
+          onClick={handleSubmit}
           disabled={!isValid}
-          className={`${designSystem.button.primary} ${
-            !isValid ? 'opacity-50 cursor-not-allowed' : ''
-          }`}
+          className={!isValid ? 'opacity-50 cursor-not-allowed' : ''}
         >
           Próximo
-        </button>
+        </Button>
       </div>
-    </form>
+
+      {/* Validation Summary */}
+      {!isValid && (
+        <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+          <div className="flex items-start">
+            <svg className="w-5 h-5 text-red-400 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <p className="text-sm text-red-800 font-medium">Correções necessárias:</p>
+              <p className="text-sm text-red-700 mt-1">
+                Preencha todos os campos obrigatórios e corrija os erros destacados para continuar.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 });
 
 Step1_BasicInfo.displayName = 'Step1_BasicInfo';
 
-export default Step1_BasicInfo; 
+export default Step1_BasicInfo;

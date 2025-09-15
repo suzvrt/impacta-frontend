@@ -59,34 +59,74 @@ export const sdgSchema = z.object({
 // Step 4: Target Audience Schema
 export const targetAudienceSchema = z.object({
   target_audience_profile: z.string()
+    .min(1, 'O perfil do público-alvo é obrigatório')
     .min(30, 'O perfil do público-alvo deve ter pelo menos 30 caracteres')
+    .max(1000, 'O perfil do público-alvo deve ter no máximo 1000 caracteres')
     .refine((val) => val.trim().length > 0, 'O perfil do público-alvo é obrigatório'),
   
-  estimated_beneficiaries: z.number().positive('O número de beneficiários deve ser um número positivo válido'),
+  estimated_beneficiaries: z.number()
+    .min(1, 'O número de beneficiários deve ser pelo menos 1')
+    .max(10000000, 'O número de beneficiários não pode ser superior a 10 milhões')
+    .refine((val) => Number.isInteger(val), 'O número de beneficiários deve ser um número inteiro'),
   
   start_date: z.string()
-    .refine((val) => val.trim().length > 0, 'A data de início é obrigatória')
-    .refine((val) => !isNaN(Date.parse(val)), 'Data de início deve ser válida'),
+    .min(1, 'A data de início é obrigatória')
+    .refine((val) => {
+      if (!val.trim()) return false;
+      const date = new Date(val);
+      return !isNaN(date.getTime()) && date >= new Date();
+    }, 'A data de início deve ser uma data válida no futuro ou hoje'),
   
   end_date: z.string()
-    .refine((val) => val.trim().length > 0, 'A data de término é obrigatória')
-    .refine((val) => !isNaN(Date.parse(val)), 'Data de término deve ser válida'),
+    .min(1, 'A data de término é obrigatória')
+    .refine((val) => {
+      if (!val.trim()) return false;
+      const date = new Date(val);
+      return !isNaN(date.getTime()) && date >= new Date();
+    }, 'A data de término deve ser uma data válida no futuro ou hoje'),
   
-  duration_months: z.number().optional(),
+  duration_months: z.number()
+    .min(1, 'A duração deve ser pelo menos 1 mês')
+    .max(120, 'A duração não pode ser superior a 10 anos')
+    .optional(),
   
-  timeline_description: z.string().optional(),
+  timeline_description: z.string()
+    .max(500, 'A descrição do cronograma deve ter no máximo 500 caracteres')
+    .optional(),
   
   success_indicators: z.array(z.string())
     .min(1, 'Pelo menos um indicador de sucesso é obrigatório')
+    .max(10, 'Máximo de 10 indicadores de sucesso permitidos')
     .refine((indicators) => indicators.filter(ind => ind.trim().length > 0).length > 0, 
       'Pelo menos um indicador de sucesso válido é obrigatório')
+    .refine((indicators) => indicators.every(ind => ind.trim().length >= 10), 
+      'Cada indicador deve ter pelo menos 10 caracteres')
 }).refine((data) => {
+  if (!data.start_date || !data.end_date) return true;
+  
   const startDate = new Date(data.start_date);
   const endDate = new Date(data.end_date);
+  
+  if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) return true;
+  
   return endDate > startDate;
 }, {
   message: 'A data de término deve ser posterior à data de início',
   path: ['end_date']
+}).refine((data) => {
+  if (!data.start_date || !data.end_date) return true;
+  
+  const startDate = new Date(data.start_date);
+  const endDate = new Date(data.end_date);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  
+  if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) return true;
+  
+  return startDate >= today;
+}, {
+  message: 'A data de início não pode ser anterior a hoje',
+  path: ['start_date']
 });
 
 // Step 5: Budget Schema

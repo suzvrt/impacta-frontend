@@ -1,10 +1,8 @@
-import { memo, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { memo, useCallback, useEffect } from 'react';
 import { Button } from '../ui/Button';
 import { designSystem } from '../../styles/components';
 import { useProjectFormStore } from '../../stores/project-form-store';
-import { sdgSchema, type SDGData } from '../../lib/validators/project-schema';
+import { useFormValidation } from '../../hooks/useFormValidation';
 
 // SDG options
 const SDG_OPTIONS = [
@@ -36,71 +34,51 @@ const Step3_SDGSelection = memo(({ onNext, onBack }: Step3SDGSelectionProps) => 
   // Zustand store
   const { 
     formData, 
-    setFormData, 
-    setErrors 
+    updateFormField
   } = useProjectFormStore();
 
-  // React Hook Form with Zod validation
+  // Form validation hook
   const {
-    handleSubmit,
-    formState: { errors: formErrors, isValid },
-    setValue,
-    getValues,
-    watch,
-    reset
-  } = useForm<SDGData>({
-    resolver: zodResolver(sdgSchema),
-    mode: 'onBlur',
-    defaultValues: {
-      sdgs: formData.sdgs || []
-    }
+    isValid,
+    getFieldError,
+    markFieldAsTouched
+  } = useFormValidation({ 
+    step: 3, 
+    validateOnChange: false, 
+    validateOnBlur: true 
   });
 
-  useEffect(() => {
-    const hasProjectData = formData.sdgs && formData.sdgs.length > 0;
-    if (hasProjectData) {
-      reset({
-        sdgs: formData.sdgs
-      });
-    }
-  }, [formData.sdgs, reset]);
-
-  // Convert React Hook Form errors to store format
-  useEffect(() => {
-    const errorMessages: Record<string, string> = {};
-    Object.keys(formErrors).forEach(key => {
-      const error = formErrors[key as keyof SDGData];
-      if (error) {
-        errorMessages[key] = error.message || 'Campo inválido';
-      }
-    });
-    setErrors(errorMessages);
-  }, [formErrors, setErrors]);
-
-  const handleSDGToggle = (sdgValue: string) => {
-    const currentSDGs = getValues('sdgs') || [];
+  // Handle SDG toggle
+  const handleSDGToggle = useCallback((sdgValue: string) => {
+    const currentSDGs = formData.sdgs || [];
     const newSDGs = currentSDGs.includes(sdgValue)
       ? currentSDGs.filter(s => s !== sdgValue)
       : [...currentSDGs, sdgValue];
     
-    setValue('sdgs', newSDGs, { shouldValidate: true });
-  };
+    updateFormField('sdgs', newSDGs);
+    // Mark as touched when user interacts with SDGs
+    markFieldAsTouched('sdgs');
+  }, [formData.sdgs, updateFormField, markFieldAsTouched]);
 
-  const onSubmit = (data: SDGData) => {
-    // Save to store
-    setFormData(data);
-    
-    // Clear errors
-    setErrors({});
-    
-    // Proceed to next step
-    onNext();
-  };
+  // Handle form submission
+  const handleSubmit = useCallback(() => {
+    if (isValid) {
+      onNext();
+    }
+  }, [isValid, onNext]);
 
-  const currentSDGs = watch('sdgs') || [];
+  // Mark SDGs as touched on mount if they have values
+  useEffect(() => {
+    if (formData.sdgs && formData.sdgs.length > 0) {
+      markFieldAsTouched('sdgs');
+    }
+  }, [formData.sdgs, markFieldAsTouched]);
+
+  const currentSDGs = formData.sdgs || [];
+  const sdgError = getFieldError('sdgs');
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <div className="space-y-6">
       <h3 className={`${designSystem.heading.h3} text-center mb-6`}>
         Objetivos de Desenvolvimento Sustentável (ODS)
       </h3>
@@ -116,11 +94,11 @@ const Step3_SDGSelection = memo(({ onNext, onBack }: Step3SDGSelectionProps) => 
             return (
               <div
                 key={sdg.value}
-                className={`p-3 border rounded-lg cursor-pointer transition-colors ${
+                className={`p-3 border rounded-lg cursor-pointer transition-all duration-200 ${
                   isSelected
-                    ? 'border-primary-500 bg-primary-50'
-                    : 'border-gray-200 hover:border-gray-300'
-                }`}
+                    ? 'border-divino-500 bg-divino-50 shadow-sm'
+                    : 'border-gray-200 hover:border-gray-300 hover:shadow-sm'
+                } ${designSystem.microInteractions.buttonHover} ${designSystem.touchOptimization.touchMinimum}`}
                 onClick={() => handleSDGToggle(sdg.value)}
               >
                 <div className="flex items-center">
@@ -128,26 +106,51 @@ const Step3_SDGSelection = memo(({ onNext, onBack }: Step3SDGSelectionProps) => 
                     type="checkbox"
                     checked={isSelected}
                     onChange={() => handleSDGToggle(sdg.value)}
-                    className="mr-3"
+                    className="mr-3 w-4 h-4 text-divino-500 rounded focus:ring-divino-500"
                   />
-                  <span className="text-sm">{sdg.label}</span>
+                  <span className="text-sm text-gray-700">{sdg.label}</span>
                 </div>
               </div>
             );
           })}
         </div>
         
-        {formErrors.sdgs && (
-          <p className="mt-2 text-sm text-red-600">
-            {formErrors.sdgs.message}
-          </p>
-        )}
+        {/* Error Message and Counter */}
+        <div className="mt-4 flex justify-between items-start">
+          {/* Left side - Error Message */}
+          <div className="flex-1">
+            {sdgError && (
+              <p className="text-sm text-red-600 flex items-center">
+                <svg 
+                  className="w-4 h-4 mr-1 flex-shrink-0" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round" 
+                    strokeWidth={2} 
+                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" 
+                  />
+                </svg>
+                {sdgError}
+              </p>
+            )}
+          </div>
+          
+          {/* Right side - Counter */}
+          <div className="text-sm text-gray-500 ml-4 flex-shrink-0">
+            Selecionados: {currentSDGs.length}/5
+          </div>
+        </div>
         
-        <p className="mt-2 text-sm text-gray-500">
-          Selecionados: {currentSDGs.length}/5
+        <p className="text-xs text-gray-500 mt-2">
+          Selecione pelo menos 1 ODS e no máximo 5 para manter o foco do projeto.
         </p>
       </div>
 
+      {/* Navigation Buttons */}
       <div className="flex justify-between pt-6">
         <Button
           type="button"
@@ -158,17 +161,35 @@ const Step3_SDGSelection = memo(({ onNext, onBack }: Step3SDGSelectionProps) => 
         </Button>
         
         <Button
-          type="submit"
+          type="button"
+          onClick={handleSubmit}
           disabled={!isValid}
           className={!isValid ? 'opacity-50 cursor-not-allowed' : ''}
         >
           Próximo
         </Button>
       </div>
-    </form>
+
+      {/* Validation Summary */}
+      {!isValid && (
+        <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+          <div className="flex items-start">
+            <svg className="w-5 h-5 text-red-400 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <p className="text-sm text-red-800 font-medium">Correções necessárias:</p>
+              <p className="text-sm text-red-700 mt-1">
+                Selecione pelo menos 1 ODS relevante para seu projeto para continuar.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 });
 
 Step3_SDGSelection.displayName = 'Step3_SDGSelection';
 
-export default Step3_SDGSelection; 
+export default Step3_SDGSelection;
