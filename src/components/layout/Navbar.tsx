@@ -306,7 +306,7 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
                   </Link>
                   <div className={`h-4 w-px ${dividerColor}`} />
                   <Link
-                    to="/register/beneficiary"
+                    to="/register"
                     className="px-5 py-2.5 bg-navy text-white rounded-xl font-medium hover:bg-navy-dark hover:shadow-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-navy/50 focus:ring-offset-2"
                   >
                     Cadastrar Organização
@@ -509,7 +509,7 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
                 </Link>
                 <div className="h-px bg-gray-100 my-6" />
                 <Link
-                  to="/register/beneficiary"
+                  to="/register"
                   className={`block w-full text-center ${designSystem.touchOptimization.buttonTouchLarge} bg-navy text-white rounded-xl font-medium hover:bg-navy-dark hover:shadow-lg transition-all duration-200 ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick} ${designSystem.microInteractions.buttonGlow} ${designSystem.microInteractions.focusVisible} mb-4`}
                   onClick={() => setIsMenuOpen(false)}
                 >

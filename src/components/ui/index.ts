@@ -20,3 +20,4 @@ export { StepProgress, type Step } from './StepProgress';
 export { Textarea } from './Textarea';
 export { ValidatedInput } from './ValidatedInput';
 export { ValidatedSelect } from './ValidatedSelect'; 
+export { ValidatedChoiceGroup } from './ValidatedChoiceGroup';

@@ -1,9 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
-import { Input } from '../ui/Input';
-import { Select } from '../ui/Select';
-import { Textarea } from '../ui/Textarea';
+import { ValidatedInput, ValidatedSelect } from '../ui';
 import { Alert } from '../ui/Alert';
 import { PageLoader } from '../common/PageLoader';
 import { messages } from '../../i18n/messages';
@@ -117,6 +115,14 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
     responsiblePhone: ''
   });
   const [errors, setErrors] = useState<FormErrors>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const initialTouchedSteps: Record<Step, boolean> = useMemo(() => ({
+    companyInfo: false,
+    institutionalDetails: false,
+    investmentPreferences: false,
+    accountDetails: false,
+  }), []);
+  const [touchedSteps, setTouchedSteps] = useState<Record<Step, boolean>>(initialTouchedSteps);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -154,144 +160,142 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
     }
     
     setFormData(prev => ({ ...prev, [field]: value }));
-    
-    // Clear error when user starts typing
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }));
+    // Mark field as touched
+    if (!touched[String(field)]) {
+      setTouched(prev => ({ ...prev, [String(field)]: true }));
     }
   };
 
-  const validateStep = (step: Step): boolean => {
-    const newErrors: FormErrors = {};
+  const setStepTouched = useCallback((step: Step) => {
+    setTouchedSteps(prev => ({ ...prev, [step]: true }));
+  }, []);
 
-    switch (step) {
-      case 'companyInfo':
-        if (!validateRequired(formData.name)) {
-          newErrors.name = messages.auth.registerInvestor.validation.nameRequired;
-        } else if (!validateMinLength(formData.name, 3)) {
-          newErrors.name = messages.auth.registerInvestor.validation.nameMinLength;
-        }
-
-        if (!validateRequired(formData.cnpj)) {
-          newErrors.cnpj = messages.auth.registerInvestor.validation.cnpjRequired;
-        } else if (!validateCNPJ(formData.cnpj)) {
-          newErrors.cnpj = messages.auth.registerInvestor.validation.cnpjInvalid;
-        }
-
-        if (!validateRequired(formData.description)) {
-          newErrors.description = messages.auth.registerInvestor.validation.descriptionRequired;
-        } else if (!validateMinLength(formData.description, 50)) {
-          newErrors.description = messages.auth.registerInvestor.validation.descriptionMinLength;
-        }
-
-        if (!validateRequired(formData.foundedAt)) {
-          newErrors.foundedAt = messages.auth.registerInvestor.validation.foundedAtRequired;
-        }
-
-        if (formData.website && !validateWebsite(formData.website)) {
-          newErrors.website = messages.auth.registerInvestor.validation.websiteInvalid;
-        }
-        break;
-
-      case 'institutionalDetails':
-        if (!validateRequired(formData.legalStructure)) {
-          newErrors.legalStructure = messages.auth.registerInvestor.validation.legalStructureRequired;
-        }
-
-        if (!validateRequired(formData.sector)) {
-          newErrors.sector = messages.auth.registerInvestor.validation.sectorRequired;
-        }
-
-        if (!validateRequired(formData.phone)) {
-          newErrors.phone = messages.auth.registerInvestor.validation.phoneRequired;
-        } else if (!validatePhone(formData.phone)) {
-          newErrors.phone = messages.auth.registerInvestor.validation.phoneInvalid;
-        }
-
-        if (!validateRequired(formData.companyEmail)) {
-          newErrors.companyEmail = messages.auth.registerInvestor.validation.companyEmailRequired;
-        } else if (!validateEmail(formData.companyEmail)) {
-          newErrors.companyEmail = messages.auth.registerInvestor.validation.companyEmailInvalid;
-        }
-
-        if (!validateRequired(formData.zipCode)) {
-          newErrors.zipCode = messages.auth.registerInvestor.validation.zipCodeRequired;
-        } else if (!validateZipCode(formData.zipCode)) {
-          newErrors.zipCode = messages.auth.registerInvestor.validation.zipCodeInvalid;
-        }
-
-        if (!validateRequired(formData.streetAddress)) {
-          newErrors.streetAddress = messages.auth.registerInvestor.validation.streetAddressRequired;
-        }
-
-        if (!validateRequired(formData.city)) {
-          newErrors.city = messages.auth.registerInvestor.validation.cityRequired;
-        }
-
-        if (!validateRequired(formData.state)) {
-          newErrors.state = messages.auth.registerInvestor.validation.stateRequired;
-        } else if (formData.state.length !== 2) {
-          newErrors.state = messages.auth.registerInvestor.validation.stateInvalid;
-        }
-        break;
-
-      case 'investmentPreferences':
-        if (formData.preferredSdgs.length === 0) {
-          newErrors.preferredSdgs = messages.auth.registerInvestor.validation.preferredSdgsRequired;
-        }
-
+  // Field-level error message (Português), only logic; display is handled by Validated* components
+  const getFieldError = useCallback((field: keyof FormData): string => {
+    switch (field) {
+      case 'name':
+        if (!validateRequired(formData.name)) return messages.auth.registerInvestor.validation.nameRequired;
+        if (!validateMinLength(formData.name, 3)) return messages.auth.registerInvestor.validation.nameMinLength;
+        return '';
+      case 'cnpj':
+        if (!validateRequired(formData.cnpj)) return messages.auth.registerInvestor.validation.cnpjRequired;
+        if (!validateCNPJ(formData.cnpj)) return messages.auth.registerInvestor.validation.cnpjInvalid;
+        return '';
+      case 'description':
+        if (!validateRequired(formData.description)) return messages.auth.registerInvestor.validation.descriptionRequired;
+        if (!validateMinLength(formData.description, 50)) return messages.auth.registerInvestor.validation.descriptionMinLength;
+        return '';
+      case 'foundedAt':
+        if (!validateRequired(formData.foundedAt)) return messages.auth.registerInvestor.validation.foundedAtRequired;
+        return '';
+      case 'website':
+        if (formData.website && !validateWebsite(formData.website)) return messages.auth.registerInvestor.validation.websiteInvalid;
+        return '';
+      case 'legalStructure':
+        if (!validateRequired(formData.legalStructure)) return messages.auth.registerInvestor.validation.legalStructureRequired;
+        return '';
+      case 'sector':
+        if (!validateRequired(formData.sector)) return messages.auth.registerInvestor.validation.sectorRequired;
+        return '';
+      case 'phone':
+        if (!validateRequired(formData.phone)) return messages.auth.registerInvestor.validation.phoneRequired;
+        if (!validatePhone(formData.phone)) return messages.auth.registerInvestor.validation.phoneInvalid;
+        return '';
+      case 'companyEmail':
+        if (!validateRequired(formData.companyEmail)) return messages.auth.registerInvestor.validation.companyEmailRequired;
+        if (!validateEmail(formData.companyEmail)) return messages.auth.registerInvestor.validation.companyEmailInvalid;
+        return '';
+      case 'zipCode':
+        if (!validateRequired(formData.zipCode)) return messages.auth.registerInvestor.validation.zipCodeRequired;
+        if (!validateZipCode(formData.zipCode)) return messages.auth.registerInvestor.validation.zipCodeInvalid;
+        return '';
+      case 'streetAddress':
+        if (!validateRequired(formData.streetAddress)) return messages.auth.registerInvestor.validation.streetAddressRequired;
+        return '';
+      case 'city':
+        if (!validateRequired(formData.city)) return messages.auth.registerInvestor.validation.cityRequired;
+        return '';
+      case 'state':
+        if (!validateRequired(formData.state)) return messages.auth.registerInvestor.validation.stateRequired;
+        if (formData.state.length !== 2) return messages.auth.registerInvestor.validation.stateInvalid;
+        return '';
+      case 'preferredSdgs':
+        if (formData.preferredSdgs.length === 0) return messages.auth.registerInvestor.validation.preferredSdgsRequired;
+        return '';
+      case 'maximumDonationAmount': {
         if (formData.minimumDonationAmount && formData.maximumDonationAmount) {
           const min = parseFloat(formData.minimumDonationAmount.replace(/[^\d.,]/g, '').replace(',', '.'));
           const max = parseFloat(formData.maximumDonationAmount.replace(/[^\d.,]/g, '').replace(',', '.'));
-          if (max < min) {
-            newErrors.maximumDonationAmount = messages.auth.registerInvestor.validation.maxLessThanMin;
-          }
+          if (!isNaN(min) && !isNaN(max) && max < min) return messages.auth.registerInvestor.validation.maxLessThanMin;
         }
+        return '';
+      }
+      case 'responsibleName':
+        if (!validateRequired(formData.responsibleName)) return messages.auth.registerInvestor.validation.responsibleNameRequired;
+        if (!validateMinLength(formData.responsibleName, 3)) return messages.auth.registerInvestor.validation.responsibleNameMinLength;
+        return '';
+      case 'email':
+        if (!validateRequired(formData.email)) return messages.auth.registerInvestor.validation.emailRequired;
+        if (!validateEmail(formData.email)) return messages.auth.registerInvestor.validation.emailInvalid;
+        return '';
+      case 'password': {
+        if (!validateRequired(formData.password)) return messages.auth.registerInvestor.validation.passwordRequired;
+        const pw = validatePassword(formData.password);
+        if (!pw.isValid) return messages.auth.registerInvestor.validation.passwordTooWeak;
+        return '';
+      }
+      case 'confirmPassword':
+        if (!validateRequired(formData.confirmPassword)) return messages.auth.registerInvestor.validation.confirmPasswordRequired;
+        if (formData.password !== formData.confirmPassword) return messages.auth.registerInvestor.validation.passwordMismatch;
+        return '';
+      case 'responsiblePhone':
+        if (formData.responsiblePhone && !validatePhone(formData.responsiblePhone)) return messages.auth.registerInvestor.validation.phoneInvalid;
+        return '';
+      default:
+        return '';
+    }
+  }, [formData]);
+
+  const validateCurrentStepFields = useCallback((step: Step): FormErrors => {
+    const newErrors: FormErrors = {};
+    const add = (f: keyof FormData) => { const e = getFieldError(f); if (e) newErrors[String(f)] = e; };
+    switch (step) {
+      case 'companyInfo':
+        ['name','cnpj','description','foundedAt','website'].forEach(f => add(f as keyof FormData));
         break;
-
+      case 'institutionalDetails':
+        ['legalStructure','sector','phone','companyEmail','zipCode','streetAddress','city','state'].forEach(f => add(f as keyof FormData));
+        break;
+      case 'investmentPreferences':
+        ['preferredSdgs','maximumDonationAmount'].forEach(f => add(f as keyof FormData));
+        break;
       case 'accountDetails':
-        if (!validateRequired(formData.responsibleName)) {
-          newErrors.responsibleName = messages.auth.registerInvestor.validation.responsibleNameRequired;
-        } else if (!validateMinLength(formData.responsibleName, 3)) {
-          newErrors.responsibleName = messages.auth.registerInvestor.validation.responsibleNameMinLength;
-        }
-
-        if (!validateRequired(formData.email)) {
-          newErrors.email = messages.auth.registerInvestor.validation.emailRequired;
-        } else if (!validateEmail(formData.email)) {
-          newErrors.email = messages.auth.registerInvestor.validation.emailInvalid;
-        }
-
-        if (!validateRequired(formData.password)) {
-          newErrors.password = messages.auth.registerInvestor.validation.passwordRequired;
-        } else {
-          const passwordValidation = validatePassword(formData.password);
-          if (!passwordValidation.isValid) {
-            newErrors.password = messages.auth.registerInvestor.validation.passwordTooWeak;
-          }
-        }
-
-        if (!validateRequired(formData.confirmPassword)) {
-          newErrors.confirmPassword = messages.auth.registerInvestor.validation.confirmPasswordRequired;
-        } else if (formData.password !== formData.confirmPassword) {
-          newErrors.confirmPassword = messages.auth.registerInvestor.validation.passwordMismatch;
-        }
-
-        if (formData.responsiblePhone && !validatePhone(formData.responsiblePhone)) {
-          newErrors.responsiblePhone = messages.auth.registerInvestor.validation.phoneInvalid;
-        }
+        ['responsibleName','email','password','confirmPassword','responsiblePhone'].forEach(f => add(f as keyof FormData));
         break;
     }
+    return newErrors;
+  }, [getFieldError]);
 
-    setErrors(newErrors);
+  const handleFieldBlur = (field: keyof FormData) => {
+    setTouched(prev => ({ ...prev, [String(field)]: true }));
+    const err = getFieldError(field);
+    setErrors(prev => ({ ...prev, [String(field)]: err }));
+  };
+
+  const validateStep = (step: Step): boolean => {
+    const newErrors = validateCurrentStepFields(step);
+    setErrors(prev => ({ ...prev, ...newErrors }));
     return Object.keys(newErrors).length === 0;
   };
 
   const handleNext = () => {
+    setStepTouched(currentStep);
     if (validateStep(currentStep)) {
       const nextIndex = currentStepIndex + 1;
       if (nextIndex < STEPS.length) {
-        setCurrentStep(STEPS[nextIndex]);
+        const nextStep = STEPS[nextIndex];
+        setCurrentStep(nextStep);
+        setStepTouched(nextStep);
       }
     }
   };
@@ -299,11 +303,14 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
   const handlePrevious = () => {
     const prevIndex = currentStepIndex - 1;
     if (prevIndex >= 0) {
-      setCurrentStep(STEPS[prevIndex]);
+      const prevStep = STEPS[prevIndex];
+      setCurrentStep(prevStep);
+      setStepTouched(prevStep);
     }
   };
 
   const handleSubmit = async () => {
+    setStepTouched(currentStep);
     if (!validateStep(currentStep)) return;
 
     setIsSubmitting(true);
@@ -376,6 +383,28 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
     }
   };
 
+  const stepStatus = useMemo(() => {
+    const status: Record<Step, 'neutral' | 'valid' | 'invalid' | 'current'> = {
+      companyInfo: 'neutral',
+      institutionalDetails: 'neutral',
+      investmentPreferences: 'neutral',
+      accountDetails: 'neutral'
+    };
+    STEPS.forEach((step) => {
+      if (step === currentStep) {
+        status[step] = 'current';
+        return;
+      }
+      if (!touchedSteps[step]) {
+        status[step] = 'neutral';
+        return;
+      }
+      const errs = validateCurrentStepFields(step);
+      status[step] = Object.keys(errs).length === 0 ? 'valid' : 'invalid';
+    });
+    return status;
+  }, [currentStep, touchedSteps, validateCurrentStepFields]);
+
   const renderStepIndicator = () => (
     <div className="mb-8">
       {/* Current Step Label */}
@@ -390,26 +419,31 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
       
       {/* Step Indicators */}
       <div className="flex items-center justify-center px-4">
-        {STEPS.map((step, index) => (
-          <div key={step} className="flex items-center">
-            <div
-              className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-xs sm:text-sm font-medium transition-all duration-200 ${
-                index <= currentStepIndex
-                  ? 'bg-brand-gradient text-white shadow-brand'
-                  : 'bg-primary-100 text-primary-400'
-              }`}
-            >
-              {index + 1}
+        {STEPS.map((step, index) => {
+          const status = stepStatus[step];
+          const isLast = index === STEPS.length - 1;
+          const baseCircle = 'w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-xs sm:text-sm font-medium transition-all duration-200';
+          const circleClass =
+            status === 'current' ? 'bg-primary-600 text-white shadow-brand' :
+            status === 'valid' ? 'bg-green-500 text-white shadow-brand' :
+            status === 'invalid' ? 'bg-error-500 text-white shadow-brand' :
+            'bg-primary-100 text-primary-400';
+          const connectorClass =
+            status === 'valid' ? 'bg-green-500' :
+            status === 'invalid' ? 'bg-error-500' :
+            index < currentStepIndex ? 'bg-primary-500' : 'bg-primary-200';
+          const label = status === 'valid' ? '✓' : status === 'invalid' ? '!' : (index + 1);
+          return (
+            <div key={step} className="flex items-center" title={messages.auth.registerInvestor.steps[step]}>
+              <div className={`${baseCircle} ${circleClass}`}>
+                {label}
+              </div>
+              {!isLast && (
+                <div className={`w-6 sm:w-12 h-0.5 mx-1 sm:mx-2 transition-all duration-200 ${connectorClass}`} />
+              )}
             </div>
-            {index < STEPS.length - 1 && (
-              <div
-                className={`w-6 sm:w-12 h-0.5 mx-1 sm:mx-2 transition-all duration-200 ${
-                  index < currentStepIndex ? 'bg-primary-500' : 'bg-primary-200'
-                }`}
-              />
-            )}
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
@@ -425,32 +459,28 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.companyInfo.name} *
           </label>
-          <Input
+          <ValidatedInput
             value={formData.name}
             onChange={(e) => handleInputChange('name', e.target.value)}
+            onBlur={() => handleFieldBlur('name')}
             placeholder={messages.auth.registerInvestor.companyInfo.namePlaceholder}
-            error={!!errors.name}
-            aria-describedby={errors.name ? 'name-error' : undefined}
+            label={messages.auth.registerInvestor.companyInfo.name + ' *'}
+            error={touched['name'] ? (errors.name || '') : ''}
           />
-          {errors.name && (
-            <p id="name-error" className="mt-1 text-sm text-error-600">{errors.name}</p>
-          )}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.companyInfo.cnpj} *
           </label>
-          <Input
+          <ValidatedInput
             value={formData.cnpj}
             onChange={(e) => handleInputChange('cnpj', e.target.value)}
+            onBlur={() => handleFieldBlur('cnpj')}
             placeholder={messages.auth.registerInvestor.companyInfo.cnpjPlaceholder}
-            error={!!errors.cnpj}
-            aria-describedby={errors.cnpj ? 'cnpj-error' : undefined}
+            label={messages.auth.registerInvestor.companyInfo.cnpj + ' *'}
+            error={touched['cnpj'] ? (errors.cnpj || '') : ''}
           />
-          {errors.cnpj && (
-            <p id="cnpj-error" className="mt-1 text-sm text-error-600">{errors.cnpj}</p>
-          )}
         </div>
       </div>
 
@@ -458,19 +488,19 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         <label className="block text-sm font-medium text-primary-900 mb-2">
           {messages.auth.registerInvestor.companyInfo.description} *
         </label>
-        <Textarea
+        <ValidatedInput
           value={formData.description}
           onChange={(e) => handleInputChange('description', e.target.value)}
+          onBlur={() => handleFieldBlur('description')}
           placeholder={messages.auth.registerInvestor.companyInfo.descriptionPlaceholder}
-          error={!!errors.description}
+          label={messages.auth.registerInvestor.companyInfo.description + ' *'}
+          error={touched['description'] ? (errors.description || '') : ''}
           rows={4}
           maxLength={1000}
-          aria-describedby={errors.description ? 'description-error' : undefined}
+          minLength={50}
+          type="textarea"
+          showCharCount
         />
-        <p className="mt-1 text-sm text-secondary-500">{formData.description.length}/1000</p>
-        {errors.description && (
-          <p id="description-error" className="mt-1 text-sm text-error-600">{errors.description}</p>
-        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -478,33 +508,29 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.companyInfo.foundedAt} *
           </label>
-          <Input
+          <ValidatedInput
             type="date"
             value={formData.foundedAt}
             onChange={(e) => handleInputChange('foundedAt', e.target.value)}
-            error={!!errors.foundedAt}
-            aria-describedby={errors.foundedAt ? 'founded-error' : undefined}
+            onBlur={() => handleFieldBlur('foundedAt')}
+            label={messages.auth.registerInvestor.companyInfo.foundedAt + ' *'}
+            error={touched['foundedAt'] ? (errors.foundedAt || '') : ''}
           />
-          {errors.foundedAt && (
-            <p id="founded-error" className="mt-1 text-sm text-error-600">{errors.foundedAt}</p>
-          )}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.companyInfo.website}
           </label>
-          <Input
+          <ValidatedInput
             type="url"
             value={formData.website}
             onChange={(e) => handleInputChange('website', e.target.value)}
+            onBlur={() => handleFieldBlur('website')}
             placeholder={messages.auth.registerInvestor.companyInfo.websitePlaceholder}
-            error={!!errors.website}
-            aria-describedby={errors.website ? 'website-error' : undefined}
+            label={messages.auth.registerInvestor.companyInfo.website}
+            error={touched['website'] ? (errors.website || '') : ''}
           />
-          {errors.website && (
-            <p id="website-error" className="mt-1 text-sm text-error-600">{errors.website}</p>
-          )}
         </div>
       </div>
     </div>
@@ -521,31 +547,29 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.institutionalDetails.legalStructure} *
           </label>
-          <Select
+          <ValidatedSelect
             value={formData.legalStructure}
             onChange={(e) => handleInputChange('legalStructure', e.target.value)}
+            onBlur={() => handleFieldBlur('legalStructure')}
             options={legalStructureOptions}
             placeholder={messages.auth.registerInvestor.institutionalDetails.legalStructurePlaceholder}
-            error={!!errors.legalStructure}
+            label={messages.auth.registerInvestor.institutionalDetails.legalStructure + ' *'}
+            error={touched['legalStructure'] ? (errors.legalStructure || '') : ''}
           />
-          {errors.legalStructure && (
-            <p className="mt-1 text-sm text-error-600">{errors.legalStructure}</p>
-          )}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.institutionalDetails.sector} *
           </label>
-          <Input
+          <ValidatedInput
             value={formData.sector}
             onChange={(e) => handleInputChange('sector', e.target.value)}
+            onBlur={() => handleFieldBlur('sector')}
             placeholder={messages.auth.registerInvestor.institutionalDetails.sectorPlaceholder}
-            error={!!errors.sector}
+            label={messages.auth.registerInvestor.institutionalDetails.sector + ' *'}
+            error={touched['sector'] ? (errors.sector || '') : ''}
           />
-          {errors.sector && (
-            <p className="mt-1 text-sm text-error-600">{errors.sector}</p>
-          )}
         </div>
       </div>
 
@@ -554,31 +578,29 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.institutionalDetails.phone} *
           </label>
-          <Input
+          <ValidatedInput
             value={formData.phone}
             onChange={(e) => handleInputChange('phone', e.target.value)}
+            onBlur={() => handleFieldBlur('phone')}
             placeholder={messages.auth.registerInvestor.institutionalDetails.phonePlaceholder}
-            error={!!errors.phone}
+            label={messages.auth.registerInvestor.institutionalDetails.phone + ' *'}
+            error={touched['phone'] ? (errors.phone || '') : ''}
           />
-          {errors.phone && (
-            <p className="mt-1 text-sm text-error-600">{errors.phone}</p>
-          )}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.institutionalDetails.companyEmail} *
           </label>
-          <Input
+          <ValidatedInput
             type="email"
             value={formData.companyEmail}
             onChange={(e) => handleInputChange('companyEmail', e.target.value)}
+            onBlur={() => handleFieldBlur('companyEmail')}
             placeholder={messages.auth.registerInvestor.institutionalDetails.companyEmailPlaceholder}
-            error={!!errors.companyEmail}
+            label={messages.auth.registerInvestor.institutionalDetails.companyEmail + ' *'}
+            error={touched['companyEmail'] ? (errors.companyEmail || '') : ''}
           />
-          {errors.companyEmail && (
-            <p className="mt-1 text-sm text-error-600">{errors.companyEmail}</p>
-          )}
         </div>
       </div>
 
@@ -587,30 +609,28 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.institutionalDetails.zipCode} *
           </label>
-          <Input
+          <ValidatedInput
             value={formData.zipCode}
             onChange={(e) => handleInputChange('zipCode', e.target.value)}
+            onBlur={() => handleFieldBlur('zipCode')}
             placeholder={messages.auth.registerInvestor.institutionalDetails.zipCodePlaceholder}
-            error={!!errors.zipCode}
+            label={messages.auth.registerInvestor.institutionalDetails.zipCode + ' *'}
+            error={touched['zipCode'] ? (errors.zipCode || '') : ''}
           />
-          {errors.zipCode && (
-            <p className="mt-1 text-sm text-error-600">{errors.zipCode}</p>
-          )}
         </div>
 
         <div className="md:col-span-2">
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.institutionalDetails.streetAddress} *
           </label>
-          <Input
+          <ValidatedInput
             value={formData.streetAddress}
             onChange={(e) => handleInputChange('streetAddress', e.target.value)}
+            onBlur={() => handleFieldBlur('streetAddress')}
             placeholder={messages.auth.registerInvestor.institutionalDetails.streetAddressPlaceholder}
-            error={!!errors.streetAddress}
+            label={messages.auth.registerInvestor.institutionalDetails.streetAddress + ' *'}
+            error={touched['streetAddress'] ? (errors.streetAddress || '') : ''}
           />
-          {errors.streetAddress && (
-            <p className="mt-1 text-sm text-error-600">{errors.streetAddress}</p>
-          )}
         </div>
       </div>
 
@@ -619,42 +639,41 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.institutionalDetails.city} *
           </label>
-          <Input
+          <ValidatedInput
             value={formData.city}
             onChange={(e) => handleInputChange('city', e.target.value)}
+            onBlur={() => handleFieldBlur('city')}
             placeholder={messages.auth.registerInvestor.institutionalDetails.cityPlaceholder}
-            error={!!errors.city}
+            label={messages.auth.registerInvestor.institutionalDetails.city + ' *'}
+            error={touched['city'] ? (errors.city || '') : ''}
           />
-          {errors.city && (
-            <p className="mt-1 text-sm text-error-600">{errors.city}</p>
-          )}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.institutionalDetails.state} *
           </label>
-          <Select
+          <ValidatedSelect
             value={formData.state}
             onChange={(e) => handleInputChange('state', e.target.value)}
+            onBlur={() => handleFieldBlur('state')}
             options={brazilianStates.map(state => ({ value: state, label: state }))}
             placeholder={messages.auth.registerInvestor.institutionalDetails.statePlaceholder}
-            error={!!errors.state}
+            label={messages.auth.registerInvestor.institutionalDetails.state + ' *'}
+            error={touched['state'] ? (errors.state || '') : ''}
           />
-          {errors.state && (
-            <p className="mt-1 text-sm text-error-600">{errors.state}</p>
-          )}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.institutionalDetails.country}
           </label>
-          <Input
+          <ValidatedInput
             value={formData.country}
             onChange={(e) => handleInputChange('country', e.target.value)}
             placeholder={messages.auth.registerInvestor.institutionalDetails.countryPlaceholder}
             disabled
+            label={messages.auth.registerInvestor.institutionalDetails.country}
           />
         </div>
       </div>
@@ -672,10 +691,11 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.investmentPreferences.donationAreas}
           </label>
-          <Input
+          <ValidatedInput
             value={formData.donationAreas.join(', ')}
             onChange={(e) => handleInputChange('donationAreas', e.target.value.split(',').map(s => s.trim()).filter(s => s))}
             placeholder="Educação, Saúde, Meio Ambiente..."
+            label={messages.auth.registerInvestor.investmentPreferences.donationAreas}
           />
                       <p className="mt-1 text-sm text-secondary-500">{messages.forms.hints.separateByComma}</p>
         </div>
@@ -684,11 +704,12 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.investmentPreferences.preferredSdgs} *
           </label>
-          <Input
+          <ValidatedInput
             value={formData.preferredSdgs.join(', ')}
             onChange={(e) => handleInputChange('preferredSdgs', e.target.value.split(',').map(s => s.trim()).filter(s => s))}
             placeholder="1, 3, 4, 8..."
-            error={!!errors.preferredSdgs}
+            label={messages.auth.registerInvestor.investmentPreferences.preferredSdgs + ' *'}
+            error={touched['preferredSdgs'] ? (errors.preferredSdgs || '') : ''}
           />
                       <p className="mt-1 text-sm text-secondary-500">{messages.forms.hints.sdgNumbers}</p>
           {errors.preferredSdgs && (
@@ -702,10 +723,11 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.investmentPreferences.preferredRegions}
           </label>
-          <Input
+          <ValidatedInput
             value={formData.preferredRegions.join(', ')}
             onChange={(e) => handleInputChange('preferredRegions', e.target.value.split(',').map(s => s.trim()).filter(s => s))}
             placeholder="Norte, Nordeste, Sudeste..."
+            label={messages.auth.registerInvestor.investmentPreferences.preferredRegions}
           />
                       <p className="mt-1 text-sm text-secondary-500">{messages.forms.hints.separateRegions}</p>
         </div>
@@ -714,10 +736,11 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.investmentPreferences.preferredStates}
           </label>
-          <Input
+          <ValidatedInput
             value={formData.preferredStates.join(', ')}
             onChange={(e) => handleInputChange('preferredStates', e.target.value.split(',').map(s => s.trim()).filter(s => s))}
             placeholder="SP, RJ, MG..."
+            label={messages.auth.registerInvestor.investmentPreferences.preferredStates}
           />
                       <p className="mt-1 text-sm text-secondary-500">{messages.forms.hints.separateStates}</p>
         </div>
@@ -727,10 +750,11 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         <label className="block text-sm font-medium text-primary-900 mb-2">
           {messages.auth.registerInvestor.investmentPreferences.preferredSectors}
         </label>
-        <Input
+        <ValidatedInput
           value={formData.preferredSectors.join(', ')}
           onChange={(e) => handleInputChange('preferredSectors', e.target.value.split(',').map(s => s.trim()).filter(s => s))}
           placeholder={messages.auth.registerInvestor.investmentPreferences.preferredSectorsPlaceholder}
+          label={messages.auth.registerInvestor.investmentPreferences.preferredSectors}
         />
                     <p className="mt-1 text-sm text-secondary-500">{messages.forms.hints.separateSectors}</p>
       </div>
@@ -740,10 +764,11 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.investmentPreferences.minimumDonationAmount}
           </label>
-          <Input
+          <ValidatedInput
             value={formData.minimumDonationAmount}
             onChange={(e) => handleInputChange('minimumDonationAmount', e.target.value)}
             placeholder={messages.auth.registerInvestor.investmentPreferences.minimumDonationAmountPlaceholder}
+            label={messages.auth.registerInvestor.investmentPreferences.minimumDonationAmount}
           />
         </div>
 
@@ -751,25 +776,24 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.investmentPreferences.maximumDonationAmount}
           </label>
-          <Input
+          <ValidatedInput
             value={formData.maximumDonationAmount}
             onChange={(e) => handleInputChange('maximumDonationAmount', e.target.value)}
             placeholder={messages.auth.registerInvestor.investmentPreferences.maximumDonationAmountPlaceholder}
-            error={!!errors.maximumDonationAmount}
+            label={messages.auth.registerInvestor.investmentPreferences.maximumDonationAmount}
+            error={touched['maximumDonationAmount'] ? (errors.maximumDonationAmount || '') : ''}
           />
-          {errors.maximumDonationAmount && (
-            <p className="mt-1 text-sm text-error-600">{errors.maximumDonationAmount}</p>
-          )}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.investmentPreferences.annualDonationBudget}
           </label>
-          <Input
+          <ValidatedInput
             value={formData.annualDonationBudget}
             onChange={(e) => handleInputChange('annualDonationBudget', e.target.value)}
             placeholder={messages.auth.registerInvestor.investmentPreferences.annualDonationBudgetPlaceholder}
+            label={messages.auth.registerInvestor.investmentPreferences.annualDonationBudget}
           />
         </div>
       </div>
@@ -779,11 +803,13 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.investmentPreferences.donationFrequency}
           </label>
-          <Select
+          <ValidatedSelect
             value={formData.donationFrequency}
             onChange={(e) => handleInputChange('donationFrequency', e.target.value)}
+            onBlur={() => handleFieldBlur('donationFrequency' as keyof FormData)}
             options={donationFrequencyOptions}
             placeholder={messages.auth.registerInvestor.investmentPreferences.donationFrequencyPlaceholder}
+            label={messages.auth.registerInvestor.investmentPreferences.donationFrequency}
           />
         </div>
 
@@ -791,10 +817,11 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.investmentPreferences.profileVisibility}
           </label>
-          <Select
+          <ValidatedSelect
             value={formData.profileVisibility}
             onChange={(e) => handleInputChange('profileVisibility', e.target.value)}
             options={profileVisibilityOptions}
+            label={messages.auth.registerInvestor.investmentPreferences.profileVisibility}
           />
         </div>
       </div>
@@ -825,31 +852,29 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.accountDetails.responsibleName} *
           </label>
-          <Input
+          <ValidatedInput
             value={formData.responsibleName}
             onChange={(e) => handleInputChange('responsibleName', e.target.value)}
+            onBlur={() => handleFieldBlur('responsibleName')}
             placeholder={messages.auth.registerInvestor.accountDetails.responsibleNamePlaceholder}
-            error={!!errors.responsibleName}
+            label={messages.auth.registerInvestor.accountDetails.responsibleName + ' *'}
+            error={touched['responsibleName'] ? (errors.responsibleName || '') : ''}
           />
-          {errors.responsibleName && (
-            <p className="mt-1 text-sm text-error-600">{errors.responsibleName}</p>
-          )}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.accountDetails.email} *
           </label>
-          <Input
+          <ValidatedInput
             type="email"
             value={formData.email}
             onChange={(e) => handleInputChange('email', e.target.value)}
+            onBlur={() => handleFieldBlur('email')}
             placeholder={messages.auth.registerInvestor.accountDetails.emailPlaceholder}
-            error={!!errors.email}
+            label={messages.auth.registerInvestor.accountDetails.email + ' *'}
+            error={touched['email'] ? (errors.email || '') : ''}
           />
-          {errors.email && (
-            <p className="mt-1 text-sm text-error-600">{errors.email}</p>
-          )}
         </div>
       </div>
 
@@ -858,32 +883,30 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.accountDetails.password} *
           </label>
-          <Input
+          <ValidatedInput
             type="password"
             value={formData.password}
             onChange={(e) => handleInputChange('password', e.target.value)}
+            onBlur={() => handleFieldBlur('password')}
             placeholder={messages.auth.registerInvestor.accountDetails.passwordPlaceholder}
-            error={!!errors.password}
+            label={messages.auth.registerInvestor.accountDetails.password + ' *'}
+            error={touched['password'] ? (errors.password || '') : ''}
           />
-          {errors.password && (
-            <p className="mt-1 text-sm text-error-600">{errors.password}</p>
-          )}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.accountDetails.confirmPassword} *
           </label>
-          <Input
+          <ValidatedInput
             type="password"
             value={formData.confirmPassword}
             onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
+            onBlur={() => handleFieldBlur('confirmPassword')}
             placeholder={messages.auth.registerInvestor.accountDetails.confirmPasswordPlaceholder}
-            error={!!errors.confirmPassword}
+            label={messages.auth.registerInvestor.accountDetails.confirmPassword + ' *'}
+            error={touched['confirmPassword'] ? (errors.confirmPassword || '') : ''}
           />
-          {errors.confirmPassword && (
-            <p className="mt-1 text-sm text-error-600">{errors.confirmPassword}</p>
-          )}
         </div>
       </div>
 
@@ -892,10 +915,11 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.accountDetails.position}
           </label>
-          <Input
+          <ValidatedInput
             value={formData.position}
             onChange={(e) => handleInputChange('position', e.target.value)}
             placeholder={messages.auth.registerInvestor.accountDetails.positionPlaceholder}
+            label={messages.auth.registerInvestor.accountDetails.position}
           />
         </div>
 
@@ -903,10 +927,11 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.accountDetails.department}
           </label>
-          <Input
+          <ValidatedInput
             value={formData.department}
             onChange={(e) => handleInputChange('department', e.target.value)}
             placeholder={messages.auth.registerInvestor.accountDetails.departmentPlaceholder}
+            label={messages.auth.registerInvestor.accountDetails.department}
           />
         </div>
 
@@ -914,15 +939,14 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
           <label className="block text-sm font-medium text-primary-900 mb-2">
             {messages.auth.registerInvestor.accountDetails.responsiblePhone}
           </label>
-          <Input
+          <ValidatedInput
             value={formData.responsiblePhone}
             onChange={(e) => handleInputChange('responsiblePhone', e.target.value)}
             placeholder={messages.auth.registerInvestor.accountDetails.responsiblePhonePlaceholder}
-            error={!!errors.responsiblePhone}
+            label={messages.auth.registerInvestor.accountDetails.responsiblePhone}
+            onBlur={() => handleFieldBlur('responsiblePhone')}
+            error={touched['responsiblePhone'] ? (errors.responsiblePhone || '') : ''}
           />
-          {errors.responsiblePhone && (
-            <p className="mt-1 text-sm text-error-600">{errors.responsiblePhone}</p>
-          )}
         </div>
       </div>
     </div>

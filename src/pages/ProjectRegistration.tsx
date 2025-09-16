@@ -11,6 +11,7 @@ import { markProjectSubmissionSuccess } from '../utils/submissionTracking';
 import { useProjectFormStore } from '../stores/project-form-store';
 import { validateAllSteps } from '../lib/validators/project-schema';
 import { AlertModal, useAlertModal } from '../components/modals';
+import { useStepValidation } from '../hooks/useStepValidation';
 
 // Lazy load step components with code-splitting
 const Step1_BasicInfo = lazy(() => import('../components/project-form/Step1_BasicInfo'));
@@ -39,6 +40,9 @@ const ProjectRegistration = () => {
   // Alert modal
   const { modalProps, showError, showWarning } = useAlertModal();
   
+  // Step validation
+  const { getStepStatus, getStepErrors, allRequiredStepsValid } = useStepValidation();
+  
   // Zustand store
   const { 
     formData, 
@@ -60,6 +64,7 @@ const ProjectRegistration = () => {
     setIsSaving,
     isAutoSaving, 
     setIsAutoSaving,
+    setTouchedStep,
     resetForm
   } = useProjectFormStore();
   
@@ -272,7 +277,9 @@ const ProjectRegistration = () => {
 
   const handleStepClick = useCallback((stepNumber: number) => {
     setCurrentStep(stepNumber);
-  }, [setCurrentStep]);
+    // Mark the step as touched when user navigates to it
+    setTouchedStep(stepNumber, true);
+  }, [setCurrentStep, setTouchedStep]);
 
   const handleGoBack = async () => {
     if (isEditingSubmittedProject) {
@@ -342,6 +349,39 @@ const ProjectRegistration = () => {
   }, [currentDraftId, formData, submitDraft, navigate, setIsSubmitting]);
 
   const handleSubmit = useCallback(async () => {
+    // Check if all required steps are valid
+    if (!allRequiredStepsValid) {
+      const { touchedSteps } = useProjectFormStore.getState();
+      const errorMessages: string[] = [];
+      
+      // Collect errors from all invalid steps that have been touched
+      for (let step = 1; step <= 5; step++) { // Only required steps
+        const stepErrors = getStepErrors(step);
+        const isStepTouched = touchedSteps[step] || false;
+        
+        if (stepErrors.length > 0 && isStepTouched) {
+          const stepNames = ['Informações Básicas', 'Objetivos', 'ODS (SDGs)', 'Público-Alvo', 'Orçamento'];
+          errorMessages.push(`${stepNames[step - 1]}: ${stepErrors.join(', ')}`);
+        }
+      }
+      
+      // If there are errors in touched steps, show them
+      if (errorMessages.length > 0) {
+        showWarning(
+          'Correções necessárias antes de finalizar', 
+          `Por favor, corrija os seguintes erros nos passos obrigatórios:\n\n${errorMessages.join('\n')}`
+        );
+        return;
+      }
+      
+      // If no errors but still not valid, it means some required steps haven't been visited
+      showWarning(
+        'Passos obrigatórios não preenchidos', 
+        'Por favor, preencha todos os passos obrigatórios (1-5) antes de finalizar o projeto.'
+      );
+      return;
+    }
+
     const validation = validateAllSteps(formData);
     if (!validation.success) {
       showWarning('Correções necessárias', messages.projectRegistration.validation.correctErrorsRegister);
@@ -427,7 +467,7 @@ const ProjectRegistration = () => {
     } finally {
       setIsSubmitting(false);
     }
-  }, [formData, apiFormData, navigate, setIsSubmitting]);
+  }, [formData, apiFormData, navigate, setIsSubmitting, allRequiredStepsValid, getStepErrors]);
 
   // Step indicator component
   const renderStepIndicator = useMemo(() => {
@@ -478,7 +518,25 @@ const ProjectRegistration = () => {
           <div className="flex items-center justify-center min-w-fit px-2 py-2">
             {steps.map((stepName, index) => {
               const stepNumber = index + 1;
-              const status = stepNumber < currentStep ? 'completed' : stepNumber === currentStep ? 'current' : 'upcoming';
+              const stepValidationStatus = getStepStatus(stepNumber);
+              const isCurrentStep = stepNumber === currentStep;
+              const isPastStep = stepNumber < currentStep;
+              
+              // Determine visual status based on validation and position
+              let visualStatus: 'completed' | 'current' | 'invalid' | 'upcoming' | 'neutral';
+              
+              if (isCurrentStep) {
+                visualStatus = 'current';
+              } else if (isPastStep) {
+                if (stepValidationStatus === 'optional') {
+                  // Step hasn't been touched yet - show as neutral
+                  visualStatus = 'neutral';
+                } else {
+                  visualStatus = stepValidationStatus === 'valid' ? 'completed' : 'invalid';
+                }
+              } else {
+                visualStatus = 'upcoming';
+              }
               
               return (
                 <div key={stepNumber} className="flex items-center flex-shrink-0">
@@ -488,12 +546,18 @@ const ProjectRegistration = () => {
                       ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick}
                       ${designSystem.microInteractions.focusVisible} ${designSystem.touchOptimization.touchMinimum}
                       w-8 h-8 text-xs sm:w-10 sm:h-10 sm:text-sm
-                      ${status === 'completed' ? `${designSystem.progressIndicators.stepCompleted} ${designSystem.microInteractions.buttonSuccess}` : ''}
-                      ${status === 'current' ? `${designSystem.progressIndicators.stepCurrent} ${designSystem.microInteractions.buttonGlow}` : ''}
-                      ${status === 'upcoming' ? `${designSystem.progressIndicators.stepPending} ${designSystem.microInteractions.buttonHover}` : ''}
+                      ${visualStatus === 'completed' ? `${designSystem.progressIndicators.stepCompleted} ${designSystem.microInteractions.buttonSuccess}` : ''}
+                      ${visualStatus === 'current' ? `${designSystem.progressIndicators.stepCurrent} ${designSystem.microInteractions.buttonGlow}` : ''}
+                      ${visualStatus === 'invalid' ? `${designSystem.progressIndicators.stepError} ${designSystem.microInteractions.buttonError}` : ''}
+                      ${visualStatus === 'neutral' ? `${designSystem.progressIndicators.stepPending} ${designSystem.microInteractions.buttonHover}` : ''}
+                      ${visualStatus === 'upcoming' ? `${designSystem.progressIndicators.stepPending} ${designSystem.microInteractions.buttonHover}` : ''}
                     `}
                     onClick={() => handleStepClick(stepNumber)}
-                    title={`Ir para: ${stepName}`}
+                    title={`Ir para: ${stepName}${
+                      stepValidationStatus === 'invalid' ? ' (erros encontrados)' : 
+                      stepValidationStatus === 'optional' ? ' (não visitado ainda)' : 
+                      stepValidationStatus === 'valid' ? ' (concluído)' : ''
+                    }`}
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
@@ -503,8 +567,12 @@ const ProjectRegistration = () => {
                       }
                     }}
                   >
-                    {status === 'completed' ? (
+                    {visualStatus === 'completed' ? (
                       <span className={`${designSystem.microInteractions.iconScale}`}>✓</span>
+                    ) : visualStatus === 'invalid' ? (
+                      <span className={`${designSystem.microInteractions.iconScale}`}>!</span>
+                    ) : visualStatus === 'neutral' ? (
+                      <span className={`${designSystem.microInteractions.iconScale}`}>○</span>
                     ) : (
                       stepNumber
                     )}
@@ -512,7 +580,11 @@ const ProjectRegistration = () => {
                   {stepNumber !== totalSteps && (
                     <div className={`
                       h-0.5 mx-1 sm:mx-2 transition-all duration-300 w-3 sm:w-6
-                      ${status === 'completed' ? `${designSystem.progressIndicators.stepConnectorCompleted} ${designSystem.microInteractions.progressGlow}` : designSystem.progressIndicators.stepConnectorPending}
+                      ${visualStatus === 'completed' ? `${designSystem.progressIndicators.stepConnectorCompleted} ${designSystem.microInteractions.progressGlow}` : ''}
+                      ${visualStatus === 'invalid' ? `${designSystem.progressIndicators.stepConnectorError}` : ''}
+                      ${visualStatus === 'current' ? `${designSystem.progressIndicators.stepConnectorCurrent}` : ''}
+                      ${visualStatus === 'neutral' ? designSystem.progressIndicators.stepConnectorPending : ''}
+                      ${visualStatus === 'upcoming' ? designSystem.progressIndicators.stepConnectorPending : ''}
                     `} />
                   )}
                 </div>
@@ -525,6 +597,36 @@ const ProjectRegistration = () => {
           <p className={`text-xs text-gray-500 ${designSystem.microInteractions.textHighlight} transition-all duration-200`}>
             Clique em qualquer passo para navegar diretamente
           </p>
+          <div className="mt-2 text-xs text-gray-400">
+            <span className="inline-flex items-center mr-4">
+              <span className="w-3 h-3 rounded-full bg-green-500 mr-1"></span> Concluído
+            </span>
+            <span className="inline-flex items-center mr-4">
+              <span className="w-3 h-3 rounded-full bg-red-500 mr-1"></span> Com erros
+            </span>
+            <span className="inline-flex items-center mr-4">
+              <span className="w-3 h-3 rounded-full bg-gray-300 mr-1"></span> Não visitado
+            </span>
+            <span className="inline-flex items-center">
+              <span className="w-3 h-3 rounded-full bg-blue-500 mr-1"></span> Atual
+            </span>
+          </div>
+          {!allRequiredStepsValid && (
+            <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+              <div className="flex items-start">
+                <svg className="w-5 h-5 text-red-400 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div>
+                  <p className="text-sm text-red-800 font-medium">Passos com erros encontrados</p>
+                  <p className="text-sm text-red-700 mt-1">
+                    Alguns passos obrigatórios precisam ser corrigidos antes de finalizar o projeto. 
+                    Clique nos passos com "!" para ver e corrigir os erros.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Auto-save status indicator */}
@@ -576,7 +678,7 @@ const ProjectRegistration = () => {
         )}
       </div>
     );
-  }, [currentStep, totalSteps, handleStepClick, isAutoSaving, lastSaved, isEditingSubmittedProject, hasUnsavedChanges, isSavingSubmittedProject]);
+  }, [currentStep, totalSteps, handleStepClick, isAutoSaving, lastSaved, isEditingSubmittedProject, hasUnsavedChanges, isSavingSubmittedProject, getStepStatus, allRequiredStepsValid]);
 
   // Render current step component with code-splitting
   const renderCurrentStep = useMemo(() => {

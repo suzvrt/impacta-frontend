@@ -6,6 +6,7 @@ import { ProtectedRoute, GuestOnlyRoute, PublicRoute, SessionTimeoutProvider, Au
 import { Login } from './pages/Login';
 import { InvestorCompanyRegistration } from './pages/InvestorCompanyRegistration';
 import { BeneficiaryCompanyRegistration } from './pages/BeneficiaryCompanyRegistration';
+import { RegistrationTypeSelection } from './pages/RegistrationTypeSelection';
 import { ProjectRegistrationSuccess } from './pages/ProjectRegistrationSuccess';
 import { ProjectReview } from './pages/ProjectReview';
 import { ModerationDashboard } from './pages/ModerationDashboard';
@@ -49,6 +50,7 @@ function App() {
               <Routes>
                 {/* Guest Only Routes - redirect authenticated users */}
                 <Route path="/login" element={<GuestOnlyRoute><Login /></GuestOnlyRoute>} />
+                <Route path="/register" element={<GuestOnlyRoute><RegistrationTypeSelection /></GuestOnlyRoute>} />
                 <Route path="/register/investor" element={<GuestOnlyRoute><InvestorCompanyRegistration /></GuestOnlyRoute>} />
                 <Route path="/register/beneficiary" element={<GuestOnlyRoute><BeneficiaryCompanyRegistration /></GuestOnlyRoute>} />
                 

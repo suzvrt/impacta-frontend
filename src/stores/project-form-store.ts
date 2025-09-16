@@ -92,6 +92,7 @@ export interface ProjectFormState {
     totalSteps: number;
     errors: Record<string, string>;
     touched: Record<string, boolean>;
+    touchedSteps: Record<number, boolean>;
 
     // Mode and status
     isDraftMode: boolean;
@@ -110,6 +111,7 @@ export interface ProjectFormState {
     setCurrentStep: (step: number) => void;
     setErrors: (errors: Record<string, string>) => void;
     setTouched: (field: string, touched: boolean) => void;
+    setTouchedStep: (step: number, touched: boolean) => void;
     setIsDraftMode: (isDraftMode: boolean) => void;
     setIsEditingSubmittedProject: (isEditing: boolean) => void;
     setCurrentDraftId: (id: number | null) => void;
@@ -191,6 +193,7 @@ export const useProjectFormStore = create<ProjectFormState>()(
                 totalSteps: 9,
                 errors: {},
                 touched: {},
+                touchedSteps: {},
                 isDraftMode: false,
                 isEditingSubmittedProject: false,
                 currentDraftId: null,
@@ -219,6 +222,10 @@ export const useProjectFormStore = create<ProjectFormState>()(
                     touched: { ...state.touched, [field]: touched }
                 })),
 
+                setTouchedStep: (step, touched) => set((state) => ({
+                    touchedSteps: { ...state.touchedSteps, [step]: touched }
+                })),
+
                 // Mode actions
                 setIsDraftMode: (isDraftMode) => set({ isDraftMode }),
                 setIsEditingSubmittedProject: (isEditing) => set({ isEditingSubmittedProject: isEditing }),
@@ -236,6 +243,7 @@ export const useProjectFormStore = create<ProjectFormState>()(
                     currentStep: 1,
                     errors: {},
                     touched: {},
+                    touchedSteps: {},
                     isDraftMode: false,
                     isEditingSubmittedProject: false,
                     currentDraftId: null,

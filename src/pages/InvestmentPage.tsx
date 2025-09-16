@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
+import { ValidatedInput, ValidatedChoiceGroup } from '../components/ui';
 import { Badge } from '../components/ui/Badge';
 import { Alert } from '../components/ui/Alert';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
@@ -91,6 +91,7 @@ const InvestmentPage: React.FC = () => {
 
   // Validation state
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
   // Track which quick option is selected (5,10,15,20,25,remaining,custom)
   const [selectedAmountOption, setSelectedAmountOption] = useState<string>('');
 
@@ -175,11 +176,57 @@ const InvestmentPage: React.FC = () => {
   // Handle form changes
   const handleFormChange = (field: keyof InvestmentForm, value: string | boolean) => {
     setForm(prev => ({ ...prev, [field]: value }));
-    
-    // Clear validation error when user starts typing
-    if (validationErrors[field]) {
-      setValidationErrors(prev => ({ ...prev, [field]: '' }));
+    // Mark field as touched on interaction
+    if (!touched[String(field)]) {
+      setTouched(prev => ({ ...prev, [String(field)]: true }));
     }
+  };
+
+  const getFieldError = (field: keyof InvestmentForm): string => {
+    switch (field) {
+      case 'amount': {
+        if (!form.amount || parseFloat(form.amount) < 100) return 'Valor mínimo de investimento é R$ 100,00';
+        if (project) {
+          const remainingAmount = Math.max(0, project.totalAmountRequested - project.currentAmountRaised);
+          if (parseFloat(form.amount || '0') > remainingAmount) return `Valor não pode exceder o restante para meta (${formatCurrency(remainingAmount)})`;
+        }
+        if (parseFloat(form.amount) > 1000000) return 'Valor máximo de investimento é R$ 1.000.000,00';
+        return '';
+      }
+      case 'cardNumber':
+        if (form.paymentMethod === 'credit_card') {
+          if (!form.cardNumber || form.cardNumber.replace(/\s/g, '').length < 13) return 'Número do cartão inválido';
+        }
+        return '';
+      case 'cardExpiry':
+        if (form.paymentMethod === 'credit_card') {
+          if (!form.cardExpiry || !/^\d{2}\/\d{2}$/.test(form.cardExpiry)) return 'Data de validade inválida (MM/AA)';
+        }
+        return '';
+      case 'cardCvv':
+        if (form.paymentMethod === 'credit_card') {
+          if (!form.cardCvv || form.cardCvv.length < 3) return 'CVV inválido';
+        }
+        return '';
+      case 'cardHolderName':
+        if (form.paymentMethod === 'credit_card') {
+          if (!form.cardHolderName || form.cardHolderName.trim().length < 3) return 'Nome do titular é obrigatório';
+        }
+        return '';
+      case 'pixKey':
+        if (form.paymentMethod === 'pix') {
+          if (!form.pixKey || form.pixKey.trim().length < 3) return 'Chave PIX é obrigatória';
+        }
+        return '';
+      default:
+        return '';
+    }
+  };
+
+  const handleFieldBlur = (field: keyof InvestmentForm) => {
+    setTouched(prev => ({ ...prev, [String(field)]: true }));
+    const err = getFieldError(field);
+    setValidationErrors(prev => ({ ...prev, [String(field)]: err }));
   };
 
   // Handle amount selection
@@ -520,13 +567,15 @@ const InvestmentPage: React.FC = () => {
                     <label className={designSystem.form.label.base} htmlFor="custom-amount">
                       Valor Personalizado (R$)
                     </label>
-                    <Input
+                    <ValidatedInput
                       id="custom-amount"
                       type="number"
                       placeholder="0,00"
                       value={form.amount}
                       onChange={(e) => { setSelectedAmountOption('custom'); handleFormChange('amount', e.target.value); }}
-                      error={!!validationErrors.amount}
+                      onBlur={() => handleFieldBlur('amount')}
+                      label="Valor Personalizado (R$)"
+                      error={touched['amount'] ? (validationErrors.amount || '') : ''}
                       className="text-lg font-semibold"
                       min="100"
                       max="1000000"
@@ -536,12 +585,6 @@ const InvestmentPage: React.FC = () => {
                     <div id="amount-hint" className="text-xs text-divino-500/60 mt-1">
                       Mínimo {formatCurrency(100)} • Máximo {formatCurrency(1000000)} • Restante {formatCurrency(Math.max(0, project.totalAmountRequested - project.currentAmountRaised))}
                     </div>
-                    {validationErrors.amount && (
-                      <div className={designSystem.form.error.base} aria-live="polite">
-                        <span className={designSystem.form.error.icon}>⚠️</span>
-                        <span>{validationErrors.amount}</span>
-                      </div>
-                    )}
                   </div>
                 </div>
               </div>
@@ -556,49 +599,15 @@ const InvestmentPage: React.FC = () => {
                 </div>
 
                 <div className={designSystem.form.section.content}>
-                  <div className="space-y-3">
-                    {PAYMENT_METHODS.map((method) => (
-                      <label
-                        key={method.value}
-                        className={`flex items-center p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 ${
-                          form.paymentMethod === method.value
-                            ? 'border-divino-500 bg-divino-500/5'
-                            : 'border-divino-500/20 hover:border-divino-500/40 hover:bg-divino-500/5'
-                        } ${designSystem.touchOptimization.touchLarge}`}
-                      >
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          value={method.value}
-                          checked={form.paymentMethod === method.value}
-                          onChange={(e) => handleFormChange('paymentMethod', e.target.value)}
-                          className="sr-only"
-                        />
-                        <div className="flex items-center space-x-3 flex-1">
-                          <span className="text-2xl">{method.icon}</span>
-                          <div>
-                            <div className="font-semibold text-divino-500">{method.label}</div>
-                            <div className="text-sm text-divino-500/70">{method.description}</div>
-                          </div>
-                        </div>
-                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                          form.paymentMethod === method.value
-                            ? 'border-divino-500 bg-divino-500'
-                            : 'border-divino-500/30'
-                        }`}>
-                          {form.paymentMethod === method.value && (
-                            <div className="w-2 h-2 bg-white rounded-full" />
-                          )}
-                        </div>
-                      </label>
-                    ))}
-                  </div>
-                  {validationErrors.paymentMethod && (
-                    <div className={designSystem.form.error.base}>
-                      <span className={designSystem.form.error.icon}>⚠️</span>
-                      <span>{validationErrors.paymentMethod}</span>
-                    </div>
-                  )}
+                  <ValidatedChoiceGroup
+                    name="paymentMethod"
+                    label="Método de Pagamento"
+                    value={form.paymentMethod}
+                    options={PAYMENT_METHODS.map(m => ({ value: m.value, label: m.label, description: m.description, icon: m.icon }))}
+                    onChange={(e) => handleFormChange('paymentMethod', e.target.value)}
+                    onBlur={() => setTouched(prev => ({ ...prev, paymentMethod: true }))}
+                    error={touched['paymentMethod'] ? (validationErrors.paymentMethod || '') : ''}
+                  />
                 </div>
               </div>
 
@@ -616,79 +625,63 @@ const InvestmentPage: React.FC = () => {
                       <label className={designSystem.form.label.base}>
                         Número do Cartão (com espaços)
                       </label>
-                      <Input
+                      <ValidatedInput
                         type="text"
                         placeholder="1234 5678 9012 3456"
                         value={formatCardNumber(form.cardNumber || '')}
                         onChange={(e) => handleFormChange('cardNumber', e.target.value)}
-                        error={!!validationErrors.cardNumber}
+                        onBlur={() => handleFieldBlur('cardNumber')}
+                        label="Número do Cartão (com espaços)"
+                        error={touched['cardNumber'] ? (validationErrors.cardNumber || '') : ''}
                         className="text-lg font-semibold"
                       />
-                      {validationErrors.cardNumber && (
-                        <div className={designSystem.form.error.base}>
-                          <span className={designSystem.form.error.icon}>⚠️</span>
-                          <span>{validationErrors.cardNumber}</span>
-                        </div>
-                      )}
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className={designSystem.form.fieldGroup.base}>
                         <label className={designSystem.form.label.base}>
                           Data de Validade (MM/AA)
                         </label>
-                        <Input
+                        <ValidatedInput
                           type="text"
                           placeholder="MM/AA"
                           value={formatExpiryDate(form.cardExpiry || '')}
                           onChange={(e) => handleFormChange('cardExpiry', e.target.value)}
-                          error={!!validationErrors.cardExpiry}
+                          onBlur={() => handleFieldBlur('cardExpiry')}
+                          label="Data de Validade (MM/AA)"
+                          error={touched['cardExpiry'] ? (validationErrors.cardExpiry || '') : ''}
                           className="text-lg font-semibold"
                         />
-                        {validationErrors.cardExpiry && (
-                          <div className={designSystem.form.error.base}>
-                            <span className={designSystem.form.error.icon}>⚠️</span>
-                            <span>{validationErrors.cardExpiry}</span>
-                          </div>
-                        )}
                       </div>
                       <div className={designSystem.form.fieldGroup.base}>
                         <label className={designSystem.form.label.base}>
                           CVV
                         </label>
-                        <Input
+                        <ValidatedInput
                           type="password"
                           placeholder="123"
                           value={form.cardCvv || ''}
                           onChange={(e) => handleFormChange('cardCvv', e.target.value)}
-                          error={!!validationErrors.cardCvv}
+                          onBlur={() => handleFieldBlur('cardCvv')}
+                          label="CVV"
+                          error={touched['cardCvv'] ? (validationErrors.cardCvv || '') : ''}
                           className="text-lg font-semibold"
                         />
-                        {validationErrors.cardCvv && (
-                          <div className={designSystem.form.error.base}>
-                            <span className={designSystem.form.error.icon}>⚠️</span>
-                            <span>{validationErrors.cardCvv}</span>
-                          </div>
-                        )}
                       </div>
                     </div>
                     <div className={designSystem.form.fieldGroup.base}>
                       <label className={designSystem.form.label.base}>
                         Nome do Titular
                       </label>
-                      <Input
+                      <ValidatedInput
                         type="text"
                         placeholder="Nome do titular do cartão"
                         value={form.cardHolderName || ''}
                         onChange={(e) => handleFormChange('cardHolderName', e.target.value)}
-                        error={!!validationErrors.cardHolderName}
+                        onBlur={() => handleFieldBlur('cardHolderName')}
+                        label="Nome do Titular"
+                        error={touched['cardHolderName'] ? (validationErrors.cardHolderName || '') : ''}
                         className="text-lg font-semibold"
                       />
-                      {validationErrors.cardHolderName && (
-                        <div className={designSystem.form.error.base}>
-                          <span className={designSystem.form.error.icon}>⚠️</span>
-                          <span>{validationErrors.cardHolderName}</span>
-                        </div>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -708,20 +701,16 @@ const InvestmentPage: React.FC = () => {
                       <label className={designSystem.form.label.base}>
                         Chave PIX
                       </label>
-                      <Input
+                      <ValidatedInput
                         type="text"
                         placeholder="ex: joao.silva@email.com ou 11999999999"
                         value={form.pixKey || ''}
                         onChange={(e) => handleFormChange('pixKey', e.target.value)}
-                        error={!!validationErrors.pixKey}
+                        onBlur={() => handleFieldBlur('pixKey')}
+                        label="Chave PIX"
+                        error={touched['pixKey'] ? (validationErrors.pixKey || '') : ''}
                         className="text-lg font-semibold"
                       />
-                      {validationErrors.pixKey && (
-                        <div className={designSystem.form.error.base}>
-                          <span className={designSystem.form.error.icon}>⚠️</span>
-                          <span>{validationErrors.pixKey}</span>
-                        </div>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -737,46 +726,16 @@ const InvestmentPage: React.FC = () => {
                 </div>
 
                 <div className={designSystem.form.section.content}>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {INVESTMENT_TERMS.map((term) => (
-                      <label
-                        key={term.value}
-                        className={`flex items-center p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 ${
-                          form.investmentTerm === term.value
-                            ? 'border-divino-500 bg-divino-500/5'
-                            : 'border-divino-500/20 hover:border-divino-500/40 hover:bg-divino-500/5'
-                        } ${designSystem.touchOptimization.touchLarge}`}
-                      >
-                        <input
-                          type="radio"
-                          name="investmentTerm"
-                          value={term.value}
-                          checked={form.investmentTerm === term.value}
-                          onChange={(e) => handleFormChange('investmentTerm', e.target.value)}
-                          className="sr-only"
-                        />
-                        <div className="flex-1">
-                          <div className="font-semibold text-divino-500">{term.label}</div>
-                          <div className="text-sm text-divino-500/70">{term.description}</div>
-                        </div>
-                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                          form.investmentTerm === term.value
-                            ? 'border-divino-500 bg-divino-500'
-                            : 'border-divino-500/30'
-                        }`}>
-                          {form.investmentTerm === term.value && (
-                            <div className="w-2 h-2 bg-white rounded-full" />
-                          )}
-                        </div>
-                      </label>
-                    ))}
-                  </div>
-                  {validationErrors.investmentTerm && (
-                    <div className={designSystem.form.error.base}>
-                      <span className={designSystem.form.error.icon}>⚠️</span>
-                      <span>{validationErrors.investmentTerm}</span>
-                    </div>
-                  )}
+                  <ValidatedChoiceGroup
+                    name="investmentTerm"
+                    label="Prazo do Investimento"
+                    value={form.investmentTerm}
+                    options={INVESTMENT_TERMS.map(t => ({ value: t.value, label: t.label, description: t.description }))}
+                    onChange={(e) => handleFormChange('investmentTerm', e.target.value)}
+                    onBlur={() => setTouched(prev => ({ ...prev, investmentTerm: true }))}
+                    error={touched['investmentTerm'] ? (validationErrors.investmentTerm || '') : ''}
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                  />
                 </div>
               </div>
 

@@ -1,9 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
-import { Input } from '../ui/Input';
-import { Select } from '../ui/Select';
-import { Textarea } from '../ui/Textarea';
+import { ValidatedInput, ValidatedSelect } from '../ui';
 import { Alert } from '../ui/Alert';
 import { PageLoader } from '../common/PageLoader';
 import { messages } from '../../i18n/messages';
@@ -81,6 +79,14 @@ export const BeneficiaryCompanyRegistrationForm = ({ onSuccess }: Props) => {
     responsibleName: ''
   });
   const [errors, setErrors] = useState<FormErrors>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const initialTouchedSteps: Record<Step, boolean> = useMemo(() => ({
+    companyInfo: false,
+    organizationDetails: false,
+    impactFocus: false,
+    accountDetails: false,
+  }), []);
+  const [touchedSteps, setTouchedSteps] = useState<Record<Step, boolean>>(initialTouchedSteps);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -108,109 +114,134 @@ export const BeneficiaryCompanyRegistrationForm = ({ onSuccess }: Props) => {
     
     setFormData(prev => ({ ...prev, [field]: value }));
     
-    // Clear error when user starts typing
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }));
+    // Mark field as touched on interaction
+    if (!touched[String(field)]) {
+      setTouched(prev => ({ ...prev, [String(field)]: true }));
     }
   };
 
-  const validateStep = (step: Step): boolean => {
-    const newErrors: FormErrors = {};
+  const setStepTouched = useCallback((step: Step) => {
+    setTouchedSteps(prev => ({ ...prev, [step]: true }));
+  }, []);
 
-    switch (step) {
-      case 'companyInfo':
-        if (!validateRequired(formData.name)) {
-          newErrors.name = messages.auth.register.validation.nameRequired;
-        } else if (!validateMinLength(formData.name, 3)) {
-          newErrors.name = messages.auth.register.validation.nameMinLength;
-        }
-
-        if (!validateRequired(formData.cnpj)) {
-          newErrors.cnpj = messages.auth.register.validation.cnpjRequired;
-        } else if (!validateCNPJ(formData.cnpj)) {
-          newErrors.cnpj = messages.auth.register.validation.cnpjInvalid;
-        }
-
-        if (!validateRequired(formData.description)) {
-          newErrors.description = messages.auth.register.validation.descriptionRequired;
-        } else if (!validateMinLength(formData.description, 50)) {
-          newErrors.description = messages.auth.register.validation.descriptionMinLength;
-        }
-
-        if (!validateRequired(formData.foundedAt)) {
-          newErrors.foundedAt = messages.auth.register.validation.foundedAtRequired;
-        }
-
-        if (formData.website && !validateWebsite(formData.website)) {
-          newErrors.website = messages.auth.register.validation.websiteInvalid;
-        }
-        break;
-
-      case 'organizationDetails':
-        if (!validateRequired(formData.category)) {
-          newErrors.category = messages.auth.register.validation.categoryRequired;
-        }
-
-        if (!validateRequired(formData.region)) {
-          newErrors.region = messages.auth.register.validation.regionRequired;
-        }
-
+  // Pure validators used for field-level and step-level checks
+  const getFieldError = useCallback((field: keyof FormData): string => {
+    switch (field) {
+      case 'name':
+        if (!validateRequired(formData.name)) return messages.auth.register.validation.nameRequired;
+        if (!validateMinLength(formData.name, 3)) return messages.auth.register.validation.nameMinLength;
+        return '';
+      case 'cnpj':
+        if (!validateRequired(formData.cnpj)) return messages.auth.register.validation.cnpjRequired;
+        if (!validateCNPJ(formData.cnpj)) return messages.auth.register.validation.cnpjInvalid;
+        return '';
+      case 'description':
+        if (!validateRequired(formData.description)) return messages.auth.register.validation.descriptionRequired;
+        if (!validateMinLength(formData.description, 50)) return messages.auth.register.validation.descriptionMinLength;
+        return '';
+      case 'foundedAt':
+        if (!validateRequired(formData.foundedAt)) return messages.auth.register.validation.foundedAtRequired;
+        return '';
+      case 'website':
+        if (formData.website && !validateWebsite(formData.website)) return messages.auth.register.validation.websiteInvalid;
+        return '';
+      case 'category':
+        if (!validateRequired(formData.category)) return messages.auth.register.validation.categoryRequired;
+        return '';
+      case 'region':
+        if (!validateRequired(formData.region)) return messages.auth.register.validation.regionRequired;
+        return '';
+      case 'beneficiaries': {
         if (formData.beneficiaries && (isNaN(Number(formData.beneficiaries)) || Number(formData.beneficiaries) < 0)) {
-          newErrors.beneficiaries = messages.auth.register.validation.beneficiariesInvalid;
+          return messages.auth.register.validation.beneficiariesInvalid;
         }
-
-        if (!validateRequired(formData.impactDescription)) {
-          newErrors.impactDescription = messages.auth.register.validation.impactDescriptionRequired;
-        } else if (!validateMinLength(formData.impactDescription, 100)) {
-          newErrors.impactDescription = messages.auth.register.validation.impactDescriptionMinLength;
-        }
-        break;
-
-      case 'impactFocus':
-        if (!validateRequired(formData.primarySdg)) {
-          newErrors.primarySdg = messages.auth.register.validation.primarySdgRequired;
-        }
-        break;
-
-      case 'accountDetails':
-        if (!validateRequired(formData.responsibleName)) {
-          newErrors.responsibleName = messages.auth.register.validation.responsibleNameRequired;
-        } else if (!validateMinLength(formData.responsibleName, 3)) {
-          newErrors.responsibleName = messages.auth.register.validation.responsibleNameMinLength;
-        }
-
-        if (!validateRequired(formData.email)) {
-          newErrors.email = messages.auth.register.validation.emailRequired;
-        } else if (!validateEmail(formData.email)) {
-          newErrors.email = messages.auth.register.validation.emailInvalid;
-        }
-
-        if (!validateRequired(formData.password)) {
-          newErrors.password = messages.auth.register.validation.passwordRequired;
-        } else {
-          const passwordValidation = validatePassword(formData.password);
-          if (!passwordValidation.isValid) {
-            newErrors.password = messages.auth.register.validation.passwordTooWeak;
-          }
-        }
-
-        if (!validateRequired(formData.confirmPassword)) {
-          newErrors.confirmPassword = messages.auth.register.validation.confirmPasswordRequired;
-        } else if (formData.password !== formData.confirmPassword) {
-          newErrors.confirmPassword = messages.auth.register.validation.passwordMismatch;
-        }
-        break;
+        return '';
+      }
+      case 'impactDescription':
+        if (!validateRequired(formData.impactDescription)) return messages.auth.register.validation.impactDescriptionRequired;
+        if (!validateMinLength(formData.impactDescription, 100)) return messages.auth.register.validation.impactDescriptionMinLength;
+        return '';
+      case 'primarySdg':
+        if (!validateRequired(formData.primarySdg)) return messages.auth.register.validation.primarySdgRequired;
+        return '';
+      case 'responsibleName':
+        if (!validateRequired(formData.responsibleName)) return messages.auth.register.validation.responsibleNameRequired;
+        if (!validateMinLength(formData.responsibleName, 3)) return messages.auth.register.validation.responsibleNameMinLength;
+        return '';
+      case 'email':
+        if (!validateRequired(formData.email)) return messages.auth.register.validation.emailRequired;
+        if (!validateEmail(formData.email)) return messages.auth.register.validation.emailInvalid;
+        return '';
+      case 'password': {
+        if (!validateRequired(formData.password)) return messages.auth.register.validation.passwordRequired;
+        const passwordValidation = validatePassword(formData.password);
+        if (!passwordValidation.isValid) return messages.auth.register.validation.passwordTooWeak;
+        return '';
+      }
+      case 'confirmPassword':
+        if (!validateRequired(formData.confirmPassword)) return messages.auth.register.validation.confirmPasswordRequired;
+        if (formData.password !== formData.confirmPassword) return messages.auth.register.validation.passwordMismatch;
+        return '';
+      default:
+        return '';
     }
+  }, [formData]);
 
-    setErrors(newErrors);
+  const validateCurrentStepFields = useCallback((step: Step): FormErrors => {
+    const newErrors: FormErrors = {};
+    switch (step) {
+      case 'companyInfo': {
+        ['name','cnpj','description','foundedAt','website'].forEach((f) => {
+          const err = getFieldError(f as keyof FormData);
+          if (err) newErrors[f] = err;
+        });
+        break;
+      }
+      case 'organizationDetails': {
+        ['category','region','beneficiaries','impactDescription'].forEach((f) => {
+          const err = getFieldError(f as keyof FormData);
+          if (err) newErrors[f] = err;
+        });
+        break;
+      }
+      case 'impactFocus': {
+        ['primarySdg'].forEach((f) => {
+          const err = getFieldError(f as keyof FormData);
+          if (err) newErrors[f] = err;
+        });
+        break;
+      }
+      case 'accountDetails': {
+        ['responsibleName','email','password','confirmPassword'].forEach((f) => {
+          const err = getFieldError(f as keyof FormData);
+          if (err) newErrors[f] = err;
+        });
+        break;
+      }
+    }
+    return newErrors;
+  }, [getFieldError]);
+
+  const validateStep = (step: Step): boolean => {
+    const newErrors = validateCurrentStepFields(step);
+    setErrors(prev => ({ ...prev, ...newErrors }));
     return Object.keys(newErrors).length === 0;
   };
 
+  const handleFieldBlur = (field: keyof FormData) => {
+    setTouched(prev => ({ ...prev, [String(field)]: true }));
+    const err = getFieldError(field);
+    setErrors(prev => ({ ...prev, [String(field)]: err }));
+  };
+
   const handleNext = () => {
+    setStepTouched(currentStep);
     if (validateStep(currentStep)) {
       const nextIndex = currentStepIndex + 1;
       if (nextIndex < STEPS.length) {
-        setCurrentStep(STEPS[nextIndex]);
+        const nextStep = STEPS[nextIndex];
+        setCurrentStep(nextStep);
+        setStepTouched(nextStep);
       }
     }
   };
@@ -218,11 +249,14 @@ export const BeneficiaryCompanyRegistrationForm = ({ onSuccess }: Props) => {
   const handlePrevious = () => {
     const prevIndex = currentStepIndex - 1;
     if (prevIndex >= 0) {
-      setCurrentStep(STEPS[prevIndex]);
+      const prevStep = STEPS[prevIndex];
+      setCurrentStep(prevStep);
+      setStepTouched(prevStep);
     }
   };
 
   const handleSubmit = async () => {
+    setStepTouched(currentStep);
     if (!validateStep(currentStep)) return;
 
     setIsSubmitting(true);
@@ -278,6 +312,28 @@ export const BeneficiaryCompanyRegistrationForm = ({ onSuccess }: Props) => {
     }
   };
 
+  const stepStatus = useMemo(() => {
+    const status: Record<Step, 'neutral' | 'valid' | 'invalid' | 'current'> = {
+      companyInfo: 'neutral',
+      organizationDetails: 'neutral',
+      impactFocus: 'neutral',
+      accountDetails: 'neutral'
+    };
+    STEPS.forEach((step) => {
+      if (step === currentStep) {
+        status[step] = 'current';
+        return;
+      }
+      if (!touchedSteps[step]) {
+        status[step] = 'neutral';
+        return;
+      }
+      const errs = validateCurrentStepFields(step);
+      status[step] = Object.keys(errs).length === 0 ? 'valid' : 'invalid';
+    });
+    return status;
+  }, [currentStep, touchedSteps, validateCurrentStepFields]);
+
   const renderStepIndicator = () => (
     <div className="mb-8">
       {/* Current Step Label */}
@@ -292,26 +348,35 @@ export const BeneficiaryCompanyRegistrationForm = ({ onSuccess }: Props) => {
       
       {/* Step Indicators */}
       <div className="flex items-center justify-center px-4">
-        {STEPS.map((step, index) => (
-          <div key={step} className="flex items-center">
-            <div
-              className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-xs sm:text-sm font-medium transition-all duration-200 ${
-                index <= currentStepIndex
-                  ? 'bg-brand-gradient text-white shadow-brand'
-                  : 'bg-primary-100 text-primary-400'
-              }`}
-            >
-              {index + 1}
+        {STEPS.map((step, index) => {
+          const status = stepStatus[step];
+          const isLast = index === STEPS.length - 1;
+          const baseCircle = 'w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-xs sm:text-sm font-medium transition-all duration-200';
+          const circleClass =
+            status === 'current' ? 'bg-primary-600 text-white shadow-brand' :
+            status === 'valid' ? 'bg-green-500 text-white shadow-brand' :
+            status === 'invalid' ? 'bg-error-500 text-white shadow-brand' :
+            'bg-primary-100 text-primary-400';
+          const connectorClass =
+            status === 'valid' ? 'bg-green-500' :
+            status === 'invalid' ? 'bg-error-500' :
+            index < currentStepIndex ? 'bg-primary-500' : 'bg-primary-200';
+          const label = status === 'valid' ? '✓' : status === 'invalid' ? '!' : (index + 1);
+          return (
+            <div key={step} className="flex items-center" title={messages.auth.register.steps[step]}>
+              <div className={`${baseCircle} ${circleClass}`}>
+                {label}
+              </div>
+              {!isLast && (
+                <div className={`w-6 sm:w-12 h-0.5 mx-1 sm:mx-2 transition-all duration-200 ${connectorClass}`} />
+              )}
             </div>
-            {index < STEPS.length - 1 && (
-              <div
-                className={`w-6 sm:w-12 h-0.5 mx-1 sm:mx-2 transition-all duration-200 ${
-                  index < currentStepIndex ? 'bg-primary-500' : 'bg-primary-200'
-                }`}
-              />
-            )}
-          </div>
-        ))}
+          );
+        })}
+      </div>
+      {/* Step help */}
+      <div className="text-center mt-3 text-xs text-secondary-600">
+        Etapas não visitadas ficam em cinza; erros aparecem apenas após interação na etapa.
       </div>
     </div>
   );
@@ -324,89 +389,73 @@ export const BeneficiaryCompanyRegistrationForm = ({ onSuccess }: Props) => {
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.register.companyInfo.name} *
-          </label>
-          <Input
+          <ValidatedInput
+            label={messages.auth.register.companyInfo.name + ' *'}
+            name="name"
             value={formData.name}
             onChange={(e) => handleInputChange('name', e.target.value)}
+            onBlur={() => handleFieldBlur('name')}
             placeholder={messages.auth.register.companyInfo.namePlaceholder}
-            error={!!errors.name}
-            aria-describedby={errors.name ? 'name-error' : undefined}
+            error={touched['name'] ? (errors.name || '') : ''}
+            minLength={3}
+            showCharCount
           />
-          {errors.name && (
-            <p id="name-error" className="mt-1 text-sm text-error-600">{errors.name}</p>
-          )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.register.companyInfo.cnpj} *
-          </label>
-          <Input
+          <ValidatedInput
+            label={messages.auth.register.companyInfo.cnpj + ' *'}
+            name="cnpj"
             value={formData.cnpj}
             onChange={(e) => handleInputChange('cnpj', e.target.value)}
+            onBlur={() => handleFieldBlur('cnpj')}
             placeholder={messages.auth.register.companyInfo.cnpjPlaceholder}
-            error={!!errors.cnpj}
-            aria-describedby={errors.cnpj ? 'cnpj-error' : undefined}
+            error={touched['cnpj'] ? (errors.cnpj || '') : ''}
           />
-          {errors.cnpj && (
-            <p id="cnpj-error" className="mt-1 text-sm text-error-600">{errors.cnpj}</p>
-          )}
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-primary-900 mb-2">
-          {messages.auth.register.companyInfo.description} *
-        </label>
-        <Textarea
+        <ValidatedInput
+          label={messages.auth.register.companyInfo.description + ' *'}
+          name="description"
           value={formData.description}
           onChange={(e) => handleInputChange('description', e.target.value)}
+          onBlur={() => handleFieldBlur('description')}
           placeholder={messages.auth.register.companyInfo.descriptionPlaceholder}
-          error={!!errors.description}
+          error={touched['description'] ? (errors.description || '') : ''}
           rows={4}
           maxLength={500}
-          aria-describedby={errors.description ? 'description-error' : undefined}
+          minLength={50}
+          type="textarea"
+          showCharCount
         />
-        <p className="mt-1 text-sm text-secondary-500">{formData.description.length}/500</p>
-        {errors.description && (
-          <p id="description-error" className="mt-1 text-sm text-error-600">{errors.description}</p>
-        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.register.companyInfo.foundedAt} *
-          </label>
-          <Input
+          <ValidatedInput
+            label={messages.auth.register.companyInfo.foundedAt + ' *'}
+            name="foundedAt"
             type="date"
             value={formData.foundedAt}
             onChange={(e) => handleInputChange('foundedAt', e.target.value)}
-            error={!!errors.foundedAt}
-            aria-describedby={errors.foundedAt ? 'founded-error' : undefined}
+            onBlur={() => handleFieldBlur('foundedAt')}
+            error={touched['foundedAt'] ? (errors.foundedAt || '') : ''}
           />
-          {errors.foundedAt && (
-            <p id="founded-error" className="mt-1 text-sm text-error-600">{errors.foundedAt}</p>
-          )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.register.companyInfo.website}
-          </label>
-          <Input
+          <ValidatedInput
+            label={messages.auth.register.companyInfo.website}
+            name="website"
             type="url"
             value={formData.website}
             onChange={(e) => handleInputChange('website', e.target.value)}
+            onBlur={() => handleFieldBlur('website')}
             placeholder={messages.auth.register.companyInfo.websitePlaceholder}
-            error={!!errors.website}
-            aria-describedby={errors.website ? 'website-error' : undefined}
+            error={touched['website'] ? (errors.website || '') : ''}
           />
-          {errors.website && (
-            <p id="website-error" className="mt-1 text-sm text-error-600">{errors.website}</p>
-          )}
         </div>
       </div>
     </div>
@@ -420,73 +469,59 @@ export const BeneficiaryCompanyRegistrationForm = ({ onSuccess }: Props) => {
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.register.organizationDetails.category} *
-          </label>
-          <Select
-            options={categoryOptions}
+          <ValidatedSelect
+            label={messages.auth.register.organizationDetails.category + ' *'}
+            name="category"
             value={formData.category}
             onChange={(e) => handleInputChange('category', e.target.value)}
+            onBlur={() => handleFieldBlur('category')}
             placeholder={messages.auth.register.organizationDetails.categoryPlaceholder}
-            error={!!errors.category}
-            aria-describedby={errors.category ? 'category-error' : undefined}
+            options={categoryOptions}
+            error={touched['category'] ? (errors.category || '') : ''}
           />
-          {errors.category && (
-            <p id="category-error" className="mt-1 text-sm text-error-600">{errors.category}</p>
-          )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.register.organizationDetails.region} *
-          </label>
-          <Input
+          <ValidatedInput
+            label={messages.auth.register.organizationDetails.region + ' *'}
+            name="region"
             value={formData.region}
             onChange={(e) => handleInputChange('region', e.target.value)}
+            onBlur={() => handleFieldBlur('region')}
             placeholder={messages.auth.register.organizationDetails.regionPlaceholder}
-            error={!!errors.region}
-            aria-describedby={errors.region ? 'region-error' : undefined}
+            error={touched['region'] ? (errors.region || '') : ''}
           />
-          {errors.region && (
-            <p id="region-error" className="mt-1 text-sm text-error-600">{errors.region}</p>
-          )}
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-primary-900 mb-2">
-          {messages.auth.register.organizationDetails.beneficiaries}
-        </label>
-        <Input
+        <ValidatedInput
+          label={messages.auth.register.organizationDetails.beneficiaries}
+          name="beneficiaries"
           type="number"
           value={formData.beneficiaries}
           onChange={(e) => handleInputChange('beneficiaries', e.target.value)}
+          onBlur={() => handleFieldBlur('beneficiaries')}
           placeholder={messages.auth.register.organizationDetails.beneficiariesPlaceholder}
-          error={!!errors.beneficiaries}
-          aria-describedby={errors.beneficiaries ? 'beneficiaries-error' : undefined}
+          error={touched['beneficiaries'] ? (errors.beneficiaries || '') : ''}
         />
-        {errors.beneficiaries && (
-          <p id="beneficiaries-error" className="mt-1 text-sm text-error-600">{errors.beneficiaries}</p>
-        )}
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-primary-900 mb-2">
-          {messages.auth.register.organizationDetails.impactDescription} *
-        </label>
-        <Textarea
+        <ValidatedInput
+          label={messages.auth.register.organizationDetails.impactDescription + ' *'}
+          name="impactDescription"
           value={formData.impactDescription}
           onChange={(e) => handleInputChange('impactDescription', e.target.value)}
+          onBlur={() => handleFieldBlur('impactDescription')}
           placeholder={messages.auth.register.organizationDetails.impactDescriptionPlaceholder}
-          error={!!errors.impactDescription}
+          error={touched['impactDescription'] ? (errors.impactDescription || '') : ''}
           rows={6}
           maxLength={1000}
-          aria-describedby={errors.impactDescription ? 'impact-error' : undefined}
+          minLength={100}
+          type="textarea"
+          showCharCount
         />
-        <p className="mt-1 text-sm text-secondary-500">{formData.impactDescription.length}/1000</p>
-        {errors.impactDescription && (
-          <p id="impact-error" className="mt-1 text-sm text-error-600">{errors.impactDescription}</p>
-        )}
       </div>
     </div>
   );
@@ -498,20 +533,16 @@ export const BeneficiaryCompanyRegistrationForm = ({ onSuccess }: Props) => {
       </h3>
       
       <div>
-        <label className="block text-sm font-medium text-primary-900 mb-2">
-          {messages.auth.register.impactFocus.primarySdg} *
-        </label>
-        <Select
-          options={sdgOptions}
+        <ValidatedSelect
+          label={messages.auth.register.impactFocus.primarySdg + ' *'}
+          name="primarySdg"
           value={formData.primarySdg}
           onChange={(e) => handleInputChange('primarySdg', e.target.value)}
+          onBlur={() => handleFieldBlur('primarySdg')}
           placeholder={messages.auth.register.impactFocus.primarySdgPlaceholder}
-          error={!!errors.primarySdg}
-          aria-describedby={errors.primarySdg ? 'primary-sdg-error' : undefined}
+          options={sdgOptions}
+          error={touched['primarySdg'] ? (errors.primarySdg || '') : ''}
         />
-        {errors.primarySdg && (
-          <p id="primary-sdg-error" className="mt-1 text-sm text-error-600">{errors.primarySdg}</p>
-        )}
       </div>
 
       <div>
@@ -554,71 +585,57 @@ export const BeneficiaryCompanyRegistrationForm = ({ onSuccess }: Props) => {
       </h3>
       
       <div>
-        <label className="block text-sm font-medium text-primary-900 mb-2">
-          {messages.auth.register.accountDetails.responsibleName} *
-        </label>
-        <Input
+        <ValidatedInput
+          label={messages.auth.register.accountDetails.responsibleName + ' *'}
+          name="responsibleName"
           value={formData.responsibleName}
           onChange={(e) => handleInputChange('responsibleName', e.target.value)}
+          onBlur={() => handleFieldBlur('responsibleName')}
           placeholder={messages.auth.register.accountDetails.responsibleNamePlaceholder}
-          error={!!errors.responsibleName}
-          aria-describedby={errors.responsibleName ? 'responsible-error' : undefined}
+          error={touched['responsibleName'] ? (errors.responsibleName || '') : ''}
+          minLength={3}
+          showCharCount
         />
-        {errors.responsibleName && (
-          <p id="responsible-error" className="mt-1 text-sm text-error-600">{errors.responsibleName}</p>
-        )}
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-primary-900 mb-2">
-          {messages.auth.register.accountDetails.email} *
-        </label>
-        <Input
+        <ValidatedInput
+          label={messages.auth.register.accountDetails.email + ' *'}
+          name="email"
           type="email"
           value={formData.email}
           onChange={(e) => handleInputChange('email', e.target.value)}
+          onBlur={() => handleFieldBlur('email')}
           placeholder={messages.auth.register.accountDetails.emailPlaceholder}
-          error={!!errors.email}
-          aria-describedby={errors.email ? 'email-error' : undefined}
+          error={touched['email'] ? (errors.email || '') : ''}
         />
-        {errors.email && (
-          <p id="email-error" className="mt-1 text-sm text-error-600">{errors.email}</p>
-        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.register.accountDetails.password} *
-          </label>
-          <Input
+          <ValidatedInput
+            label={messages.auth.register.accountDetails.password + ' *'}
+            name="password"
             type="password"
             value={formData.password}
             onChange={(e) => handleInputChange('password', e.target.value)}
+            onBlur={() => handleFieldBlur('password')}
             placeholder={messages.auth.register.accountDetails.passwordPlaceholder}
-            error={!!errors.password}
-            aria-describedby={errors.password ? 'password-error' : undefined}
+            error={touched['password'] ? (errors.password || '') : ''}
           />
-          {errors.password && (
-            <p id="password-error" className="mt-1 text-sm text-error-600">{errors.password}</p>
-          )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.register.accountDetails.confirmPassword} *
-          </label>
-          <Input
+          <ValidatedInput
+            label={messages.auth.register.accountDetails.confirmPassword + ' *'}
+            name="confirmPassword"
             type="password"
             value={formData.confirmPassword}
             onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
+            onBlur={() => handleFieldBlur('confirmPassword')}
             placeholder={messages.auth.register.accountDetails.confirmPasswordPlaceholder}
-            error={!!errors.confirmPassword}
-            aria-describedby={errors.confirmPassword ? 'confirm-password-error' : undefined}
+            error={touched['confirmPassword'] ? (errors.confirmPassword || '') : ''}
           />
-          {errors.confirmPassword && (
-            <p id="confirm-password-error" className="mt-1 text-sm text-error-600">{errors.confirmPassword}</p>
-          )}
         </div>
       </div>
     </div>
