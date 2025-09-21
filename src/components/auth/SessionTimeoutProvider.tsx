@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSessionTimeout } from '../../hooks/useSessionTimeout';
 import { SessionTimeoutModal } from '../modals/SessionTimeoutModal';
-import { authService } from '../../services/authApi';
+import { useAuth } from './AuthContext';
 import { getSessionConfig } from '../../config/session';
 
 interface SessionTimeoutProviderProps {
@@ -11,16 +11,25 @@ interface SessionTimeoutProviderProps {
 
 export const SessionTimeoutProvider: React.FC<SessionTimeoutProviderProps> = ({ children }) => {
   const navigate = useNavigate();
+  const { logout } = useAuth();
 
-  const handleSessionExpired = () => {
+  const handleSessionExpired = async () => {
     // Clear all auth data and redirect to login
-    authService.logout().catch(console.error);
+    try {
+      await logout();
+    } catch (error) {
+      console.error('Session expired logout failed:', error);
+    }
     navigate('/login', { replace: true });
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     // User chose to logout
-    authService.logout().catch(console.error);
+    try {
+      await logout();
+    } catch (error) {
+      console.error('User logout failed:', error);
+    }
     navigate('/login', { replace: true });
   };
 

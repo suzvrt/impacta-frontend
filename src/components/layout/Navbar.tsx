@@ -78,10 +78,16 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
   }, [isMenuOpen]);
 
   const handleLogout = async () => {
-    await logout();
-    setIsMenuOpen(false);
-    setIsProfileMenuOpen(false);
-    navigate('/login');
+    try {
+      await logout();
+    } catch (error) {
+      console.error('Logout failed:', error);
+    } finally {
+      // Always close menus and navigate, even if logout fails
+      setIsMenuOpen(false);
+      setIsProfileMenuOpen(false);
+      navigate('/login');
+    }
   };
 
   const getRoleDisplayName = (role: string) => {

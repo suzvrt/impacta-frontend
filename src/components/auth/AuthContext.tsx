@@ -74,8 +74,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         }
       }
 
-      setIsAuthenticated(isAuth);
-      setUser(userData || null);
+      // Only update state if we're not already in a logged out state
+      // This prevents checkAuth from overriding a logout
+      if (isAuthenticated || isAuth) {
+        setIsAuthenticated(isAuth);
+        setUser(userData || null);
+      }
 
       // Clear failed auth attempts on successful auth check
       if (isAuth && (userData || tokenManager.getUserData())) {
@@ -83,8 +87,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       }
     } catch (error) {
       console.error('Auth check failed:', error);
-      setIsAuthenticated(false);
-      setUser(null);
+      // Only clear state if we're not already logged out
+      if (isAuthenticated) {
+        setIsAuthenticated(false);
+        setUser(null);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -92,12 +99,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = async () => {
     try {
+      // Clear local state immediately to prevent race conditions
+      setIsAuthenticated(false);
+      setUser(null);
+      
+      // Clear all local storage data
+      tokenManager.removeTokens();
+      
+      // Call logout API
       await authService.logout();
     } catch (error) {
       console.error('Logout error:', error);
-    } finally {
+      // Even if API call fails, ensure local state is cleared
       setIsAuthenticated(false);
       setUser(null);
+      tokenManager.removeTokens();
     }
   };
 
