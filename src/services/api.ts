@@ -57,6 +57,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && 
         !originalRequest._retry && 
         !originalRequest.url?.includes('/auth/refresh') &&
+        !originalRequest.url?.includes('/auth/logout') &&
         !window.location.pathname.includes('/login') &&
         !window.location.pathname.includes('/register') &&
         !isIOS) {

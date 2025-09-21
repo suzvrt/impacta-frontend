@@ -31,23 +31,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const checkAuth = async () => {
     try {
-      // First check if we have cached user data to avoid unnecessary API calls
-      let userData = tokenManager.getUserData();
-      
-      // If we have user data, assume we're authenticated and skip the API call
-      // This prevents loops on Safari where cookies might not be sent properly
-      if (userData) {
-        setIsAuthenticated(true);
-        setUser(userData);
-        tokenManager.clearFailedAuthAttempts();
-        setIsLoading(false);
-        return;
-      }
-
-      // Only call the API if we don't have cached user data
+      // Always verify authentication status via API call
+      // This ensures we have the most up-to-date authentication state
       const isAuth = await authService.checkAuthStatus();
+      
+      let userData = tokenManager.getUserData();
 
-      // If authenticated but we don't have cached user data, fetch it
+      // If authenticated, ensure we have user data
       if (isAuth && !userData) {
         try {
           const profile = await authService.getProfile();
@@ -71,27 +61,29 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           userData = frontendUser;
         } catch (e) {
           console.warn('Failed to fetch user profile after auth verification:', e);
+          // If we can't fetch profile, clear cached data and treat as unauthenticated
+          tokenManager.removeTokens();
+          setIsAuthenticated(false);
+          setUser(null);
+          setIsLoading(false);
+          return;
         }
       }
 
-      // Only update state if we're not already in a logged out state
-      // This prevents checkAuth from overriding a logout
-      if (isAuthenticated || isAuth) {
-        setIsAuthenticated(isAuth);
-        setUser(userData || null);
-      }
+      // Update authentication state based on API verification
+      setIsAuthenticated(isAuth);
+      setUser(isAuth ? userData : null);
 
       // Clear failed auth attempts on successful auth check
-      if (isAuth && (userData || tokenManager.getUserData())) {
+      if (isAuth) {
         tokenManager.clearFailedAuthAttempts();
       }
     } catch (error) {
       console.error('Auth check failed:', error);
-      // Only clear state if we're not already logged out
-      if (isAuthenticated) {
-        setIsAuthenticated(false);
-        setUser(null);
-      }
+      // On any error, clear authentication state
+      setIsAuthenticated(false);
+      setUser(null);
+      tokenManager.removeTokens();
     } finally {
       setIsLoading(false);
     }
@@ -103,17 +95,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsAuthenticated(false);
       setUser(null);
       
-      // Clear all local storage data
+      // Clear all local storage data immediately
       tokenManager.removeTokens();
       
-      // Call logout API
+      // Call logout API to clear server-side session and cookies
       await authService.logout();
+      
+      // Force a page reload to ensure all components are reset
+      // This prevents any cached state from interfering with the logout
+      window.location.href = '/login';
     } catch (error) {
       console.error('Logout error:', error);
       // Even if API call fails, ensure local state is cleared
       setIsAuthenticated(false);
       setUser(null);
       tokenManager.removeTokens();
+      
+      // Still redirect to login even if API call failed
+      window.location.href = '/login';
     }
   };
 

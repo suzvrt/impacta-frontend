@@ -79,13 +79,15 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
 
   const handleLogout = async () => {
     try {
+      // Close menus immediately for better UX
+      setIsMenuOpen(false);
+      setIsProfileMenuOpen(false);
+      
+      // Call logout - this will handle the redirect internally
       await logout();
     } catch (error) {
       console.error('Logout failed:', error);
-    } finally {
-      // Always close menus and navigate, even if logout fails
-      setIsMenuOpen(false);
-      setIsProfileMenuOpen(false);
+      // If logout fails, still navigate to login
       navigate('/login');
     }
   };

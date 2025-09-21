@@ -19,8 +19,9 @@ export const SessionTimeoutProvider: React.FC<SessionTimeoutProviderProps> = ({ 
       await logout();
     } catch (error) {
       console.error('Session expired logout failed:', error);
+      // If logout fails, still navigate to login
+      navigate('/login', { replace: true });
     }
-    navigate('/login', { replace: true });
   };
 
   const handleLogout = async () => {
@@ -29,8 +30,9 @@ export const SessionTimeoutProvider: React.FC<SessionTimeoutProviderProps> = ({ 
       await logout();
     } catch (error) {
       console.error('User logout failed:', error);
+      // If logout fails, still navigate to login
+      navigate('/login', { replace: true });
     }
-    navigate('/login', { replace: true });
   };
 
   const sessionConfig = getSessionConfig();

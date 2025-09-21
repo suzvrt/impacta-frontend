@@ -225,6 +225,7 @@ authApi.interceptors.response.use(
       const url: string = originalRequest.url || '';
 
       const isLoginRequest = url.includes('/auth/login');
+      const isLogoutRequest = url.includes('/auth/logout');
       const isRefreshRequest = url.includes('/auth/refresh');
       const isVerifyRequest = url.includes('/auth/verify-token');
       const isConsentRequest = url.includes('/consent/');
@@ -239,6 +240,7 @@ authApi.interceptors.response.use(
       // EXCEPT allow refresh for consent endpoints even on public pages (login flow shows modal there)
       if (
         isLoginRequest ||
+        isLogoutRequest ||
         isRefreshRequest ||
         isVerifyRequest ||
         (isOnPublicPage && !isConsentRequest)
