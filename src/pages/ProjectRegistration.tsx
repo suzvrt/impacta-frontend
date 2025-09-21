@@ -92,6 +92,7 @@ const ProjectRegistration = () => {
       promotional_video_platform: formData.promotional_video_platform?.trim() || undefined,
       promotional_video_embed_id: formData.promotional_video_embed_id?.trim() || undefined,
       promotional_video_description: formData.promotional_video_description?.trim() || undefined,
+      project_region: formData.project_region?.trim() || undefined,
       milestones: formData.milestones.map(milestone => ({
         ...milestone,
         planned_date: milestone.planned_date ? validateDate(milestone.planned_date) : ''

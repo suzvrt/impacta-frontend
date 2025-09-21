@@ -40,6 +40,7 @@ export interface ProjectFormData {
     project_city: string;
     project_state: string;
     project_country?: string;
+    project_region?: string;
 
     // Objectives (Step 2)
     general_objective: string;
@@ -156,6 +157,7 @@ const initialFormData: ProjectFormData = {
     project_city: '',
     project_state: '',
     project_country: 'Brasil',
+    project_region: '',
     general_objective: '',
     specific_objectives: [''],
     full_description: '',
