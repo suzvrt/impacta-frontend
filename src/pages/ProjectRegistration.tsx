@@ -388,16 +388,40 @@ const ProjectRegistration = () => {
       return;
     }
 
+    // Additional validation for required fields
+    if (!apiFormData.total_amount_requested || apiFormData.total_amount_requested <= 0) {
+      showWarning('Valor inválido', 'O valor total solicitado deve ser maior que zero.');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const submitData = {
         ...apiFormData,
+        // Ensure required string fields are not empty
+        project_name: apiFormData.project_name?.trim() || '',
+        executive_summary: apiFormData.executive_summary?.trim() || '',
+        general_objective: apiFormData.general_objective?.trim() || '',
+        project_city: apiFormData.project_city?.trim() || '',
+        project_state: apiFormData.project_state?.trim() || '',
+        full_description: apiFormData.full_description?.trim() || '',
+        target_audience_profile: apiFormData.target_audience_profile?.trim() || '',
+        methodology: apiFormData.methodology?.trim() || '',
+        // Numeric fields
         estimated_beneficiaries: apiFormData.estimated_beneficiaries ? Number(apiFormData.estimated_beneficiaries) : undefined,
         total_amount_requested: Number(apiFormData.total_amount_requested),
         other_funding_amount: apiFormData.other_funding_amount ? Number(apiFormData.other_funding_amount) : undefined,
         duration_months: apiFormData.duration_months ? Number(apiFormData.duration_months) : undefined,
+        // Array fields - filter out empty strings
         specific_objectives: formData.specific_objectives.filter(obj => obj.trim()),
         success_indicators: formData.success_indicators.filter(ind => ind.trim()),
+        // Optional fields - only include if they have values
+        project_country: apiFormData.project_country?.trim() || 'Brasil',
+        project_region: apiFormData.project_region?.trim() || undefined,
+        timeline_description: apiFormData.timeline_description?.trim() || undefined,
+        other_funding_description: apiFormData.other_funding_description?.trim() || undefined,
+        disbursement_notes: apiFormData.disbursement_notes?.trim() || undefined,
+        // Milestones and documents
         milestones: formData.milestones
           .filter(m => m.planned_date && m.planned_date.trim() !== '')
           .map(m => ({
