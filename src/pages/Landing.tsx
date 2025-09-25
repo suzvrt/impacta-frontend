@@ -19,7 +19,7 @@ export const Landing = () => {
 
 
   // Preload hero background image
-  const heroImageUrl = 'https://amazonia.exame.com/wp-content/uploads/2021/09/GettyImages-1257653584.jpg';
+  const heroImageUrl = 'https://res.cloudinary.com/dy6bnrlll/image/upload/v1758763614/GettyImages-1257653584_twt6wv.jpg';
   const { isLoaded: heroLoaded } = useImagePreloader({ src: heroImageUrl });
 
   useEffect(() => {

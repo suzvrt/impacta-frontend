@@ -29,7 +29,6 @@ const MyDrafts: React.FC = () => {
             variant="primary"
             className="flex items-center space-x-2"
           >
-            <span>➕</span>
             <span>{messages.drafts.newProject}</span>
           </Button>
         </div>
