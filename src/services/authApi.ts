@@ -390,12 +390,16 @@ export const authService = {
 
   logout: async (): Promise<void> => {
     try {
-      await authApi.post('/auth/logout');
+      console.log('🚪 Starting logout process...');
+      const response = await authApi.post('/auth/logout');
+      console.log('✅ Logout API call successful:', response.data);
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error('❌ Logout API call failed:', error);
     } finally {
+      console.log('🧹 Clearing local storage and CSRF token...');
       tokenManager.removeTokens();
       csrfService.clear();
+      console.log('✅ Local cleanup completed');
     }
   },
 
@@ -467,9 +471,11 @@ export const authService = {
   // New method to check authentication status via API call
   checkAuthStatus: async (): Promise<boolean> => {
     try {
-      await authApi.get('/auth/verify-token');
+      const response = await authApi.get('/auth/verify-token');
+      console.log('✅ Auth status check successful:', response.data);
       return true;
-    } catch {
+    } catch (error) {
+      console.log('❌ Auth status check failed:', error);
       return false;
     }
   },

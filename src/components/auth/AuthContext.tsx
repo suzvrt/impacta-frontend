@@ -30,15 +30,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   const checkAuth = async () => {
+    console.log('🔍 AuthContext: Starting auth check...');
     try {
       // Always verify authentication status via API call
       // This ensures we have the most up-to-date authentication state
+      console.log('🔍 AuthContext: Checking auth status via API...');
       const isAuth = await authService.checkAuthStatus();
+      console.log('🔍 AuthContext: API auth check result:', isAuth);
       
       let userData = tokenManager.getUserData();
+      console.log('🔍 AuthContext: Cached user data:', userData ? 'exists' : 'none');
 
       // If authenticated, ensure we have user data
       if (isAuth && !userData) {
+        console.log('🔍 AuthContext: Fetching user profile...');
         try {
           const profile = await authService.getProfile();
           const frontendUser: User = {
@@ -59,8 +64,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           };
           tokenManager.setUserData(frontendUser);
           userData = frontendUser;
+          console.log('🔍 AuthContext: User profile fetched and cached');
         } catch (e) {
-          console.warn('Failed to fetch user profile after auth verification:', e);
+          console.warn('❌ AuthContext: Failed to fetch user profile after auth verification:', e);
           // If we can't fetch profile, clear cached data and treat as unauthenticated
           tokenManager.removeTokens();
           setIsAuthenticated(false);
@@ -71,6 +77,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       }
 
       // Update authentication state based on API verification
+      console.log('🔍 AuthContext: Updating auth state - isAuth:', isAuth, 'userData:', userData ? 'exists' : 'none');
       setIsAuthenticated(isAuth);
       setUser(isAuth ? userData : null);
 
@@ -79,40 +86,46 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         tokenManager.clearFailedAuthAttempts();
       }
     } catch (error) {
-      console.error('Auth check failed:', error);
+      console.error('❌ AuthContext: Auth check failed:', error);
       // On any error, clear authentication state
       setIsAuthenticated(false);
       setUser(null);
       tokenManager.removeTokens();
     } finally {
       setIsLoading(false);
+      console.log('🔍 AuthContext: Auth check completed');
     }
   };
 
   const logout = async () => {
+    console.log('🚪 AuthContext: Starting logout process...');
     try {
       // Clear local state immediately to prevent race conditions
+      console.log('🧹 AuthContext: Clearing local state...');
       setIsAuthenticated(false);
       setUser(null);
       
       // Clear all local storage data immediately
+      console.log('🧹 AuthContext: Clearing local storage...');
       tokenManager.removeTokens();
       
       // Call logout API to clear server-side session and cookies
+      console.log('🌐 AuthContext: Calling logout API...');
       await authService.logout();
       
-      // Force a page reload to ensure all components are reset
-      // This prevents any cached state from interfering with the logout
-      window.location.href = '/login';
+      console.log('🔄 AuthContext: Reloading page...');
+      // Force a hard reload to clear all cached state
+      window.location.reload();
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error('❌ AuthContext: Logout error:', error);
       // Even if API call fails, ensure local state is cleared
       setIsAuthenticated(false);
       setUser(null);
       tokenManager.removeTokens();
       
-      // Still redirect to login even if API call failed
-      window.location.href = '/login';
+      console.log('🔄 AuthContext: Reloading page after error...');
+      // Force a hard reload to clear all cached state
+      window.location.reload();
     }
   };
 
@@ -121,6 +134,19 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     // This ensures consistent auth state across all pages
     checkAuth();
   }, []);
+
+  // Debug function to test logout manually
+  const debugLogout = async () => {
+    console.log('🔍 Debug: Current auth state:', { isAuthenticated, user: user?.email });
+    console.log('🔍 Debug: Local storage user data:', tokenManager.getUserData());
+    console.log('🔍 Debug: Calling logout...');
+    await logout();
+  };
+
+  // Expose debug function to window for testing
+  if (typeof window !== 'undefined') {
+    (window as any).debugLogout = debugLogout;
+  }
 
   const value: AuthContextType = {
     user,
