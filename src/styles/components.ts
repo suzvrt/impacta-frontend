@@ -56,6 +56,21 @@ export const designSystem = {
       hover: 'touch-manipulation hover:scale-105 transition-transform duration-200'
     },
 
+    // Checkbox specific styles
+    checkbox: {
+      base: 'rounded border transition-colors duration-200 focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed',
+      sizes: {
+        sm: 'w-4 h-4',
+        md: 'w-5 h-5', 
+        lg: 'w-6 h-6'
+      },
+      variants: {
+        default: 'text-navy-600 focus:ring-navy-500 border-gray-300',
+        divino: 'text-divino-600 focus:ring-divino-500 border-gray-300',
+        navy: 'text-navy-600 focus:ring-navy-500 border-gray-300'
+      }
+    },
+
     // Layout utilities - Enhanced with responsive patterns
     container: 'w-full max-w-7xl mx-auto px-0 sm:px-6 lg:px-8',
     section: 'py-6 sm:py-8 lg:py-10',
@@ -608,16 +623,17 @@ export const designSystem = {
       linkTouchNav: 'py-3 px-4', // Navigation links
       linkTouchAccessible: 'py-2 px-2 min-h-[44px]', // WCAG compliant
       
-      // Form Element Touch Targets
-      inputTouch: 'min-h-[44px] px-3 py-2', // Form inputs
-      inputTouchLarge: 'min-h-[48px] px-4 py-3', // Large form inputs
-      inputTouchAccessible: 'min-h-[48px] px-3 py-2', // WCAG compliant
-      checkboxTouch: 'w-5 h-5 touch-manipulation', // Checkbox/radio
-      checkboxTouchLarge: 'w-6 h-6 touch-manipulation', // Large checkbox
-      switchTouch: 'w-11 h-6 touch-manipulation', // Toggle switch
-      switchTouchLarge: 'w-14 h-7 touch-manipulation', // Large toggle
+    // Form Element Touch Targets
+    inputTouch: 'min-h-[44px] px-3 py-2', // Form inputs
+    inputTouchLarge: 'min-h-[48px] px-4 py-3', // Large form inputs
+    inputTouchAccessible: 'min-h-[48px] px-3 py-2', // WCAG compliant
+    checkboxTouch: 'w-5 h-5 touch-manipulation', // Checkbox/radio
+    checkboxTouchLarge: 'w-6 h-6 touch-manipulation', // Large checkbox
+    switchTouch: 'w-11 h-6 touch-manipulation', // Toggle switch
+    switchTouchLarge: 'w-14 h-7 touch-manipulation', // Large toggle
+    
       
-      // Mobile-Specific Touch Patterns
+    // Mobile-Specific Touch Patterns
       mobileOnly: 'block md:hidden', // Mobile-only elements
       mobileTouch: 'touch-manipulation active:scale-95', // Mobile touch feedback
       mobileTap: 'cursor-pointer select-none touch-manipulation', // Tap interactions
@@ -1511,8 +1527,8 @@ export const designSystem = {
         // Field group wrapper for grid layouts
         gridItem: 'flex flex-col space-y-2',
         
-        // Field group for checkbox/radio
-        choice: 'flex items-start space-x-3',
+      // Field group for checkbox/radio
+      choice: 'flex items-center space-x-3',
         
         // Field group with custom spacing
         compact: 'space-y-1',

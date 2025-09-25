@@ -1,15 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
+import { Checkbox } from '../components/ui';
 import { designSystem } from '../styles/components';
-import { companiesApi, api } from '../services/api';
+import { api } from '../services/api';
 import { API_CONFIG } from '../config/api';
-import type { BeneficiaryCompany, InvestorCompany } from '../interfaces/Company';
 import { tokenManager } from '../services/authApi';
-import { ArrowLeftIcon, CheckCircleIcon, XCircleIcon, ExclamationTriangleIcon, UserPlusIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
+import { Portal } from '../components/common';
+import { ArrowLeftIcon, CheckCircleIcon, XCircleIcon, UserPlusIcon, ArrowPathIcon, PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 
 type TabKey = 'users' | 'companies';
-type CompanySubTab = 'beneficiary' | 'investor';
 
 interface NewAdminForm {
   name: string;
@@ -17,14 +17,86 @@ interface NewAdminForm {
   role: 'admin' | 'super_admin';
 }
 
+interface AdminCompany {
+  id: number;
+  name: string;
+  cnpj: string;
+  type: 'beneficiary' | 'investor';
+  description?: string;
+  foundedAt: string;
+  website?: string;
+  sector?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  complianceStatus?: string;
+  requiresModeration: boolean;
+  createdAt: string;
+  updatedAt: string;
+  hasUser: boolean;
+  userId?: number;
+  userEmail?: string;
+  userName?: string;
+  userRole?: string;
+  userIsActive?: boolean;
+  beneficiaryDetails?: {
+    category?: string;
+    verificationStatus?: string;
+    region?: string;
+    beneficiaries?: number;
+  };
+  investorDetails?: {
+    totalInvested?: number;
+    activeInvestments?: number;
+    portfolioSize?: number;
+    minimumDonationAmount?: number;
+    maximumDonationAmount?: number;
+    annualDonationBudget?: number;
+  };
+}
+
+interface CompanyFormData {
+  name: string;
+  cnpj: string;
+  description: string;
+  foundedAt: string;
+  website?: string;
+  type: 'beneficiary' | 'investor';
+  legalStructure?: string;
+  sector?: string;
+  phone?: string;
+  companyEmail?: string;
+  zipCode?: string;
+  streetAddress?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  complianceStatus?: string;
+  requiresModeration?: boolean;
+  // Beneficiary fields
+  category?: string;
+  region?: string;
+  beneficiaries?: number;
+  impactDescription?: string;
+  primarySdg?: number;
+  secondarySdgs?: number[];
+  // Investor fields
+  donationAreas?: string[];
+  preferredRegions?: string[];
+  preferredStates?: string[];
+  preferredSdgs?: number[];
+  preferredSectors?: string[];
+  minimumDonationAmount?: number;
+  maximumDonationAmount?: number;
+  annualDonationBudget?: number;
+  donationFrequency?: string;
+  isPublicProfile?: boolean;
+  profileVisibility?: string;
+}
+
 export const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<TabKey>('users');
-  const [companySubTab, setCompanySubTab] = useState<CompanySubTab>('beneficiary');
-  const [beneficiaries, setBeneficiaries] = useState<BeneficiaryCompany[]>([]);
-  const [investors, setInvestors] = useState<InvestorCompany[]>([]);
-  const [loadingCompanies, setLoadingCompanies] = useState(false);
-  const [errorCompanies, setErrorCompanies] = useState<string | null>(null);
 
   const [newAdminOpen, setNewAdminOpen] = useState(false);
   const [newAdmin, setNewAdmin] = useState<NewAdminForm>({ name: '', email: '', role: 'admin' });
@@ -32,6 +104,25 @@ export const AdminDashboard: React.FC = () => {
   const [users, setUsers] = useState<any[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [errorUsers, setErrorUsers] = useState<string | null>(null);
+
+  // Company management states
+  const [adminCompanies, setAdminCompanies] = useState<AdminCompany[]>([]);
+  const [loadingAdminCompanies, setLoadingAdminCompanies] = useState(false);
+  const [errorAdminCompanies, setErrorAdminCompanies] = useState<string | null>(null);
+  const [companyModalOpen, setCompanyModalOpen] = useState(false);
+  const [editingCompany, setEditingCompany] = useState<AdminCompany | null>(null);
+  const [companyForm, setCompanyForm] = useState<CompanyFormData>({
+    name: '',
+    cnpj: '',
+    description: '',
+    foundedAt: '',
+    type: 'beneficiary',
+    requiresModeration: true,
+  });
+  const [savingCompany, setSavingCompany] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterType, setFilterType] = useState<'all' | 'beneficiary' | 'investor'>('all');
+  const [filterHasUser, setFilterHasUser] = useState<'all' | 'with_user' | 'without_user'>('all');
 
   const isAdmin = useMemo(() => {
     const u = tokenManager.getUserData();
@@ -43,20 +134,17 @@ export const AdminDashboard: React.FC = () => {
     // The AdminOnlyRoute component already handles access control properly
   }, []);
 
-  const loadCompanies = async () => {
-    setLoadingCompanies(true);
-    setErrorCompanies(null);
+
+  const loadAdminCompanies = async () => {
+    setLoadingAdminCompanies(true);
+    setErrorAdminCompanies(null);
     try {
-      const [beneficiaryList, investorList] = await Promise.all([
-        companiesApi.getAll(),
-        api.get(API_CONFIG.endpoints.investorCompanies.list).then(r => (Array.isArray(r.data) ? r.data : [])),
-      ]);
-      setBeneficiaries(beneficiaryList as any);
-      setInvestors(investorList as any);
+      const res = await api.get<AdminCompany[]>(`${API_CONFIG.baseURL}/admin/companies`);
+      setAdminCompanies(res.data);
     } catch (e) {
-      setErrorCompanies('Falha ao carregar empresas');
+      setErrorAdminCompanies('Falha ao carregar empresas');
     } finally {
-      setLoadingCompanies(false);
+      setLoadingAdminCompanies(false);
     }
   };
 
@@ -76,9 +164,23 @@ export const AdminDashboard: React.FC = () => {
 
   useEffect(() => {
     if (!isAdmin) return;
-    void loadCompanies();
     void loadUsers();
+    void loadAdminCompanies();
   }, [isAdmin]);
+
+  // Prevent body scroll when modals are open
+  useEffect(() => {
+    if (newAdminOpen || companyModalOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+
+    // Cleanup on unmount
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [newAdminOpen, companyModalOpen]);
 
   const handleCreateAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,25 +217,132 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleBeneficiaryVerification = async (companyId: number, status: 'pending' | 'verified' | 'rejected') => {
+
+  // ============================================================================
+  // COMPANY MANAGEMENT FUNCTIONS
+  // ============================================================================
+
+  const handleCreateCompany = () => {
+    setEditingCompany(null);
+    setCompanyForm({
+      name: '',
+      cnpj: '',
+      description: '',
+      foundedAt: '',
+      type: 'beneficiary',
+      requiresModeration: true,
+    });
+    setCompanyModalOpen(true);
+  };
+
+  const handleEditCompany = (company: AdminCompany) => {
+    setEditingCompany(company);
+    setCompanyForm({
+      name: company.name,
+      cnpj: company.cnpj,
+      description: company.description || '',
+      foundedAt: company.foundedAt,
+      website: company.website,
+      type: company.type,
+      legalStructure: '',
+      sector: company.sector,
+      phone: '',
+      companyEmail: '',
+      zipCode: '',
+      streetAddress: '',
+      city: company.city,
+      state: company.state,
+      country: company.country,
+      complianceStatus: company.complianceStatus,
+      requiresModeration: company.requiresModeration,
+      // Beneficiary fields
+      category: company.beneficiaryDetails?.category,
+      region: company.beneficiaryDetails?.region,
+      beneficiaries: company.beneficiaryDetails?.beneficiaries,
+      impactDescription: '',
+      primarySdg: undefined,
+      secondarySdgs: [],
+      // Investor fields
+      donationAreas: company.investorDetails ? [] : undefined,
+      preferredRegions: company.investorDetails ? [] : undefined,
+      preferredStates: company.investorDetails ? [] : undefined,
+      preferredSdgs: company.investorDetails ? [] : undefined,
+      preferredSectors: company.investorDetails ? [] : undefined,
+      minimumDonationAmount: company.investorDetails?.minimumDonationAmount,
+      maximumDonationAmount: company.investorDetails?.maximumDonationAmount,
+      annualDonationBudget: company.investorDetails?.annualDonationBudget,
+      donationFrequency: '',
+      isPublicProfile: true,
+      profileVisibility: 'public',
+    });
+    setCompanyModalOpen(true);
+  };
+
+  const handleSaveCompany = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!companyForm.name || !companyForm.cnpj || !companyForm.description || !companyForm.foundedAt) {
+      alert('Preencha todos os campos obrigatórios');
+      return;
+    }
+
+    setSavingCompany(true);
     try {
-      await api.patch(`${API_CONFIG.baseURL}/admin/companies/beneficiary/${companyId}/verification`, { status });
-      await loadCompanies();
-    } catch {
-      alert('Erro ao atualizar verificação');
+      if (editingCompany) {
+        await api.patch(`${API_CONFIG.baseURL}/admin/companies/${editingCompany.id}`, companyForm);
+        alert('Empresa atualizada com sucesso');
+      } else {
+        await api.post(`${API_CONFIG.baseURL}/admin/companies`, companyForm);
+        alert('Empresa criada com sucesso');
+      }
+      setCompanyModalOpen(false);
+      await loadAdminCompanies();
+    } catch (error: any) {
+      alert(error.response?.data?.message || 'Erro ao salvar empresa');
+    } finally {
+      setSavingCompany(false);
     }
   };
 
-  const handleComplianceRequest = async (companyId: number) => {
-    const requested = prompt('Quais documentos são necessários? (separe por vírgula)') || '';
+  const handleDeleteCompany = async (company: AdminCompany) => {
+    if (!confirm(`Tem certeza que deseja excluir a empresa "${company.name}"?`)) {
+      return;
+    }
+
     try {
-      await api.post(`${API_CONFIG.baseURL}/admin/companies/${companyId}/compliance/request`, { requestedDocuments: requested.split(',').map(s => s.trim()).filter(Boolean) });
-      await loadCompanies();
-      alert('Solicitação registrada');
-    } catch {
-      alert('Erro ao solicitar documentos');
+      await api.delete(`${API_CONFIG.baseURL}/admin/companies/${company.id}`);
+      alert('Empresa excluída com sucesso');
+      await loadAdminCompanies();
+    } catch (error: any) {
+      alert(error.response?.data?.message || 'Erro ao excluir empresa');
     }
   };
+
+  const filteredCompanies = useMemo(() => {
+    let filtered = adminCompanies;
+
+    // Filter by search term
+    if (searchTerm) {
+      filtered = filtered.filter(company =>
+        company.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        company.cnpj.includes(searchTerm) ||
+        company.sector?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Filter by type
+    if (filterType !== 'all') {
+      filtered = filtered.filter(company => company.type === filterType);
+    }
+
+    // Filter by user status
+    if (filterHasUser === 'with_user') {
+      filtered = filtered.filter(company => company.hasUser);
+    } else if (filterHasUser === 'without_user') {
+      filtered = filtered.filter(company => !company.hasUser);
+    }
+
+    return filtered;
+  }, [adminCompanies, searchTerm, filterType, filterHasUser]);
 
   const renderHeader = () => (
     <div className="flex items-center justify-between mb-6">
@@ -149,10 +358,17 @@ export const AdminDashboard: React.FC = () => {
         <h1 className={designSystem.heading.h2}>Painel Administrativo</h1>
       </div>
       <div className="flex items-center gap-3">
-        <Button variant="primary" onClick={() => setNewAdminOpen(true)} icon={<UserPlusIcon className="w-5 h-5" />}>
-          Novo Admin
-        </Button>
-        <Button variant="outline" onClick={() => { void loadUsers(); void loadCompanies(); }} icon={<ArrowPathIcon className="w-5 h-5" />}>
+        {activeTab === 'companies' && (
+          <Button variant="primary" onClick={handleCreateCompany} icon={<PlusIcon className="w-5 h-5" />}>
+            Nova Empresa
+          </Button>
+        )}
+        {activeTab === 'users' && (
+          <Button variant="primary" onClick={() => setNewAdminOpen(true)} icon={<UserPlusIcon className="w-5 h-5" />}>
+            Novo Admin
+          </Button>
+        )}
+        <Button variant="outline" onClick={() => { void loadUsers(); void loadAdminCompanies(); }} icon={<ArrowPathIcon className="w-5 h-5" />}>
           Atualizar
         </Button>
       </div>
@@ -274,70 +490,136 @@ export const AdminDashboard: React.FC = () => {
 
   const renderCompanies = () => (
     <div className={designSystem.table.container}>
-      <div className="flex items-center gap-2 mb-4 p-6 pb-4">
-        <button
-          className={`px-3 py-2 rounded-lg border transition-all duration-200 ${companySubTab === 'beneficiary' ? 'bg-navy text-white border-navy shadow-sm' : 'bg-white border-navy-200 text-navy hover:bg-navy-50 hover:border-navy-300'}`}
-          onClick={() => setCompanySubTab('beneficiary')}
-        >
-          Beneficiárias
-        </button>
-        <button
-          className={`px-3 py-2 rounded-lg border transition-all duration-200 ${companySubTab === 'investor' ? 'bg-navy text-white border-navy shadow-sm' : 'bg-white border-navy-200 text-navy hover:bg-navy-50 hover:border-navy-300'}`}
-          onClick={() => setCompanySubTab('investor')}
-        >
-          Investidoras
-        </button>
+      {/* Search and Filters */}
+      <div className="p-6 pb-4 border-b border-gray-200">
+        <div className="flex flex-col sm:flex-row gap-4 mb-4">
+          <div className="flex-1">
+            <div className="relative">
+              <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Buscar por nome, CNPJ ou setor..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
+              />
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <select
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value as any)}
+              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
+            >
+              <option value="all">Todos os tipos</option>
+              <option value="beneficiary">Beneficiárias</option>
+              <option value="investor">Investidoras</option>
+            </select>
+            <select
+              value={filterHasUser}
+              onChange={(e) => setFilterHasUser(e.target.value as any)}
+              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
+            >
+              <option value="all">Todas</option>
+              <option value="with_user">Com usuário</option>
+              <option value="without_user">Sem usuário</option>
+            </select>
+          </div>
+        </div>
+        <div className="text-sm text-gray-600">
+          {filteredCompanies.length} empresa(s) encontrada(s)
+        </div>
       </div>
-      {loadingCompanies ? (
-        <div className="flex items-center gap-2 text-navy-600 p-6"><ArrowPathIcon className="w-5 h-5 animate-spin" /> Carregando empresas...</div>
-      ) : errorCompanies ? (
-        <div className="text-red-600 p-6">{errorCompanies}</div>
+
+      {/* Companies Table */}
+      {loadingAdminCompanies ? (
+        <div className="flex items-center gap-2 text-navy-600 p-6">
+          <ArrowPathIcon className="w-5 h-5 animate-spin" /> 
+          Carregando empresas...
+        </div>
+      ) : errorAdminCompanies ? (
+        <div className="text-red-600 p-6">{errorAdminCompanies}</div>
       ) : (
         <table className={designSystem.table.table}>
-            <thead className={designSystem.table.header}>
-              <tr>
-                <th className={designSystem.table.headerCell}>Nome</th>
-                <th className={designSystem.table.headerCell}>Tipo</th>
-                <th className={designSystem.table.headerCell}>Status</th>
-                <th className={designSystem.table.headerCell}>Ações</th>
-              </tr>
-            </thead>
-            <tbody className={designSystem.table.body}>
-              {(companySubTab === 'beneficiary' ? beneficiaries : investors).map((c: any) => (
-                <tr key={c.id} className={designSystem.table.row}>
-                  <td className={designSystem.table.cell}>{c.name}</td>
-                  <td className={designSystem.table.cell}>{getCompanyTypeText(c.type)}</td>
-                  <td className={designSystem.table.cell}>
-                    {companySubTab === 'beneficiary' ? (
-                      <span className="inline-flex items-center gap-1 text-navy-700">{getStatusText(c?.beneficiaryDetails?.verificationStatus || 'pending', true)}</span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-navy-700">{getStatusText(c.complianceStatus || 'pending', false)}</span>
+          <thead className={designSystem.table.header}>
+            <tr>
+              <th className={designSystem.table.headerCell}>Nome</th>
+              <th className={designSystem.table.headerCell}>CNPJ</th>
+              <th className={designSystem.table.headerCell}>Tipo</th>
+              <th className={designSystem.table.headerCell}>Usuário</th>
+              <th className={designSystem.table.headerCell}>Status</th>
+              <th className={designSystem.table.headerCell}>Ações</th>
+            </tr>
+          </thead>
+          <tbody className={designSystem.table.body}>
+            {filteredCompanies.map((company) => (
+              <tr key={company.id} className={designSystem.table.row}>
+                <td className={designSystem.table.cell}>
+                  <div>
+                    <div className="font-medium">{company.name}</div>
+                    {company.sector && (
+                      <div className="text-sm text-gray-500">{company.sector}</div>
                     )}
-                  </td>
-                  <td className={designSystem.table.cell}>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {companySubTab === 'beneficiary' ? (
-                        <>
-                          <Button variant="success" size="small" onClick={() => handleBeneficiaryVerification(c.id, 'verified')}>
-                            Verificar
-                          </Button>
-                          <Button variant="danger" size="small" onClick={() => handleBeneficiaryVerification(c.id, 'rejected')}>
-                            Rejeitar
-                          </Button>
-                        </>
-                      ) : (
-                        <>
-                          <Button variant="warning" size="small" onClick={() => handleComplianceRequest(c.id)} icon={<ExclamationTriangleIcon className="w-4 h-4" />}>
-                            Solicitar Documentos
-                          </Button>
-                        </>
-                      )}
+                  </div>
+                </td>
+                <td className={designSystem.table.cell}>{company.cnpj}</td>
+                <td className={designSystem.table.cell}>
+                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                    company.type === 'beneficiary' 
+                      ? 'bg-green-100 text-green-800' 
+                      : 'bg-blue-100 text-blue-800'
+                  }`}>
+                    {getCompanyTypeText(company.type)}
+                  </span>
+                </td>
+                <td className={designSystem.table.cell}>
+                  {company.hasUser ? (
+                    <div className="flex items-center gap-1 text-green-700">
+                      <CheckCircleIcon className="w-4 h-4" />
+                      <span className="text-sm">{company.userName}</span>
                     </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  ) : (
+                    <div className="flex items-center gap-1 text-gray-500">
+                      <XCircleIcon className="w-4 h-4" />
+                      <span className="text-sm">Sem usuário</span>
+                    </div>
+                  )}
+                </td>
+                <td className={designSystem.table.cell}>
+                  <span className="inline-flex items-center gap-1 text-navy-700">
+                    {company.type === 'beneficiary' ? (
+                      getStatusText(company.beneficiaryDetails?.verificationStatus || 'pending', true)
+                    ) : (
+                      getStatusText(company.complianceStatus || 'pending', false)
+                    )}
+                  </span>
+                </td>
+                <td className={designSystem.table.cell}>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Button 
+                      variant="outline" 
+                      size="small" 
+                      onClick={() => handleEditCompany(company)}
+                      icon={<PencilIcon className="w-4 h-4" />}
+                    >
+                      Editar
+                    </Button>
+                    {!company.hasUser && (
+                      <Button 
+                        variant="danger" 
+                        size="small" 
+                        onClick={() => handleDeleteCompany(company)}
+                        icon={<TrashIcon className="w-4 h-4" />}
+                      >
+                        Excluir
+                      </Button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </div>
   );
@@ -345,58 +627,229 @@ export const AdminDashboard: React.FC = () => {
   const renderNewAdminModal = () => {
     if (!newAdminOpen) return null;
     return (
-      <div className={designSystem.modal.overlay}>
-        <div className={`${designSystem.modal.content} w-full max-w-lg`}>
-          <div className={designSystem.modal.header}>
-            <h3 className={designSystem.modal.title}>Novo Usuário</h3>
-            <button
-              onClick={() => setNewAdminOpen(false)}
-              className={designSystem.modal.closeButton}
-              aria-label="Fechar modal"
-            >
-              ✕
-            </button>
-          </div>
-          <div className={designSystem.modal.body}>
-            <form onSubmit={handleCreateAdmin} className="space-y-4">
-              <div>
-                <label className={designSystem.form.label.base}>Nome</label>
-                <input
-                  className={designSystem.input.base}
-                  value={newAdmin.name}
-                  onChange={(e) => setNewAdmin((s) => ({ ...s, name: e.target.value }))}
-                  required
-                />
-              </div>
-              <div>
-                <label className={designSystem.form.label.base}>E-mail</label>
-                <input
-                  type="email"
-                  className={designSystem.input.base}
-                  value={newAdmin.email}
-                  onChange={(e) => setNewAdmin((s) => ({ ...s, email: e.target.value }))}
-                  required
-                />
-              </div>
-              <div>
-                <label className={designSystem.form.label.base}>Papel</label>
-                <select
-                  className={designSystem.select.base}
-                  value={newAdmin.role}
-                  onChange={(e) => setNewAdmin((s) => ({ ...s, role: e.target.value as any }))}
-                >
-                  <option value="admin">Admin</option>
-                  <option value="super_admin">Super Admin</option>
-                </select>
-              </div>
-            </form>
-          </div>
-          <div className={designSystem.modal.footer}>
-            <Button type="button" variant="ghost" onClick={() => setNewAdminOpen(false)}>Cancelar</Button>
-            <Button type="submit" loading={creatingAdmin} onClick={handleCreateAdmin}>Salvar</Button>
+      <Portal>
+        <div className="fixed inset-0 z-[9999] bg-navy/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-divino-500/20">
+            <div className="flex justify-between items-center p-6 border-b border-divino-500/20">
+              <h3 className="text-xl font-bold text-navy">Novo Usuário</h3>
+              <button
+                onClick={() => setNewAdminOpen(false)}
+                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
+                aria-label="Fechar modal"
+              >
+                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </button>
+            </div>
+            <div className="p-6">
+              <form onSubmit={handleCreateAdmin} className="space-y-4">
+                <div>
+                  <label className={designSystem.form.label.base}>Nome</label>
+                  <input
+                    className={designSystem.input.base}
+                    value={newAdmin.name}
+                    onChange={(e) => setNewAdmin((s) => ({ ...s, name: e.target.value }))}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className={designSystem.form.label.base}>E-mail</label>
+                  <input
+                    type="email"
+                    className={designSystem.input.base}
+                    value={newAdmin.email}
+                    onChange={(e) => setNewAdmin((s) => ({ ...s, email: e.target.value }))}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className={designSystem.form.label.base}>Papel</label>
+                  <select
+                    className={designSystem.select.base}
+                    value={newAdmin.role}
+                    onChange={(e) => setNewAdmin((s) => ({ ...s, role: e.target.value as any }))}
+                  >
+                    <option value="admin">Admin</option>
+                    <option value="super_admin">Super Admin</option>
+                  </select>
+                </div>
+              </form>
+            </div>
+            <div className="flex justify-end gap-3 p-6 border-t border-divino-500/20">
+              <Button type="button" variant="ghost" onClick={() => setNewAdminOpen(false)}>Cancelar</Button>
+              <Button type="submit" loading={creatingAdmin} onClick={handleCreateAdmin}>Salvar</Button>
+            </div>
           </div>
         </div>
-      </div>
+      </Portal>
+    );
+  };
+
+  const renderCompanyModal = () => {
+    if (!companyModalOpen) return null;
+    return (
+      <Portal>
+        <div className="fixed inset-0 z-[9999] bg-navy/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-divino-500/20">
+            <div className="flex justify-between items-center p-6 border-b border-divino-500/20">
+              <h3 className="text-xl font-bold text-navy">
+                {editingCompany ? 'Editar Empresa' : 'Nova Empresa'}
+              </h3>
+              <button
+                onClick={() => setCompanyModalOpen(false)}
+                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
+                aria-label="Fechar modal"
+              >
+                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </button>
+            </div>
+            <div className="p-6">
+            <form onSubmit={handleSaveCompany} className="space-y-6">
+              {/* Basic Information */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className={designSystem.form.label.base}>Nome da Empresa *</label>
+                  <input
+                    className={designSystem.input.base}
+                    value={companyForm.name}
+                    onChange={(e) => setCompanyForm((s) => ({ ...s, name: e.target.value }))}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className={designSystem.form.label.base}>CNPJ *</label>
+                  <input
+                    className={designSystem.input.base}
+                    value={companyForm.cnpj}
+                    onChange={(e) => setCompanyForm((s) => ({ ...s, cnpj: e.target.value }))}
+                    placeholder="00.000.000/0000-00"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className={designSystem.form.label.base}>Descrição *</label>
+                <textarea
+                  className={designSystem.input.base}
+                  rows={3}
+                  value={companyForm.description}
+                  onChange={(e) => setCompanyForm((s) => ({ ...s, description: e.target.value }))}
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className={designSystem.form.label.base}>Data de Fundação *</label>
+                  <input
+                    type="date"
+                    className={designSystem.input.base}
+                    value={companyForm.foundedAt}
+                    onChange={(e) => setCompanyForm((s) => ({ ...s, foundedAt: e.target.value }))}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className={designSystem.form.label.base}>Website</label>
+                  <input
+                    type="url"
+                    className={designSystem.input.base}
+                    value={companyForm.website || ''}
+                    onChange={(e) => setCompanyForm((s) => ({ ...s, website: e.target.value }))}
+                    placeholder="https://exemplo.com"
+                  />
+                </div>
+                <div>
+                  <label className={designSystem.form.label.base}>Tipo *</label>
+                  <select
+                    className={designSystem.select.base}
+                    value={companyForm.type}
+                    onChange={(e) => setCompanyForm((s) => ({ ...s, type: e.target.value as any }))}
+                    required
+                  >
+                    <option value="beneficiary">Beneficiária</option>
+                    <option value="investor">Investidora</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Additional Information */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className={designSystem.form.label.base}>Setor</label>
+                  <input
+                    className={designSystem.input.base}
+                    value={companyForm.sector || ''}
+                    onChange={(e) => setCompanyForm((s) => ({ ...s, sector: e.target.value }))}
+                    placeholder="Ex: Tecnologia, Saúde, Educação"
+                  />
+                </div>
+                <div>
+                  <label className={designSystem.form.label.base}>E-mail da Empresa</label>
+                  <input
+                    type="email"
+                    className={designSystem.input.base}
+                    value={companyForm.companyEmail || ''}
+                    onChange={(e) => setCompanyForm((s) => ({ ...s, companyEmail: e.target.value }))}
+                    placeholder="contato@empresa.com"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className={designSystem.form.label.base}>Cidade</label>
+                  <input
+                    className={designSystem.input.base}
+                    value={companyForm.city || ''}
+                    onChange={(e) => setCompanyForm((s) => ({ ...s, city: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <label className={designSystem.form.label.base}>Estado</label>
+                  <input
+                    className={designSystem.input.base}
+                    value={companyForm.state || ''}
+                    onChange={(e) => setCompanyForm((s) => ({ ...s, state: e.target.value }))}
+                    placeholder="SP"
+                    maxLength={2}
+                  />
+                </div>
+                <div>
+                  <label className={designSystem.form.label.base}>País</label>
+                  <input
+                    className={designSystem.input.base}
+                    value={companyForm.country || 'Brasil'}
+                    onChange={(e) => setCompanyForm((s) => ({ ...s, country: e.target.value }))}
+                  />
+                </div>
+              </div>
+
+              <Checkbox
+                id="requiresModeration"
+                checked={companyForm.requiresModeration ?? false}
+                onChange={(checked) => setCompanyForm((s) => ({ ...s, requiresModeration: checked }))}
+                label="Requer moderação"
+                variant="navy"
+                size="md"
+              />
+            </form>
+            </div>
+            <div className="flex justify-end gap-3 p-6 border-t border-divino-500/20">
+              <Button type="button" variant="ghost" onClick={() => setCompanyModalOpen(false)}>
+                Cancelar
+              </Button>
+              <Button type="submit" loading={savingCompany} onClick={handleSaveCompany}>
+                {editingCompany ? 'Atualizar' : 'Criar'} Empresa
+              </Button>
+            </div>
+          </div>
+        </div>
+      </Portal>
     );
   };
 
@@ -406,6 +859,7 @@ export const AdminDashboard: React.FC = () => {
       {renderTabs()}
       {activeTab === 'users' ? renderUsers() : renderCompanies()}
       {renderNewAdminModal()}
+      {renderCompanyModal()}
     </div>
   );
 };
