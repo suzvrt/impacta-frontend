@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+// Step 0: Company Selection Schema (for admin users)
+export const companySelectionSchema = z.object({
+  company_id: z.number()
+    .min(1, 'ID da empresa deve ser um número positivo')
+    .refine((val) => val > 0, 'ID da empresa é obrigatório')
+});
+
 // Step 1: Basic Info Schema
 export const basicInfoSchema = z.object({
   project_name: z.string()
@@ -238,6 +245,7 @@ export const completeProjectSchema = basicInfoSchema
   .merge(videoSchema);
 
 // Export types for TypeScript inference
+export type CompanySelectionData = z.infer<typeof companySelectionSchema>;
 export type BasicInfoData = z.infer<typeof basicInfoSchema>;
 export type ObjectivesData = z.infer<typeof objectivesSchema>;
 export type SDGData = z.infer<typeof sdgSchema>;
@@ -251,6 +259,7 @@ export type CompleteProjectData = z.infer<typeof completeProjectSchema>;
 
 // Step validation mapping
 export const stepSchemas = {
+  0: companySelectionSchema,
   1: basicInfoSchema,
   2: objectivesSchema,
   3: sdgSchema,
@@ -266,11 +275,19 @@ export const stepSchemas = {
 export const validateStep = (step: number, data: any): { success: boolean; errors: Record<string, string> } => {
   const schema = stepSchemas[step as keyof typeof stepSchemas];
   if (!schema) {
+    console.log('validateStep: No schema found for step:', step);
     return { success: false, errors: { general: 'Invalid step number' } };
+  }
+  
+  if (step === 0) {
+    console.log('validateStep: Step 0 validation:', { step, data, schema });
   }
   
   try {
     schema.parse(data);
+    if (step === 0) {
+      console.log('validateStep: Step 0 validation successful');
+    }
     return { success: true, errors: {} };
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -279,7 +296,13 @@ export const validateStep = (step: number, data: any): { success: boolean; error
         const path = err.path.join('.');
         errors[path] = err.message;
       });
+      if (step === 0) {
+        console.log('validateStep: Step 0 validation failed:', errors);
+      }
       return { success: false, errors };
+    }
+    if (step === 0) {
+      console.log('validateStep: Step 0 validation error:', error);
     }
     return { success: false, errors: { general: 'Validation error' } };
   }

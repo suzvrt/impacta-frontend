@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { HomeIcon } from '@heroicons/react/24/outline';
-import { PageLayout } from '../components/ui/PageLayout';
+import { ArrowPathIcon } from '@heroicons/react/24/outline';
+import { DashboardPageLayout } from '../components/layout';
 import { Button } from '../components/ui/Button';
 import { Select } from '../components/ui/Select';
 import { Alert } from '../components/ui/Alert';
@@ -484,40 +484,33 @@ export const ModerationQueue = () => {
     setFilters(prev => ({ ...prev, [key]: value, page: 1 }));
   };
 
+  // Prepare actions for header
+  const headerActions = (
+    <>
+      <Button variant="outline" onClick={loadProjects} icon={<ArrowPathIcon className="w-5 h-5" />}>
+        Atualizar
+      </Button>
+      <Button variant="primary">
+        {messages.moderation.queue.actions.bulkActions}
+      </Button>
+    </>
+  );
+
   return (
-    <PageLayout 
+    <DashboardPageLayout
       title={messages.moderation.queue.title}
       subtitle={messages.moderation.queue.subtitle}
+      showBackButton={true}
+      actions={headerActions}
     >
-      <div className="space-y-6">
-        {/* Header with Navigation */}
-        <div className="flex justify-between items-start">
-          <div className="flex items-center space-x-4">
-            {/* Home Button */}
-            <Button
-              variant="outline"
-              onClick={() => navigate('/')}
-              icon={<HomeIcon className="w-5 h-5" />}
-              iconPosition="left"
-            >
-              Página Inicial
-            </Button>
-            {/* Dashboard Button */}
-            <Link to="/moderation">
-              <Button variant="ghost">
-                Dashboard
-              </Button>
-            </Link>
-          </div>
-          <div className="flex space-x-4">
-            <Button variant="outline" onClick={loadProjects}>
-              Atualizar
-            </Button>
-            <Button variant="primary">
-              {messages.moderation.queue.actions.bulkActions}
-            </Button>
-          </div>
-        </div>
+      {/* Navigation Links */}
+      <div className="flex items-center space-x-4 mb-6">
+        <Link to="/moderation">
+          <Button variant="ghost">
+            Dashboard
+          </Button>
+        </Link>
+      </div>
 
         {/* Filters */}
         <div className={designSystem.moderation.filterPanel}>
@@ -694,7 +687,6 @@ export const ModerationQueue = () => {
             </div>
           </div>
         )}
-      </div>
 
       {/* Quick Action Modals */}
       <QuickApprovalModal
@@ -732,6 +724,6 @@ export const ModerationQueue = () => {
         }}
         projectName={assignModal.project?.projectName || ''}
       />
-    </PageLayout>
+    </DashboardPageLayout>
   );
 }; 

@@ -355,7 +355,7 @@ const InvestmentManagement: React.FC = () => {
 
   if (isLoading || isLoadingProject) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="bg-gray-50">
         <div className="container mx-auto px-4 py-8">
           <div className="flex justify-center py-12">
             <LoadingSpinner size="lg" />
@@ -367,7 +367,7 @@ const InvestmentManagement: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="bg-gray-50">
         <div className="container mx-auto px-4 py-8">
           <Alert variant="error" title="Erro">
             {error}

@@ -16,6 +16,7 @@ export interface UseStepValidationResult {
 
 // Define which steps are required vs optional
 const STEP_REQUIREMENTS = {
+  0: 'required', // Company Selection - required for admin users
   1: 'required', // Basic Info - required
   2: 'required', // Objectives - required  
   3: 'required', // SDGs - required
@@ -34,7 +35,7 @@ export const useStepValidation = (): UseStepValidationResult => {
   const stepValidations = useMemo(() => {
     const validations: Record<number, StepValidationResult> = {};
 
-    for (let step = 1; step <= 9; step++) {
+    for (let step = 0; step <= 9; step++) {
       const schema = stepSchemas[step as keyof typeof stepSchemas];
       
       if (!schema) {
@@ -45,6 +46,10 @@ export const useStepValidation = (): UseStepValidationResult => {
       try {
         // Validate the step data
         const result = validateStep(step, formData);
+        
+        if (step === 0) {
+          console.log('Step0 validation:', { step, formData, result });
+        }
         
         if (result.success) {
           validations[step] = { isValid: true, errors: {} };
@@ -64,7 +69,7 @@ export const useStepValidation = (): UseStepValidationResult => {
 
   // Check if all required steps are valid
   const allRequiredStepsValid = useMemo(() => {
-    for (let step = 1; step <= 9; step++) {
+    for (let step = 0; step <= 9; step++) {
       const requirement = STEP_REQUIREMENTS[step as keyof typeof STEP_REQUIREMENTS];
       
       if (requirement === 'required' && !stepValidations[step]?.isValid) {

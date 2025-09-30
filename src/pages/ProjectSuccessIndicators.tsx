@@ -10,7 +10,7 @@ const ProjectSuccessIndicators: React.FC = () => {
 
   if (!projectId) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="bg-gray-50 flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <h2 className="text-2xl font-bold text-gray-900">{messages.projectSuccessIndicators.projectNotFound}</h2>
           <p className="text-gray-600 mt-2">{messages.projectSuccessIndicators.projectIdRequired}</p>
@@ -23,7 +23,7 @@ const ProjectSuccessIndicators: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="bg-gray-50">
       <div className="bg-white shadow">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">

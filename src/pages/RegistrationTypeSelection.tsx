@@ -4,7 +4,7 @@ import { NavigationHeader } from '../components/common';
 
 export const RegistrationTypeSelection = () => {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="bg-gray-50">
       <NavigationHeader showBack={true} />
       
       <div className="max-w-4xl mx-auto px-4 py-12">

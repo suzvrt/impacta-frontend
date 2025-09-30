@@ -33,7 +33,7 @@ export const InvestorCompanyRegistration = () => {
 
   if (showSuccessMessage) {
     return (
-      <div className="min-h-screen  from-primary-900/5 via-primary-500/3 to-primary-500/5 relative">
+      <div className="bg-gradient-to-br from-primary-900/5 via-primary-500/3 to-primary-500/5 relative">
         {/* Background decorative elements */}
         <div className="fixed inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-1/4 -right-32 w-96 h-96 bg-success-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
@@ -41,7 +41,7 @@ export const InvestorCompanyRegistration = () => {
           <div className="absolute top-1/3 left-1/4 w-96 h-96 bg-primary-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob" style={{animationDelay: '4s'}}></div>
         </div>
 
-        <div className="relative z-10 flex flex-col justify-center py-12 px-4 min-h-screen">
+        <div className="relative z-10 flex flex-col justify-center py-12 px-4 min-h-[80vh]">
           <div className="max-w-2xl mx-auto text-center">
             <Card className="p-8 md:p-12">
               {/* Success Icon */}
@@ -76,7 +76,7 @@ export const InvestorCompanyRegistration = () => {
   }
 
   return (
-    <div className="min-h-screen  from-primary-900/5 via-primary-500/3 to-primary-500/5 relative">
+    <div className="bg-gradient-to-br from-primary-900/5 via-primary-500/3 to-primary-500/5 relative">
       {/* Background decorative elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/4 -right-32 w-96 h-96 bg-primary-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>

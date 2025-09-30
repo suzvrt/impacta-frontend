@@ -81,8 +81,8 @@ const ProjectTracking: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="flex items-center justify-center h-screen">
+      <div className="bg-gray-50">
+        <div className="flex items-center justify-center min-h-[60vh]">
           <LoadingSpinner size="lg" />
         </div>
       </div>
@@ -91,7 +91,7 @@ const ProjectTracking: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="bg-gray-50">
         <div className="container mx-auto px-4 py-8">
           <Alert variant="error" title="Erro ao carregar dados">
             Não foi possível carregar os dados do projeto. Tente novamente.
@@ -103,7 +103,7 @@ const ProjectTracking: React.FC = () => {
 
   if (!trackingData) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="bg-gray-50">
         <div className="container mx-auto px-4 py-8">
           <Alert variant="error" title="Projeto não encontrado">
             O projeto solicitado não foi encontrado.

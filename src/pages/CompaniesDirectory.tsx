@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
-import { PageLayout } from '../components/ui/PageLayout';
+import { DashboardPageLayout } from '../components/layout';
 import { Badge } from '../components/ui/Badge';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { SearchBar } from '../components/common/SearchBar';
@@ -150,21 +150,22 @@ export const CompaniesDirectory = () => {
 
   if (error) {
     return (
-      <PageLayout title="Diretório de Empresas">
+      <DashboardPageLayout title="Diretório de Empresas">
         <div className="text-center py-12">
           <p className={designSystem.heading.h3}>{error}</p>
         </div>
-      </PageLayout>
+      </DashboardPageLayout>
     );
   }
 
   return (
-    <PageLayout
+    <DashboardPageLayout
       title="Diretório de Empresas"
       subtitle="Descubra organizações beneficiárias e empresas investidoras em nossa plataforma"
+      showBackButton={true}
     >
-      {/* Search and Filter Header */}
-      <div className="mb-8">
+      <div className="space-y-6">
+        {/* Search and Filter Header */}
         <Card>
           <div className="space-y-4">
             <div className="w-full max-w-md">
@@ -277,6 +278,6 @@ export const CompaniesDirectory = () => {
           ))}
         </div>
       )}
-    </PageLayout>
+    </DashboardPageLayout>
   );
 }; 

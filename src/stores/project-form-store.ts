@@ -82,6 +82,9 @@ export interface ProjectFormData {
     promotional_video_platform: string;
     promotional_video_embed_id: string;
     promotional_video_description: string;
+
+    // Admin company selection (Step 0 - only for admins)
+    company_id?: number;
 }
 
 export interface ProjectFormState {
@@ -182,7 +185,10 @@ const initialFormData: ProjectFormData = {
     promotional_video_url: '',
     promotional_video_platform: '',
     promotional_video_embed_id: '',
-    promotional_video_description: ''
+    promotional_video_description: '',
+
+    // Admin company selection
+    company_id: undefined
 };
 
 export const useProjectFormStore = create<ProjectFormState>()(
@@ -242,7 +248,7 @@ export const useProjectFormStore = create<ProjectFormState>()(
                 // Reset form
                 resetForm: () => set({
                     formData: initialFormData,
-                    currentStep: 1,
+                    currentStep: 1, // Will be adjusted by ProjectRegistration component based on user role
                     errors: {},
                     touched: {},
                     touchedSteps: {},

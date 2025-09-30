@@ -1,15 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
-import { Checkbox } from '../components/ui';
+import { Checkbox, DashboardStatsGrid, TabNavigation } from '../components/ui';
+import { DashboardPageLayout } from '../components/layout';
 import { designSystem } from '../styles/components';
 import { api } from '../services/api';
 import { API_CONFIG } from '../config/api';
 import { tokenManager } from '../services/authApi';
 import { Portal } from '../components/common';
-import { ArrowLeftIcon, CheckCircleIcon, XCircleIcon, UserPlusIcon, ArrowPathIcon, PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { AdminProjectsList } from '../components/admin/AdminProjectsList';
+import { CheckCircleIcon, XCircleIcon, UserPlusIcon, ArrowPathIcon, PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, UsersIcon, BuildingOfficeIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
 
-type TabKey = 'users' | 'companies';
+type TabKey = 'users' | 'companies' | 'projects';
 
 interface NewAdminForm {
   name: string;
@@ -344,53 +346,6 @@ export const AdminDashboard: React.FC = () => {
     return filtered;
   }, [adminCompanies, searchTerm, filterType, filterHasUser]);
 
-  const renderHeader = () => (
-    <div className="flex items-center justify-between mb-6">
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => navigate(-1)}
-          aria-label="Voltar"
-          className="p-2 rounded-lg border border-navy-200 hover:bg-navy-50"
-          title="Voltar"
-        >
-          <ArrowLeftIcon className="w-5 h-5 text-navy-700" />
-        </button>
-        <h1 className={designSystem.heading.h2}>Painel Administrativo</h1>
-      </div>
-      <div className="flex items-center gap-3">
-        {activeTab === 'companies' && (
-          <Button variant="primary" onClick={handleCreateCompany} icon={<PlusIcon className="w-5 h-5" />}>
-            Nova Empresa
-          </Button>
-        )}
-        {activeTab === 'users' && (
-          <Button variant="primary" onClick={() => setNewAdminOpen(true)} icon={<UserPlusIcon className="w-5 h-5" />}>
-            Novo Admin
-          </Button>
-        )}
-        <Button variant="outline" onClick={() => { void loadUsers(); void loadAdminCompanies(); }} icon={<ArrowPathIcon className="w-5 h-5" />}>
-          Atualizar
-        </Button>
-      </div>
-    </div>
-  );
-
-  const renderTabs = () => (
-    <div className="flex gap-2 mb-4">
-      <button
-        className={`px-4 py-2 rounded-xl border transition-all duration-200 ${activeTab === 'users' ? 'bg-navy text-white border-navy shadow-sm' : 'bg-white border-navy-200 text-navy hover:bg-navy-50 hover:border-navy-300'}`}
-        onClick={() => setActiveTab('users')}
-      >
-        Usuários
-      </button>
-      <button
-        className={`px-4 py-2 rounded-xl border transition-all duration-200 ${activeTab === 'companies' ? 'bg-navy text-white border-navy shadow-sm' : 'bg-white border-navy-200 text-navy hover:bg-navy-50 hover:border-navy-300'}`}
-        onClick={() => setActiveTab('companies')}
-      >
-        Empresas
-      </button>
-    </div>
-  );
 
   const renderUsers = () => (
     <div className={designSystem.table.container}>
@@ -853,14 +808,118 @@ export const AdminDashboard: React.FC = () => {
     );
   };
 
+  // Prepare stats for DashboardStatsGrid
+  const stats = [
+    {
+      title: 'Total de Usuários',
+      value: users.length,
+      icon: <UsersIcon className="w-6 h-6" />,
+      color: 'blue' as const,
+      description: 'Usuários cadastrados no sistema'
+    },
+    {
+      title: 'Empresas Cadastradas',
+      value: adminCompanies.length,
+      icon: <BuildingOfficeIcon className="w-6 h-6" />,
+      color: 'green' as const,
+      description: 'Empresas beneficiárias e investidoras'
+    },
+    {
+      title: 'Projetos Ativos',
+      value: 'N/A', // Will be updated when AdminProjectsList provides this data
+      icon: <DocumentTextIcon className="w-6 h-6" />,
+      color: 'purple' as const,
+      description: 'Projetos em análise e aprovados'
+    }
+  ];
+
+  // Prepare tabs for TabNavigation
+  const tabs = [
+    {
+      id: 'users',
+      label: 'Usuários',
+      icon: <UsersIcon className="w-4 h-4" />,
+      count: users.length
+    },
+    {
+      id: 'companies',
+      label: 'Empresas',
+      icon: <BuildingOfficeIcon className="w-4 h-4" />,
+      count: adminCompanies.length
+    },
+    {
+      id: 'projects',
+      label: 'Projetos',
+      icon: <DocumentTextIcon className="w-4 h-4" />
+    }
+  ];
+
+  // Prepare actions for header
+  const headerActions = (
+    <>
+      {activeTab === 'companies' && (
+        <div className="flex gap-2">
+          <Button variant="primary" onClick={handleCreateCompany} icon={<PlusIcon className="w-5 h-5" />}>
+            Nova Empresa
+          </Button>
+          <Button 
+            variant="outline" 
+            onClick={() => navigate('/project-registration')} 
+            icon={<PlusIcon className="w-5 h-5" />}
+          >
+            Cadastrar Projeto
+          </Button>
+        </div>
+      )}
+      {activeTab === 'users' && (
+        <div className="flex gap-2">
+          <Button variant="primary" onClick={() => setNewAdminOpen(true)} icon={<UserPlusIcon className="w-5 h-5" />}>
+            Novo Admin
+          </Button>
+          <Button 
+            variant="outline" 
+            onClick={() => navigate('/project-registration')} 
+            icon={<PlusIcon className="w-5 h-5" />}
+          >
+            Cadastrar Projeto
+          </Button>
+        </div>
+      )}
+      <Button variant="outline" onClick={() => { void loadUsers(); void loadAdminCompanies(); }} icon={<ArrowPathIcon className="w-5 h-5" />}>
+        Atualizar
+      </Button>
+    </>
+  );
+
   return (
-    <div className={designSystem.container}>
-      {renderHeader()}
-      {renderTabs()}
-      {activeTab === 'users' ? renderUsers() : renderCompanies()}
-      {renderNewAdminModal()}
-      {renderCompanyModal()}
-    </div>
+    <DashboardPageLayout
+      title="Painel Administrativo"
+      subtitle="Gerencie usuários, empresas e projetos do sistema"
+      showBackButton={true}
+      actions={headerActions}
+    >
+      <div className="space-y-6">
+        {/* Stats Grid */}
+        <DashboardStatsGrid stats={stats} columns={3} />
+        
+        {/* Tab Navigation */}
+        <TabNavigation
+          tabs={tabs}
+          activeTab={activeTab}
+          onTabChange={(tab) => setActiveTab(tab as TabKey)}
+          variant="admin"
+        />
+        
+        {/* Tab Content */}
+        {activeTab === 'users' && renderUsers()}
+        {activeTab === 'companies' && renderCompanies()}
+        {activeTab === 'projects' && <AdminProjectsList />}
+        
+        {/* Modals */}
+        {renderNewAdminModal()}
+        {renderCompanyModal()}
+      </div>
+    </DashboardPageLayout>
   );
 };
 

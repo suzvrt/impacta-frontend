@@ -45,17 +45,30 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
   // Close menus when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      const menu = document.getElementById('mobile-menu');
-      const button = document.getElementById('menu-button');
-      const profileMenu = document.getElementById('profile-menu');
-      const profileButton = document.getElementById('profile-button');
-
-      if (menu && button && !menu.contains(event.target as Node) && !button.contains(event.target as Node)) {
-        setIsMenuOpen(false);
+      const target = event.target as Node;
+      
+      // Close mobile menu if clicking outside
+      if (isMenuOpen) {
+        const mobileMenu = document.querySelector('[data-mobile-menu]');
+        const menuButton = document.getElementById('menu-button');
+        
+        if (mobileMenu && menuButton && 
+            !mobileMenu.contains(target) && 
+            !menuButton.contains(target)) {
+          setIsMenuOpen(false);
+        }
       }
 
-      if (profileMenu && profileButton && !profileMenu.contains(event.target as Node) && !profileButton.contains(event.target as Node)) {
-        setIsProfileMenuOpen(false);
+      // Close profile menu if clicking outside
+      if (isProfileMenuOpen) {
+        const profileMenu = document.getElementById('profile-menu');
+        const profileButton = document.getElementById('profile-button');
+        
+        if (profileMenu && profileButton && 
+            !profileMenu.contains(target) && 
+            !profileButton.contains(target)) {
+          setIsProfileMenuOpen(false);
+        }
       }
     };
 
@@ -75,6 +88,11 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
     } else {
       document.body.style.overflow = 'unset';
     }
+    
+    // Cleanup: restore scroll when component unmounts
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
   }, [isMenuOpen]);
 
   const handleLogout = async () => {
@@ -116,7 +134,7 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
 
   return (
     <>
-      <nav className={`fixed w-full top-0 z-40 transition-all duration-300 ${isScrolled ? 'bg-white/95 backdrop-blur-lg shadow-sm' : 'bg-transparent'
+      <nav className={`fixed w-full top-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-white/95 backdrop-blur-lg shadow-sm' : 'bg-transparent'
         }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
@@ -250,7 +268,7 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
                     {isProfileMenuOpen && (
                       <div
                         id="profile-menu"
-                        className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 divide-y divide-gray-100 z-50"
+                        className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 divide-y divide-gray-100 z-[55]"
                       >
                         <div className="px-4 py-3">
                           <p className="text-sm font-medium text-gray-900 truncate">{user.name}</p>
@@ -355,14 +373,15 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
 
       {/* Mobile Menu Overlay */}
       <div
-        className={`fixed inset-0 bg-gray-800/50 backdrop-blur-sm transition-opacity duration-500 ease-out sm:hidden z-50 ${isMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+        className={`fixed inset-0 bg-gray-800/50 backdrop-blur-sm transition-opacity duration-500 ease-out sm:hidden z-[60] ${isMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
           }`}
         onClick={() => setIsMenuOpen(false)}
       />
 
       {/* Mobile Menu */}
       <div
-        className={`fixed inset-y-0 right-0 w-80 max-w-[80vw] bg-white shadow-xl sm:hidden z-50 transform transition-transform duration-300 ease-in-out ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'
+        data-mobile-menu
+        className={`fixed inset-y-0 right-0 w-80 max-w-[80vw] bg-white shadow-xl sm:hidden z-[60] transform transition-transform duration-300 ease-in-out ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
       >
         <div className="h-full overflow-y-auto">

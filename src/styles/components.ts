@@ -2440,7 +2440,71 @@ export const designSystem = {
         
         // Touch feedback
         feedback: 'active:scale-95 active:opacity-75 transition-all duration-100'
-          }
+      },
+
+    // Layout Components - New standardized components
+    layout: {
+      // Dashboard page layout
+      dashboardPage: {
+        container: 'min-h-screen bg-gray-50',
+        content: 'container mx-auto px-4 py-8',
+        header: 'flex items-center justify-between mb-8',
+        headerLeft: 'flex items-center gap-3',
+        headerRight: 'flex items-center gap-3',
+        contentArea: 'space-y-6'
+      },
+
+      // Page header component
+      pageHeader: {
+        container: 'mb-8',
+        breadcrumbs: 'mb-4',
+        breadcrumbList: 'flex items-center space-x-2 text-sm text-gray-500',
+        breadcrumbItem: 'flex items-center',
+        breadcrumbSeparator: 'w-4 h-4 mx-2',
+        breadcrumbLink: 'hover:text-gray-700',
+        breadcrumbCurrent: 'text-gray-900 font-medium',
+        headerContent: 'flex items-center justify-between',
+        headerLeft: 'flex items-center gap-3',
+        headerRight: 'flex items-center gap-3',
+        title: 'text-3xl font-bold text-gray-900 mb-1',
+        subtitle: 'text-gray-600 text-lg',
+        backButton: 'p-2 rounded-lg border border-navy-200 hover:bg-navy-50 transition-colors duration-200',
+        backButtonIcon: 'w-5 h-5 text-navy-700'
+      },
+
+      // Dashboard stats grid
+      statsGrid: {
+        container: 'grid gap-6',
+        columns2: 'grid-cols-1 md:grid-cols-2',
+        columns3: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+        columns4: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
+        statCard: 'p-6 hover:shadow-lg transition-shadow duration-200',
+        statHeader: 'flex items-center justify-between mb-4',
+        statIcon: 'text-2xl',
+        statTrend: 'flex items-center text-sm',
+        statTrendPositive: 'text-green-600',
+        statTrendNegative: 'text-red-600',
+        statContent: 'space-y-1',
+        statValue: 'text-2xl font-bold text-gray-900',
+        statLabel: 'text-sm font-medium text-gray-700',
+        statDescription: 'text-xs text-gray-500 mt-1'
+      },
+
+      // Tab navigation
+      tabNavigation: {
+        container: 'mb-6',
+        tabList: 'flex gap-2 overflow-x-auto scrollbar-hide',
+        tab: 'px-4 py-2 rounded-xl border transition-all duration-200 font-medium text-sm',
+        tabActive: 'bg-navy text-white border-navy shadow-sm',
+        tabInactive: 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300',
+        tabDisabled: 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed',
+        tabContent: 'flex items-center gap-2',
+        tabIcon: 'text-base',
+        tabCount: 'ml-1 px-2 py-0.5 text-xs rounded-full',
+        tabCountActive: 'bg-white/20 text-white',
+        tabCountInactive: 'bg-gray-200 text-gray-600'
+      }
+    }
   }
 };
 

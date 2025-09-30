@@ -45,16 +45,16 @@ export const Landing = () => {
   };
 
   return (
-    <div className="bg-gray-50 text-gray-900 antialiased">
+    <div className="min-h-screen bg-gray-50 text-gray-900 antialiased flex flex-col">
       {/* Header - use design system Navbar */}
       <Navbar useLightOnTransparent />
 
       {/* Navbar handles its own mobile menu */}
 
-      {/* Main Content */}
-      <main>
+      {/* Main Content - flex-1 makes it grow to fill available space */}
+      <main className="flex-1">
         {/* Hero Section - Optimized for legibility and conversion */}
-        <section className="relative min-h-screen flex items-center justify-center overflow-hidden hero-background pt-20">
+        <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden hero-background pt-20">
           {/* Background image with fade-in effect when loaded */}
           <div className={`absolute inset-0 hero-bg-fade${heroLoaded ? ' loaded' : ''}`} aria-hidden="true" />
           

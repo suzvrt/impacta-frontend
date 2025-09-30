@@ -14,5 +14,6 @@ export { ValueRangeFilter } from './ValueRangeFilter';
 export { PreloadWrapper } from './PreloadWrapper';
 export { ProjectsMarketplaceSkeleton } from './ProjectsMarketplaceSkeleton';
 export { DropdownMenu } from './DropdownMenu';
+export { RouteTransition } from './RouteTransition';
 export * from './InvestorDashboardSkeleton';
 export * from './BeneficiaryDashboardSkeleton'; 

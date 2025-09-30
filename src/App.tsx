@@ -1,7 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { Layout } from './components/layout';
-import { LoadingSpinner } from './components/common';
+import { LoadingSpinner, RouteTransition } from './components/common';
 import { ProtectedRoute, GuestOnlyRoute, PublicRoute, SessionTimeoutProvider, AuthProvider, AdminOnlyRoute } from './components/auth';
 import { Login } from './pages/Login';
 import { InvestorCompanyRegistration } from './pages/InvestorCompanyRegistration';
@@ -47,7 +47,8 @@ function App() {
           {/* Routes with Layout */}
           <Route path="/*" element={
             <Layout>
-              <Routes>
+              <RouteTransition>
+                <Routes>
                 {/* Guest Only Routes - redirect authenticated users */}
                 <Route path="/login" element={<GuestOnlyRoute><Login /></GuestOnlyRoute>} />
                 <Route path="/register" element={<GuestOnlyRoute><RegistrationTypeSelection /></GuestOnlyRoute>} />
@@ -83,7 +84,8 @@ function App() {
                 <Route path="/moderation" element={<ProtectedRoute><ModerationDashboard /></ProtectedRoute>} />
                 <Route path="/admin/dashboard" element={<AdminOnlyRoute><AdminDashboard /></AdminOnlyRoute>} />
                 <Route path="/moderation/queue" element={<ProtectedRoute><ModerationQueue /></ProtectedRoute>} />
-              </Routes>
+                </Routes>
+              </RouteTransition>
             </Layout>
           } />
         </Routes>

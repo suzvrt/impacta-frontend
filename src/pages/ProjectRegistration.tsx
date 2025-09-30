@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useMemo, Suspense } from 'react';
+import React, { useEffect, useCallback, useMemo, Suspense } from 'react';
 import { useNavigate, useSearchParams, useParams } from 'react-router-dom';
 import { lazy } from 'react';
 import { Card } from '../components/ui/Card';
@@ -12,8 +12,10 @@ import { useProjectFormStore } from '../stores/project-form-store';
 import { validateAllSteps } from '../lib/validators/project-schema';
 import { AlertModal, useAlertModal } from '../components/modals';
 import { useStepValidation } from '../hooks/useStepValidation';
+import { tokenManager } from '../services/authApi';
 
 // Lazy load step components with code-splitting
+const Step0_CompanySelection = lazy(() => import('../components/project-form/Step0_CompanySelection'));
 const Step1_BasicInfo = lazy(() => import('../components/project-form/Step1_BasicInfo'));
 const Step2_Objectives = lazy(() => import('../components/project-form/Step2_Objectives'));
 const Step3_SDGSelection = lazy(() => import('../components/project-form/Step3_SDGSelection'));
@@ -39,6 +41,14 @@ const ProjectRegistration = () => {
   
   // Alert modal
   const { modalProps, showError, showWarning } = useAlertModal();
+
+  // Check if user is admin
+  const isAdmin = React.useMemo(() => {
+    const user = tokenManager.getUserData();
+    const adminStatus = user?.role === 'admin' || user?.role === 'super_admin';
+    console.log('ProjectRegistration: isAdmin check:', { user, adminStatus });
+    return adminStatus;
+  }, []);
   
   // Step validation
   const { getStepStatus, getStepErrors, allRequiredStepsValid } = useStepValidation();
@@ -49,7 +59,7 @@ const ProjectRegistration = () => {
     setFormData, 
     currentStep, 
     setCurrentStep, 
-    totalSteps,
+    totalSteps: baseTotalSteps,
     isDraftMode, 
     setIsDraftMode,
     isEditingSubmittedProject, 
@@ -67,6 +77,10 @@ const ProjectRegistration = () => {
     setTouchedStep,
     resetForm
   } = useProjectFormStore();
+
+  // Adjust total steps based on user role
+  const totalSteps = isAdmin ? baseTotalSteps + 1 : baseTotalSteps;
+  console.log('ProjectRegistration: totalSteps calculation:', { isAdmin, baseTotalSteps, totalSteps });
   
   // Draft functionality
   const { createDraft, updateDraft, submitDraft } = useDrafts();
@@ -129,6 +143,26 @@ const ProjectRegistration = () => {
       resetCreatedDraftId();
     }
   }, [createdDraftId, currentDraftId, resetCreatedDraftId, isEditingSubmittedProject, setCurrentDraftId, setIsDraftMode]);
+
+  // Initialize step based on user role
+  useEffect(() => {
+    if (!id && !isEditingSubmittedProject && !isDraftMode) {
+      // Only set initial step if we're not editing an existing project
+      const targetStep = isAdmin ? 0 : 1;
+      console.log('ProjectRegistration: Step initialization:', { 
+        id, 
+        isEditingSubmittedProject, 
+        isDraftMode, 
+        isAdmin, 
+        currentStep, 
+        targetStep 
+      });
+      if (currentStep !== targetStep) {
+        console.log('ProjectRegistration: Setting step to:', targetStep);
+        setCurrentStep(targetStep);
+      }
+    }
+  }, [id, isAdmin, currentStep, setCurrentStep, isEditingSubmittedProject, isDraftMode]);
 
   // Load project data when component mounts
   const loadProjectData = useCallback(async (projectId: number) => {
@@ -265,16 +299,22 @@ const ProjectRegistration = () => {
 
   // Navigation handlers
   const handleNext = useCallback(() => {
+    console.log('ProjectRegistration: handleNext called, currentStep:', currentStep, 'totalSteps:', totalSteps);
+    console.log('ProjectRegistration: isAdmin:', isAdmin);
     if (currentStep < totalSteps) {
+      console.log('ProjectRegistration: moving to step:', currentStep + 1);
       setCurrentStep(currentStep + 1);
+    } else {
+      console.log('ProjectRegistration: Already at last step, cannot advance');
     }
-  }, [currentStep, totalSteps, setCurrentStep]);
+  }, [currentStep, totalSteps, setCurrentStep, isAdmin]);
 
   const handlePrevious = useCallback(() => {
-    if (currentStep > 1) {
+    const minStep = isAdmin ? 0 : 1;
+    if (currentStep > minStep) {
       setCurrentStep(currentStep - 1);
     }
-  }, [currentStep, setCurrentStep]);
+  }, [currentStep, setCurrentStep, isAdmin]);
 
   const handleStepClick = useCallback((stepNumber: number) => {
     setCurrentStep(stepNumber);
@@ -497,6 +537,7 @@ const ProjectRegistration = () => {
   // Step indicator component
   const renderStepIndicator = useMemo(() => {
     const steps = [
+      ...(isAdmin ? ['Vincular Empresa'] : []),
       'Informações Básicas',
       'Objetivos',
       'ODS (SDGs)',
@@ -508,13 +549,13 @@ const ProjectRegistration = () => {
       'Vídeo Promocional'
     ];
 
-    const progressPercentage = ((currentStep - 1) / (totalSteps - 1)) * 100;
+    const progressPercentage = ((currentStep - (isAdmin ? 0 : 1)) / (totalSteps - 1)) * 100;
 
     return (
       <div className="mb-8">
         <div className="text-center mb-6">
           <h3 className="text-lg font-semibold text-divino-500">
-            {steps[currentStep - 1]}
+            {steps[isAdmin ? currentStep : currentStep - 1]}
           </h3>
           <p className="text-sm text-divino-500/60 mt-1">
             Passo {currentStep} de {totalSteps}
@@ -542,8 +583,8 @@ const ProjectRegistration = () => {
         <div className="overflow-x-auto">
           <div className="flex items-center justify-center min-w-fit px-2 py-2">
             {steps.map((stepName, index) => {
-              const stepNumber = index + 1;
-              const stepValidationStatus = getStepStatus(stepNumber);
+              const stepNumber = isAdmin ? index : index + 1;
+              const stepValidationStatus = stepNumber === 0 ? 'neutral' : getStepStatus(stepNumber);
               const isCurrentStep = stepNumber === currentStep;
               const isPastStep = stepNumber < currentStep;
               
@@ -713,6 +754,7 @@ const ProjectRegistration = () => {
     };
 
     const stepComponents = {
+      0: isAdmin ? <Step0_CompanySelection {...stepProps} /> : null,
       1: <Step1_BasicInfo {...stepProps} />,
       2: <Step2_Objectives {...stepProps} />,
       3: <Step3_SDGSelection {...stepProps} />,
@@ -729,10 +771,10 @@ const ProjectRegistration = () => {
         {stepComponents[currentStep as keyof typeof stepComponents]}
       </Suspense>
     );
-  }, [currentStep, handleNext, handlePrevious]);
+  }, [currentStep, handleNext, handlePrevious, isAdmin]);
 
   return (
-    <div className="min-h-screen  from-primary-900/5 via-primary-500/3 to-primary-500/5 pt-6 sm:pt-10 pb-12">
+    <div className="bg-gradient-to-br from-primary-900/5 via-primary-500/3 to-primary-500/5 pt-6 sm:pt-10 pb-12">
       <div className="w-full sm:max-w-4xl sm:mx-auto px-4">
         <Card className="p-4 sm:p-8 rounded-none sm:rounded-xl border-x-0 sm:border">
           <div className="text-center mb-6 sm:mb-8">

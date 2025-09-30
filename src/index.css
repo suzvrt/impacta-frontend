@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Prevent scrollbar layout shift by always showing scrollbar */
+html {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}
+
 /* Hero background with environmental image (matching Astro) */
 .hero-background {
   background-size: cover;
@@ -228,6 +234,8 @@ body {
   font-feature-settings: "kern" 1, "liga" 1;
   /* Ensure proper line height for accented characters */
   line-height: 1.5;
+  /* Force scrollbar to always be visible to prevent layout shift */
+  overflow-y: scroll;
 }
 
 /* Specific improvements for Portuguese text with accents */
@@ -404,6 +412,132 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 35px 60px -12px rgba(0, 0, 0, 0.25);
 }
 
+/* Page transition animations */
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes page-fade-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes page-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes page-slide-out-left {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+}
+
+@keyframes page-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes page-slide-out-right {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+
+@keyframes page-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes page-scale-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+/* Animation utility classes */
+.animate-page-fade-in {
+  animation: page-fade-in 0.2s ease-out forwards;
+}
+
+.animate-page-fade-out {
+  animation: page-fade-out 0.15s ease-in forwards;
+}
+
+.animate-fade-in {
+  animation: page-fade-in 0.2s ease-out forwards;
+}
+
+.animate-page-slide-in-right {
+  animation: page-slide-in-right 0.25s ease-out forwards;
+}
+
+.animate-page-slide-out-left {
+  animation: page-slide-out-left 0.2s ease-in forwards;
+}
+
+.animate-page-slide-in-left {
+  animation: page-slide-in-left 0.25s ease-out forwards;
+}
+
+.animate-page-slide-out-right {
+  animation: page-slide-out-right 0.2s ease-in forwards;
+}
+
+.animate-page-scale-in {
+  animation: page-scale-in 0.2s ease-out forwards;
+}
+
+.animate-page-scale-out {
+  animation: page-scale-out 0.15s ease-in forwards;
+}
+
 /* Hover effects for desktop only */
 @media (min-width: 769px) and (hover: hover) {
   .group:hover .group-hover\:scale-110 {
@@ -419,21 +553,39 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Mobile scrollbar styling */
+/* Global scrollbar styling - consistent across all devices */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 27, 82, 0.3);
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 27, 82, 0.5);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Mobile-specific scrollbar adjustments */
 @media (max-width: 768px) {
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  
   ::-webkit-scrollbar-thumb {
-    background: #001b52;
-    border-radius: 3px;
-    opacity: 0.5;
+    background: rgba(0, 27, 82, 0.4);
   }
 }
 
@@ -441,6 +593,8 @@ h1, h2, h3, h4, h5, h6 {
 @media (max-width: 768px) {
   html {
     scroll-behavior: auto;
+    /* Ensure scrollbar is always present on mobile */
+    overflow-y: scroll;
   }
   
   /* Optimize input fields for mobile */

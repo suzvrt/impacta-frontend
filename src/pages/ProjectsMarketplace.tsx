@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
-//
 import { ProjectCard } from '../components/projects/ProjectCard';
 import { SearchBar } from '../components/common/SearchBar';
 import { FilterAccordion } from '../components/common/FilterAccordion';
 import { Card } from '../components/ui/Card';
-import { PageLayout } from '../components/ui/PageLayout';
+import { DashboardPageLayout } from '../components/layout';
 import { Button } from '../components/ui/Button';
 import { Select } from '../components/ui/Select';
 import { projectsApi } from '../services/api';
@@ -243,9 +242,10 @@ export const ProjectsMarketplace = () => {
     };
 
     return (
-      <PageLayout
+      <DashboardPageLayout
         title={messages.marketplace.title}
         subtitle={messages.marketplace.subtitle}
+        showBackButton={true}
       >
         <div className="text-center py-12">
           <div className="max-w-md mx-auto">
@@ -290,18 +290,19 @@ export const ProjectsMarketplace = () => {
             </div>
           </div>
         </div>
-      </PageLayout>
+      </DashboardPageLayout>
     );
   }
 
   return (
-    <PageLayout
+    <DashboardPageLayout
       title={messages.marketplace.title}
       subtitle={messages.marketplace.subtitle}
+      showBackButton={true}
     >
-        <div className="space-y-5">
-          {/* Search and Filters */}
-          <Card className="space-y-3 sm:space-y-4">
+      <div className="space-y-6">
+        {/* Search and Filters */}
+        <Card className="space-y-3 sm:space-y-4">
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-2">
               <div className="w-full sm:flex-1">
                 <SearchBar
@@ -508,6 +509,6 @@ export const ProjectsMarketplace = () => {
             </Card>
           )}
         </div>
-      </PageLayout>
+      </DashboardPageLayout>
   );
 }; 

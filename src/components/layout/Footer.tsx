@@ -4,7 +4,7 @@ export const Footer = () => {
 	const navigate = useNavigate();
 
 	return (
-		<footer id="contato" className="bg-divino-blue py-16 overflow-hidden">
+		<footer id="contato" className="bg-divino-blue py-16 overflow-hidden min-h-[280px] flex flex-col justify-center transition-all duration-200 ease-out">
 			<div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center w-full">
 				<button onClick={() => navigate('/')} className="inline-flex items-center space-x-3 justify-center mb-8">
 					<div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
