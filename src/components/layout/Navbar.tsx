@@ -46,15 +46,15 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
-      
+
       // Close mobile menu if clicking outside
       if (isMenuOpen) {
         const mobileMenu = document.querySelector('[data-mobile-menu]');
         const menuButton = document.getElementById('menu-button');
-        
-        if (mobileMenu && menuButton && 
-            !mobileMenu.contains(target) && 
-            !menuButton.contains(target)) {
+
+        if (mobileMenu && menuButton &&
+          !mobileMenu.contains(target) &&
+          !menuButton.contains(target)) {
           setIsMenuOpen(false);
         }
       }
@@ -63,10 +63,10 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
       if (isProfileMenuOpen) {
         const profileMenu = document.getElementById('profile-menu');
         const profileButton = document.getElementById('profile-button');
-        
-        if (profileMenu && profileButton && 
-            !profileMenu.contains(target) && 
-            !profileButton.contains(target)) {
+
+        if (profileMenu && profileButton &&
+          !profileMenu.contains(target) &&
+          !profileButton.contains(target)) {
           setIsProfileMenuOpen(false);
         }
       }
@@ -88,7 +88,7 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
     } else {
       document.body.style.overflow = 'unset';
     }
-    
+
     // Cleanup: restore scroll when component unmounts
     return () => {
       document.body.style.overflow = 'unset';
@@ -100,7 +100,7 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
       // Close menus immediately for better UX
       setIsMenuOpen(false);
       setIsProfileMenuOpen(false);
-      
+
       // Call logout - this will handle the redirect internally
       await logout();
     } catch (error) {
@@ -235,7 +235,7 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
                     </PreloadWrapper>
                   )}
 
-              <div className={`h-4 w-px ${dividerColor}`} />
+                  <div className={`h-4 w-px ${dividerColor}`} />
 
                   {/* User Profile Dropdown */}
                   <div className="relative">
@@ -324,12 +324,12 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
                 </>
               ) : (
                 <>
-                  <Link
+                  <div><Link
                     to="/login"
                     className={`${navTextBase} font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
                   >
                     {messages.navbar.login}
-                  </Link>
+                  </Link></div>
                   <div className={`h-4 w-px ${dividerColor}`} />
                   <Link
                     to="/register"
