@@ -11,7 +11,7 @@ import {
 export const projectManagementApi = {
   // Get project management panel data
   getProjectManagementPanel: async (projectId: number): Promise<ProjectManagementPanel> => {
-    const response = await apiClient.get(`/api/projects/${projectId}/management-panel`);
+    const response = await apiClient.get(`projects/${projectId}/management-panel`);
     return response.data as ProjectManagementPanel;
   },
 
@@ -20,7 +20,7 @@ export const projectManagementApi = {
     milestoneId: number,
     data: UpdateMilestoneStatusRequest,
   ): Promise<void> => {
-    await apiClient.patch(`/api/projects/milestones/${milestoneId}/status`, data);
+    await apiClient.patch(`projects/milestones/${milestoneId}/status`, data);
   },
 
   // Update metric progress
@@ -28,7 +28,7 @@ export const projectManagementApi = {
     projectId: number,
     data: UpdateMetricProgressRequest,
   ): Promise<ProjectMetricProgress[]> => {
-    const response = await apiClient.post(`/api/projects/${projectId}/metrics`, data);
+    const response = await apiClient.post(`projects/${projectId}/metrics`, data);
     return response.data as ProjectMetricProgress[];
   },
 
@@ -46,7 +46,7 @@ export const projectManagementApi = {
     if (data.milestoneId) formData.append('milestoneId', data.milestoneId.toString());
     if (data.version) formData.append('version', data.version);
 
-    const response = await apiClient.post(`/api/projects/${projectId}/documents`, formData, {
+    const response = await apiClient.post(`projects/${projectId}/documents`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -56,7 +56,7 @@ export const projectManagementApi = {
 
   // Delete document
   deleteDocument: async (documentId: number): Promise<void> => {
-    await apiClient.delete(`/api/projects/documents/${documentId}`);
+    await apiClient.delete(`projects/documents/${documentId}`);
   },
 
   // Update project core details
@@ -64,6 +64,6 @@ export const projectManagementApi = {
     projectId: number,
     data: any,
   ): Promise<void> => {
-    await apiClient.patch(`/api/projects/${projectId}/core-details`, data);
+    await apiClient.patch(`projects/${projectId}/core-details`, data);
   },
 };

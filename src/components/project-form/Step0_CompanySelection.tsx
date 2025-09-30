@@ -37,7 +37,7 @@ const Step0_CompanySelection = memo(({ onNext, onBack }: Step0CompanySelectionPr
         setLoading(true);
         setError(null);
         
-        const url = `${API_CONFIG.baseURL}/api/beneficiary-companies/for-selection`;
+        const url = `${API_CONFIG.baseURL}/beneficiary-companies/for-selection`;
         console.log('Step0_CompanySelection: Fetching companies from:', url);
         
         const response = await fetch(url, {
