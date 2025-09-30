@@ -23,7 +23,7 @@ export const Layout = ({ children }: Props) => {
       <Navbar />
       
       {/* Main Content - flex-1 makes it grow to fill available space */}
-      <main className="flex-1 relative z-10 pt-20 sm:pt-24 pb-10 sm:pb-12 px-0 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <main className="w-full box-border flex-1 relative z-10 pt-20 sm:pt-24 pb-10 sm:pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="relative">
           {children}
         </div>
