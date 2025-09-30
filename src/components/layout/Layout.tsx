@@ -13,7 +13,7 @@ export const Layout = ({ children }: Props) => {
   useScrollbarStability();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50/30 grid grid-rows-[auto_1fr_auto]">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50/30 flex flex-col">
       {/* Background Pattern */}
       <div className="fixed inset-0 z-0 opacity-[0.015] pointer-events-none">
         <div className="absolute inset-0" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234338ca' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }} />
@@ -22,8 +22,8 @@ export const Layout = ({ children }: Props) => {
       {/* Navbar - fixed positioning, no wrapper needed */}
       <Navbar />
       
-      {/* Main Content - grid row 2 (1fr) makes it grow to fill available space */}
-      <main className="relative z-10 pt-20 sm:pt-24 pb-10 sm:pb-12 px-0 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      {/* Main Content - flex-1 makes it grow to fill available space */}
+      <main className="flex-1 relative z-10 pt-20 sm:pt-24 pb-10 sm:pb-12 px-0 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="relative">
           {children}
         </div>
@@ -37,8 +37,10 @@ export const Layout = ({ children }: Props) => {
       {/* Scroll to Top Button */}
       <ScrollToTopButton />
 
-      {/* Global Footer - grid row 3 positions it at bottom */}
-      <Footer />
+      {/* Global Footer - mt-auto pushes it to bottom when content is short */}
+      <div className="mt-auto">
+        <Footer />
+      </div>
     </div>
   );
 }; 

@@ -33,7 +33,7 @@ export const DashboardPageLayout: React.FC<DashboardPageLayoutProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="w-full">
       <div className="container mx-auto px-4 py-8">
         {/* Breadcrumbs */}
         {breadcrumbs && breadcrumbs.length > 0 && (

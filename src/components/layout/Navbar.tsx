@@ -326,7 +326,7 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
                 <>
                   <Link
                     to="/login"
-                    className={`${navTextBase} font-medium transition-colors`}
+                    className={`${navTextBase} font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
                   >
                     {messages.navbar.login}
                   </Link>
