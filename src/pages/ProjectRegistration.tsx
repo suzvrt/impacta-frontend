@@ -424,7 +424,12 @@ const ProjectRegistration = () => {
         } else if (errorData?.detail) {
           errorMessage = `❌ ERRO: ${errorData.detail}`;
         } else if (typeof errorData === 'string') {
-          errorMessage = `❌ ERRO: ${errorData}`;
+          // Check if it's an HTML error page
+          if (errorData.includes('<!DOCTYPE html>') || errorData.includes('<html')) {
+            errorMessage = `❌ ERRO DO SERVIDOR: O servidor retornou uma página de erro HTML.\n\nIsso indica que:\n• O endpoint pode estar incorreto\n• O servidor pode estar com problemas\n• A requisição não está sendo processada corretamente\n\nTente novamente em alguns minutos ou contate o suporte.`;
+          } else {
+            errorMessage = `❌ ERRO: ${errorData}`;
+          }
         } else {
           errorMessage = `❌ ERRO 400 - DADOS INVÁLIDOS:\n${JSON.stringify(errorData, null, 2)}`;
         }
@@ -633,7 +638,12 @@ const ProjectRegistration = () => {
         } else if (errorData?.detail) {
           errorMessage = `❌ ERRO: ${errorData.detail}`;
         } else if (typeof errorData === 'string') {
-          errorMessage = `❌ ERRO: ${errorData}`;
+          // Check if it's an HTML error page
+          if (errorData.includes('<!DOCTYPE html>') || errorData.includes('<html')) {
+            errorMessage = `❌ ERRO DO SERVIDOR: O servidor retornou uma página de erro HTML.\n\nIsso indica que:\n• O endpoint pode estar incorreto\n• O servidor pode estar com problemas\n• A requisição não está sendo processada corretamente\n\nTente novamente em alguns minutos ou contate o suporte.`;
+          } else {
+            errorMessage = `❌ ERRO: ${errorData}`;
+          }
         } else {
           errorMessage = `❌ ERRO 400 - DADOS INVÁLIDOS:\n${JSON.stringify(errorData, null, 2)}`;
         }
@@ -648,7 +658,10 @@ const ProjectRegistration = () => {
       console.error('Detailed error:', {
         status: error.response?.status,
         data: error.response?.data,
-        message: error.message
+        message: error.message,
+        url: error.config?.url,
+        method: error.config?.method,
+        headers: error.config?.headers
       });
       
       showError('Erro ao Criar Projeto', errorMessage);
