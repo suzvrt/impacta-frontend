@@ -8,7 +8,6 @@ import { api } from '../services/api';
 import { API_CONFIG } from '../config/api';
 import { tokenManager } from '../services/authApi';
 import { Portal } from '../components/common';
-import { AdminProjectsList } from '../components/admin/AdminProjectsList';
 import { CheckCircleIcon, XCircleIcon, UserPlusIcon, ArrowPathIcon, PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, UsersIcon, BuildingOfficeIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
 
 type TabKey = 'users' | 'companies' | 'projects';
@@ -125,6 +124,16 @@ export const AdminDashboard: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<'all' | 'beneficiary' | 'investor'>('all');
   const [filterHasUser, setFilterHasUser] = useState<'all' | 'with_user' | 'without_user'>('all');
+  
+  // User filtering states
+  const [userSearchTerm, setUserSearchTerm] = useState('');
+  const [userFilterRole, setUserFilterRole] = useState<'all' | 'admin' | 'super_admin' | 'company' | 'investor_company'>('all');
+  const [userFilterStatus, setUserFilterStatus] = useState<'all' | 'active' | 'inactive'>('all');
+  
+  // Projects filtering states
+  const [projectSearchTerm, setProjectSearchTerm] = useState('');
+  const [projectFilterStatus, setProjectFilterStatus] = useState<'all' | 'draft' | 'submitted' | 'under_review' | 'approved' | 'active' | 'completed' | 'rejected' | 'suspended'>('all');
+  const [projectFilterType, setProjectFilterType] = useState<'all' | 'beneficiary' | 'investor'>('all');
 
   const isAdmin = useMemo(() => {
     const u = tokenManager.getUserData();
@@ -346,9 +355,79 @@ export const AdminDashboard: React.FC = () => {
     return filtered;
   }, [adminCompanies, searchTerm, filterType, filterHasUser]);
 
+  const filteredUsers = useMemo(() => {
+    let filtered = users;
+
+    // Filter by search term
+    if (userSearchTerm) {
+      filtered = filtered.filter(user =>
+        user.name.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
+        user.email.toLowerCase().includes(userSearchTerm.toLowerCase())
+      );
+    }
+
+    // Filter by role
+    if (userFilterRole !== 'all') {
+      filtered = filtered.filter(user => user.role === userFilterRole);
+    }
+
+    // Filter by status
+    if (userFilterStatus === 'active') {
+      filtered = filtered.filter(user => user.isActive);
+    } else if (userFilterStatus === 'inactive') {
+      filtered = filtered.filter(user => !user.isActive);
+    }
+
+    return filtered;
+  }, [users, userSearchTerm, userFilterRole, userFilterStatus]);
+
 
   const renderUsers = () => (
     <div className={designSystem.table.container}>
+      {/* Search and Filters */}
+      <div className="p-6 pb-4 border-b border-gray-200">
+        <div className="flex flex-col sm:flex-row gap-4 mb-4">
+          <div className="flex-1">
+            <div className="relative">
+              <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Buscar por nome ou e-mail..."
+                value={userSearchTerm}
+                onChange={(e) => setUserSearchTerm(e.target.value)}
+                className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
+              />
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <select
+              value={userFilterRole}
+              onChange={(e) => setUserFilterRole(e.target.value as any)}
+              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
+            >
+              <option value="all">Todos os papéis</option>
+              <option value="admin">Admin</option>
+              <option value="super_admin">Super Admin</option>
+              <option value="company">Beneficiário</option>
+              <option value="investor_company">Investidor</option>
+            </select>
+            <select
+              value={userFilterStatus}
+              onChange={(e) => setUserFilterStatus(e.target.value as any)}
+              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
+            >
+              <option value="all">Todos</option>
+              <option value="active">Ativos</option>
+              <option value="inactive">Inativos</option>
+            </select>
+          </div>
+        </div>
+        <div className="text-sm text-gray-600">
+          {filteredUsers.length} usuário(s) encontrado(s)
+        </div>
+      </div>
+
+      {/* Users Table */}
       {loadingUsers ? (
         <div className="flex items-center gap-2 text-navy-600 p-6"><ArrowPathIcon className="w-5 h-5 animate-spin" /> Carregando usuários...</div>
       ) : errorUsers ? (
@@ -366,7 +445,7 @@ export const AdminDashboard: React.FC = () => {
               </tr>
             </thead>
             <tbody className={designSystem.table.body}>
-              {users.map((u) => (
+              {filteredUsers.map((u) => (
                 <tr key={u.id} className={designSystem.table.row}>
                   <td className={designSystem.table.cell}>{u.name}</td>
                   <td className={designSystem.table.cell}>{u.email}</td>
@@ -576,6 +655,77 @@ export const AdminDashboard: React.FC = () => {
           </tbody>
         </table>
       )}
+    </div>
+  );
+
+  const renderProjects = () => (
+    <div className={designSystem.table.container}>
+      {/* Search and Filters */}
+      <div className="p-6 pb-4 border-b border-gray-200">
+        <div className="flex flex-col sm:flex-row gap-4 mb-4">
+          <div className="flex-1">
+            <div className="relative">
+              <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Buscar por nome do projeto ou empresa..."
+                value={projectSearchTerm}
+                onChange={(e) => setProjectSearchTerm(e.target.value)}
+                className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
+              />
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <select
+              value={projectFilterStatus}
+              onChange={(e) => setProjectFilterStatus(e.target.value as any)}
+              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
+            >
+              <option value="all">Todos os status</option>
+              <option value="draft">Rascunho</option>
+              <option value="submitted">Submetido</option>
+              <option value="under_review">Em Revisão</option>
+              <option value="approved">Aprovado</option>
+              <option value="active">Ativo</option>
+              <option value="completed">Concluído</option>
+              <option value="rejected">Rejeitado</option>
+              <option value="suspended">Suspenso</option>
+            </select>
+            <select
+              value={projectFilterType}
+              onChange={(e) => setProjectFilterType(e.target.value as any)}
+              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
+            >
+              <option value="all">Todos os tipos</option>
+              <option value="beneficiary">Beneficiárias</option>
+              <option value="investor">Investidoras</option>
+            </select>
+          </div>
+        </div>
+        <div className="text-sm text-gray-600">
+          {0} projeto(s) encontrado(s)
+        </div>
+      </div>
+
+      {/* Projects Table */}
+      <div className="flex items-center justify-center h-64 text-gray-500">
+        <div className="text-center">
+          <DocumentTextIcon className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+          <h3 className="text-lg font-medium text-gray-900 mb-2">Funcionalidade em Desenvolvimento</h3>
+          <p className="text-gray-600">
+            A visualização de projetos será integrada em breve.
+          </p>
+          <div className="mt-4">
+            <Button 
+              variant="outline" 
+              onClick={() => navigate('/project-registration')}
+              icon={<PlusIcon className="w-4 h-4" />}
+            >
+              Cadastrar Novo Projeto
+            </Button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 
@@ -913,7 +1063,7 @@ export const AdminDashboard: React.FC = () => {
         {/* Tab Content */}
         {activeTab === 'users' && renderUsers()}
         {activeTab === 'companies' && renderCompanies()}
-        {activeTab === 'projects' && <AdminProjectsList />}
+        {activeTab === 'projects' && renderProjects()}
         
         {/* Modals */}
         {renderNewAdminModal()}

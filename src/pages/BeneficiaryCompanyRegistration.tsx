@@ -33,7 +33,7 @@ export const BeneficiaryCompanyRegistration = () => {
 
   if (showSuccessMessage) {
     return (
-      <div className="bg-gradient-to-br from-primary-900/5 via-primary-500/3 to-primary-500/5 relative">
+      <div className="relative">
         {/* Background decorative elements */}
         <div className="fixed inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-1/4 -right-32 w-96 h-96 bg-success-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
@@ -76,7 +76,7 @@ export const BeneficiaryCompanyRegistration = () => {
   }
 
   return (
-    <div className="bg-gradient-to-br from-primary-900/5 via-primary-500/3 to-primary-500/5 relative">
+    <div className="relative">
       {/* Background decorative elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/4 -right-32 w-96 h-96 bg-primary-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>

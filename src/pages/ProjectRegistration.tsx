@@ -774,7 +774,7 @@ const ProjectRegistration = () => {
   }, [currentStep, handleNext, handlePrevious, isAdmin]);
 
   return (
-    <div className="bg-gradient-to-br from-primary-900/5 via-primary-500/3 to-primary-500/5 pt-6 sm:pt-10 pb-12">
+    <div className="pt-6 sm:pt-10 pb-12">
       <div className="w-full sm:max-w-4xl sm:mx-auto px-4">
         <Card className="p-4 sm:p-8 rounded-none sm:rounded-xl border-x-0 sm:border">
           <div className="text-center mb-6 sm:mb-8">

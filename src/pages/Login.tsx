@@ -29,12 +29,6 @@ export const Login = () => {
 
   return (
     <div className="relative">
-      {/* Background decorative elements - Fixed positioning */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 -right-32 w-96 h-96 bg-divino-500/10 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-        <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-blue-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob" style={{animationDelay: '2s'}}></div>
-        <div className="absolute top-1/3 left-1/4 w-96 h-96 bg-divino-500/5 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob" style={{animationDelay: '4s'}}></div>
-      </div>
 
       <div className="relative z-10 flex flex-col justify-start pt-4 sm:pt-8 pb-12 sm:px-6 lg:px-8 min-h-[80vh] -mt-4 sm:mt-0">
 
