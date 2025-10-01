@@ -11,7 +11,7 @@ const DISBURSEMENT_METHODS = [
   { value: 'monthly', label: 'Mensal' },
   { value: 'quarterly', label: 'Trimestral' },
   { value: 'lump_sum', label: 'Valor Único' },
-  { value: 'custom', label: 'Personalizado' }
+  { value: 'other', label: 'Personalizado' }
 ];
 
 interface Step5BudgetProps {
