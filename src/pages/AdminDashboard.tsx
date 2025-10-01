@@ -489,23 +489,31 @@ export const AdminDashboard: React.FC = () => {
 
     setProcessingApproval(true);
     try {
+      console.log(`[Frontend] Approving company ID: ${selectedCompany.id}, Type: ${selectedCompany.type}`);
+      
+      let response;
       if (selectedCompany.type === 'beneficiary') {
-        await api.patch(
+        response = await api.patch(
           `${API_CONFIG.baseURL}/admin/companies/beneficiary/${selectedCompany.id}/verification`,
           { status: 'verified' }
         );
       } else {
-        await api.patch(
+        response = await api.patch(
           `${API_CONFIG.baseURL}/admin/companies/${selectedCompany.id}/compliance/status`,
           { status: 'verified' }
         );
       }
+      
+      console.log('[Frontend] Approval response:', response.data);
+      
       alert(`Empresa "${selectedCompany.name}" aprovada com sucesso!`);
       setApprovalModalOpen(false);
       setSelectedCompany(null);
       await loadAdminCompanies();
     } catch (error: any) {
-      alert(error.response?.data?.message || 'Erro ao aprovar empresa');
+      console.error('[Frontend] Error approving company:', error);
+      const errorMessage = error.response?.data?.message || error.message || 'Erro ao aprovar empresa';
+      alert(`Erro: ${errorMessage}`);
     } finally {
       setProcessingApproval(false);
     }
@@ -521,24 +529,32 @@ export const AdminDashboard: React.FC = () => {
 
     setProcessingApproval(true);
     try {
+      console.log(`[Frontend] Rejecting company ID: ${selectedCompany.id}, Type: ${selectedCompany.type}`);
+      
+      let response;
       if (selectedCompany.type === 'beneficiary') {
-        await api.patch(
+        response = await api.patch(
           `${API_CONFIG.baseURL}/admin/companies/beneficiary/${selectedCompany.id}/verification`,
           { status: 'rejected' }
         );
       } else {
-        await api.patch(
+        response = await api.patch(
           `${API_CONFIG.baseURL}/admin/companies/${selectedCompany.id}/compliance/status`,
           { status: 'rejected' }
         );
       }
+      
+      console.log('[Frontend] Rejection response:', response.data);
+      
       alert(`Empresa "${selectedCompany.name}" rejeitada.`);
       setRejectionModalOpen(false);
       setSelectedCompany(null);
       setRejectionReason('');
       await loadAdminCompanies();
     } catch (error: any) {
-      alert(error.response?.data?.message || 'Erro ao rejeitar empresa');
+      console.error('[Frontend] Error rejecting company:', error);
+      const errorMessage = error.response?.data?.message || error.message || 'Erro ao rejeitar empresa';
+      alert(`Erro: ${errorMessage}`);
     } finally {
       setProcessingApproval(false);
     }
