@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import { Layout } from './components/layout';
 import { LoadingSpinner, RouteTransition } from './components/common';
 import { ProtectedRoute, GuestOnlyRoute, PublicRoute, SessionTimeoutProvider, AuthProvider, AdminOnlyRoute } from './components/auth';
+import { ToastProvider } from './components/ui/ToastProvider';
 import { Login } from './pages/Login';
 import { InvestorCompanyRegistration } from './pages/InvestorCompanyRegistration';
 import { BeneficiaryCompanyRegistration } from './pages/BeneficiaryCompanyRegistration';
@@ -36,10 +37,11 @@ const ProjectManagementPanel = lazy(() => import('./components/projects/ProjectM
 
 function App() {
   return (
-    <AuthProvider>
-      <SessionTimeoutProvider>
-        <Suspense fallback={<LoadingSpinner />}>
-        <Routes>
+    <ToastProvider>
+      <AuthProvider>
+        <SessionTimeoutProvider>
+          <Suspense fallback={<LoadingSpinner />}>
+          <Routes>
           {/* Public Routes - accessible to everyone, without the global layout */}
           <Route path="/" element={<PublicRoute><Landing /></PublicRoute>} />
           <Route path="/maintenance" element={<PublicRoute><Maintenance /></PublicRoute>} />
@@ -88,10 +90,11 @@ function App() {
               </RouteTransition>
             </Layout>
           } />
-        </Routes>
-        </Suspense>
-      </SessionTimeoutProvider>
-    </AuthProvider>
+          </Routes>
+          </Suspense>
+        </SessionTimeoutProvider>
+      </AuthProvider>
+    </ToastProvider>
   );
 }
 

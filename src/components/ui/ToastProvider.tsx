@@ -1,6 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import { Toast } from './Toast';
 import { useToast } from '../../hooks/useToast';
+import { Portal } from '../common/Portal';
 
 interface ToastContextType {
   success: (title: string, message: string, duration?: number) => string;
@@ -53,20 +54,21 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
     }}>
       {children}
       
-      {/* Render all active toasts */}
-      {toasts.map((toast, index) => (
-        <div
-          key={toast.id}
-          style={{
-            position: 'fixed',
-            top: `${16 + index * 80}px`, // Stack toasts vertically
-            right: '16px',
-            zIndex: 9999 + index,
-          }}
-        >
-          <Toast {...toast} />
-        </div>
-      ))}
+      {/* Toast Container with Portal - z-index higher than modals */}
+      {toasts.length > 0 && (
+        <Portal>
+          <div 
+            className="fixed top-4 right-4 z-[99999] pointer-events-none"
+            style={{ maxWidth: '420px' }}
+          >
+            <div className="flex flex-col gap-3">
+              {toasts.map((toast) => (
+                <Toast key={toast.id} {...toast} />
+              ))}
+            </div>
+          </div>
+        </Portal>
+      )}
     </ToastContext.Provider>
   );
 };

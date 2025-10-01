@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
-import { ActionMenu, Checkbox, DashboardStatsGrid, TabNavigation, ValidatedInput, ValidatedSelect } from '../components/ui';
+import { ActionMenu, Checkbox, DashboardStatsGrid, TabNavigation, ValidatedInput, ValidatedSelect, useToastContext } from '../components/ui';
 import { DashboardPageLayout } from '../components/layout';
 import { designSystem } from '../styles/components';
 import { api } from '../services/api';
@@ -48,6 +48,8 @@ interface AdminCompany {
     verificationStatus?: string;
     region?: string;
     beneficiaries?: number;
+    primarySdg?: number;
+    secondarySdgs?: number[];
   };
   investorDetails?: {
     totalInvested?: number;
@@ -123,6 +125,7 @@ interface CompanyFormData {
 
 export const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
+  const toast = useToastContext();
   const [activeTab, setActiveTab] = useState<TabKey>('users');
 
   const [newAdminOpen, setNewAdminOpen] = useState(false);
@@ -286,7 +289,7 @@ export const AdminDashboard: React.FC = () => {
       Object.keys(newAdmin).forEach(field => {
         userValidation.markFieldAsTouched(field);
       });
-      alert('Por favor, corrija os erros no formulário');
+      toast.warning('Formulário Inválido', 'Por favor, corrija os erros no formulário antes de continuar.');
       return;
     }
     
@@ -296,10 +299,10 @@ export const AdminDashboard: React.FC = () => {
       setNewAdmin({ name: '', email: '', role: 'admin' });
       userValidation.clearAllErrors();
       setNewAdminOpen(false);
+      toast.success('Administrador Criado', 'O convite foi enviado com sucesso para o e-mail informado.');
       await loadUsers();
     } catch (err) {
-      // Silent fail with UI message
-      alert('Erro ao criar administrador');
+      toast.error('Erro ao Criar Administrador', 'Não foi possível criar o administrador. Tente novamente.');
     } finally {
       setCreatingAdmin(false);
     }
@@ -308,18 +311,20 @@ export const AdminDashboard: React.FC = () => {
   const handleUserRoleChange = async (userId: number, role: 'admin' | 'super_admin' | 'company' | 'investor_company') => {
     try {
       await api.patch(`${API_CONFIG.baseURL}/admin/users/${userId}/role`, { role });
+      toast.success('Papel Atualizado', 'O papel do usuário foi atualizado com sucesso.');
       await loadUsers();
     } catch {
-      alert('Erro ao atualizar papel do usuário');
+      toast.error('Erro ao Atualizar Papel', 'Não foi possível atualizar o papel do usuário.');
     }
   };
 
   const handleUserStatusToggle = async (userId: number, isActive: boolean) => {
     try {
       await api.patch(`${API_CONFIG.baseURL}/admin/users/${userId}/status`, { isActive: !isActive });
+      toast.success('Status Atualizado', `Usuário ${!isActive ? 'ativado' : 'desativado'} com sucesso.`);
       await loadUsers();
     } catch {
-      alert('Erro ao atualizar status do usuário');
+      toast.error('Erro ao Atualizar Status', 'Não foi possível atualizar o status do usuário.');
     }
   };
 
@@ -368,8 +373,8 @@ export const AdminDashboard: React.FC = () => {
       region: company.beneficiaryDetails?.region,
       beneficiaries: company.beneficiaryDetails?.beneficiaries,
       impactDescription: '',
-      primarySdg: undefined, // TODO: Extract from backend when available
-      secondarySdgs: [], // TODO: Extract from backend when available
+      primarySdg: company.beneficiaryDetails?.primarySdg,
+      secondarySdgs: company.beneficiaryDetails?.secondarySdgs || [],
       // Investor fields
       donationAreas: company.investorDetails ? [] : undefined,
       preferredRegions: company.investorDetails ? [] : undefined,
@@ -397,7 +402,7 @@ export const AdminDashboard: React.FC = () => {
       Object.keys(companyForm).forEach(field => {
         companyValidation.markFieldAsTouched(field);
       });
-      alert('Por favor, corrija os erros no formulário antes de salvar');
+      toast.warning('Formulário Inválido', 'Por favor, corrija os erros no formulário antes de salvar.');
       return;
     }
     
@@ -405,12 +410,12 @@ export const AdminDashboard: React.FC = () => {
     if (companyForm.type === 'beneficiary') {
       if (!companyForm.category) {
         companyValidation.markFieldAsTouched('category');
-        alert('Categoria é obrigatória para empresas beneficiárias');
+        toast.warning('Campo Obrigatório', 'Categoria é obrigatória para empresas beneficiárias.');
         return;
       }
       if (!companyForm.primarySdg) {
         companyValidation.markFieldAsTouched('primarySdg');
-        alert('ODS principal é obrigatório para empresas beneficiárias');
+        toast.warning('Campo Obrigatório', 'ODS principal é obrigatório para empresas beneficiárias.');
         return;
       }
     }
@@ -426,8 +431,9 @@ export const AdminDashboard: React.FC = () => {
         // Convert empty strings to undefined (will be omitted)
         if (value === '') return;
         
-        // Skip empty arrays for optional array fields
-        if (Array.isArray(value) && value.length === 0) return;
+        // Keep empty arrays for secondarySdgs (it's valid to have no secondary SDGs)
+        // But skip empty arrays for other optional fields
+        if (Array.isArray(value) && value.length === 0 && key !== 'secondarySdgs') return;
         
         // Keep the value
         cleaned[key] = value;
@@ -438,22 +444,41 @@ export const AdminDashboard: React.FC = () => {
 
     setSavingCompany(true);
     try {
+      console.log('[Frontend] CompanyForm BEFORE sanitize:', {
+        type: companyForm.type,
+        category: companyForm.category,
+        primarySdg: companyForm.primarySdg,
+        secondarySdgs: companyForm.secondarySdgs,
+      });
+      
       const payload = sanitizePayload(companyForm);
       
+      console.log('[Frontend] Payload AFTER sanitize:', {
+        type: payload.type,
+        category: payload.category,
+        primarySdg: payload.primarySdg,
+        secondarySdgs: payload.secondarySdgs,
+      });
+      
+      console.log('[Frontend] FULL payload being sent:', payload);
+      
       if (editingCompany) {
-        await api.patch(`${API_CONFIG.baseURL}/admin/companies/${editingCompany.id}`, payload);
-        alert('Empresa atualizada com sucesso');
+        const response = await api.patch(`${API_CONFIG.baseURL}/admin/companies/${editingCompany.id}`, payload);
+        console.log('[Frontend] Company updated:', response.data);
+        toast.success('Empresa Atualizada', 'Os dados da empresa foram atualizados com sucesso.');
       } else {
-        await api.post(`${API_CONFIG.baseURL}/admin/companies`, payload);
-        alert('Empresa criada com sucesso');
+        const response = await api.post(`${API_CONFIG.baseURL}/admin/companies`, payload);
+        console.log('[Frontend] Company created:', response.data);
+        toast.success('Empresa Criada', 'A empresa foi criada com sucesso no sistema.');
       }
       companyValidation.clearAllErrors();
       setCompanyModalOpen(false);
       await loadAdminCompanies();
     } catch (error: any) {
-      console.error('Error saving company:', error);
+      console.error('[Frontend] Error saving company:', error);
+      console.error('[Frontend] Error response:', error.response?.data);
       const errorMessage = error.response?.data?.message || error.message || 'Erro ao salvar empresa';
-      alert(errorMessage);
+      toast.error('Erro ao Salvar Empresa', errorMessage);
     } finally {
       setSavingCompany(false);
     }
@@ -466,10 +491,11 @@ export const AdminDashboard: React.FC = () => {
 
     try {
       await api.delete(`${API_CONFIG.baseURL}/admin/companies/${company.id}`);
-      alert('Empresa excluída com sucesso');
+      toast.success('Empresa Excluída', 'A empresa foi excluída com sucesso do sistema.');
       await loadAdminCompanies();
     } catch (error: any) {
-      alert(error.response?.data?.message || 'Erro ao excluir empresa');
+      const errorMessage = error.response?.data?.message || 'Erro ao excluir empresa';
+      toast.error('Erro ao Excluir Empresa', errorMessage);
     }
   };
 
@@ -506,14 +532,14 @@ export const AdminDashboard: React.FC = () => {
       
       console.log('[Frontend] Approval response:', response.data);
       
-      alert(`Empresa "${selectedCompany.name}" aprovada com sucesso!`);
+      toast.success('Empresa Aprovada', `A empresa "${selectedCompany.name}" foi aprovada com sucesso!`);
       setApprovalModalOpen(false);
       setSelectedCompany(null);
       await loadAdminCompanies();
     } catch (error: any) {
       console.error('[Frontend] Error approving company:', error);
       const errorMessage = error.response?.data?.message || error.message || 'Erro ao aprovar empresa';
-      alert(`Erro: ${errorMessage}`);
+      toast.error('Erro ao Aprovar Empresa', errorMessage);
     } finally {
       setProcessingApproval(false);
     }
@@ -523,7 +549,7 @@ export const AdminDashboard: React.FC = () => {
     if (!selectedCompany) return;
 
     if (!rejectionReason.trim()) {
-      alert('Por favor, informe o motivo da rejeição');
+      toast.warning('Motivo Obrigatório', 'Por favor, informe o motivo da rejeição.');
       return;
     }
 
@@ -546,7 +572,7 @@ export const AdminDashboard: React.FC = () => {
       
       console.log('[Frontend] Rejection response:', response.data);
       
-      alert(`Empresa "${selectedCompany.name}" rejeitada.`);
+      toast.info('Empresa Rejeitada', `A empresa "${selectedCompany.name}" foi rejeitada.`);
       setRejectionModalOpen(false);
       setSelectedCompany(null);
       setRejectionReason('');
@@ -554,7 +580,7 @@ export const AdminDashboard: React.FC = () => {
     } catch (error: any) {
       console.error('[Frontend] Error rejecting company:', error);
       const errorMessage = error.response?.data?.message || error.message || 'Erro ao rejeitar empresa';
-      alert(`Erro: ${errorMessage}`);
+      toast.error('Erro ao Rejeitar Empresa', errorMessage);
     } finally {
       setProcessingApproval(false);
     }
@@ -640,10 +666,11 @@ export const AdminDashboard: React.FC = () => {
       await api.patch(`${API_CONFIG.baseURL}/admin/projects/${project.id}/status`, { 
         status: 'approved' 
       });
-      alert(`Projeto "${project.name}" aprovado com sucesso!`);
+      toast.success('Projeto Aprovado', `O projeto "${project.name}" foi aprovado com sucesso!`);
       await loadProjects();
     } catch (error: any) {
-      alert(error.response?.data?.message || 'Erro ao aprovar projeto');
+      const errorMessage = error.response?.data?.message || 'Erro ao aprovar projeto';
+      toast.error('Erro ao Aprovar Projeto', errorMessage);
     }
   };
 
@@ -658,10 +685,11 @@ export const AdminDashboard: React.FC = () => {
         status: 'rejected',
         reason 
       });
-      alert(`Projeto "${project.name}" rejeitado.`);
+      toast.info('Projeto Rejeitado', `O projeto "${project.name}" foi rejeitado.`);
       await loadProjects();
     } catch (error: any) {
-      alert(error.response?.data?.message || 'Erro ao rejeitar projeto');
+      const errorMessage = error.response?.data?.message || 'Erro ao rejeitar projeto';
+      toast.error('Erro ao Rejeitar Projeto', errorMessage);
     }
   };
 
@@ -672,10 +700,11 @@ export const AdminDashboard: React.FC = () => {
 
     try {
       await api.delete(`${API_CONFIG.baseURL}/admin/projects/${project.id}`);
-      alert('Projeto excluído com sucesso');
+      toast.success('Projeto Excluído', 'O projeto foi excluído com sucesso do sistema.');
       await loadProjects();
     } catch (error: any) {
-      alert(error.response?.data?.message || 'Erro ao excluir projeto');
+      const errorMessage = error.response?.data?.message || 'Erro ao excluir projeto';
+      toast.error('Erro ao Excluir Projeto', errorMessage);
     }
   };
 

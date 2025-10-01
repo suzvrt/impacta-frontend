@@ -11,6 +11,7 @@ import {
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
+import { useToastContext } from '../ui';
 import { designSystem } from '../../styles/components';
 import { DocumentResponse } from '../../services/projectApi';
 import { tokenManager } from '../../services/authApi';
@@ -138,6 +139,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
   className = '',
   projectOwnerId
 }) => {
+  const toast = useToastContext();
   // Get current user to check permissions
   const currentUser = tokenManager.getUserData();
   
@@ -154,7 +156,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
   const handleDownload = (document: DocumentResponse) => {
     // Only allow download if document has a file
     if (!document.documentUrl || document.documentUrl === '') {
-      alert('Este documento ainda não tem um arquivo associado.');
+      toast.warning('Documento Indisponível', 'Este documento ainda não tem um arquivo associado.');
       return;
     }
 

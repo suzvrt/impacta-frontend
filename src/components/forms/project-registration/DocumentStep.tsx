@@ -4,6 +4,7 @@ import { Textarea } from '../../ui/Textarea';
 import { Select } from '../../ui/Select';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
+import { useToastContext } from '../../ui';
 import { designSystem } from '../../../styles/components';
 import { FieldError } from './FieldError';
 import { type DocumentStepProps, DOCUMENT_TYPES } from './types';
@@ -39,6 +40,7 @@ export const DocumentStep: React.FC<DocumentStepProps> = ({
   onAddDocument,
   onRemoveDocument,
 }) => {
+  const toast = useToastContext();
   const [documents, setDocuments] = useState<DocumentPreview[]>(
     formData.documents.map((doc, index) => ({
       file: doc.file || new File([], doc.document_name),
@@ -181,7 +183,10 @@ export const DocumentStep: React.FC<DocumentStepProps> = ({
 
     // Show errors if any
     if (errors.length > 0) {
-      alert(errors.join('\n'));
+      const errorMessage = errors.length === 1 
+        ? errors[0] 
+        : `${errors.length} erro(s) encontrado(s): ${errors.join('; ')}`;
+      toast.error('Erro no Upload de Documentos', errorMessage);
     }
 
     // Create previews for valid files

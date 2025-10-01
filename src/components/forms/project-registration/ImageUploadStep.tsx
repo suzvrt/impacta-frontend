@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { Button } from '../../ui/Button';
 import { Input } from '../../ui/Input';
+import { useToastContext } from '../../ui';
 import { FieldError } from './FieldError';
 import { designSystem } from '../../../styles/components';
 import { ProjectFormData } from './types';
@@ -31,6 +32,8 @@ export const ImageUploadStep: React.FC<ImageUploadStepProps> = ({
   touched,
   onInputChange,
 }) => {
+  const toast = useToastContext();
+  
   // Convert ImageFormData to ImagePreview with URL for display
   const convertToPreview = (imageFormData: any): ImagePreview => ({
     file: imageFormData.file,
@@ -104,7 +107,10 @@ export const ImageUploadStep: React.FC<ImageUploadStepProps> = ({
 
     // Show errors if any
     if (errors.length > 0) {
-      alert(errors.join('\n'));
+      const errorMessage = errors.length === 1 
+        ? errors[0] 
+        : `${errors.length} erro(s) encontrado(s): ${errors.join('; ')}`;
+      toast.error('Erro no Upload de Imagens', errorMessage);
     }
 
     // Create previews for valid files

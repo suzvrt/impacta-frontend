@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { CheckCircleIcon, XCircleIcon, ExclamationTriangleIcon, InformationCircleIcon, XMarkIcon } from '@heroicons/react/24/outline';
 
 export interface ToastProps {
   id: string;
@@ -40,97 +40,126 @@ export const Toast: React.FC<ToastProps> = ({
   };
 
   const getIcon = () => {
+    const iconClass = "w-5 h-5";
     switch (type) {
       case 'success':
-        return (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-          </svg>
-        );
+        return <CheckCircleIcon className={iconClass} />;
       case 'error':
-        return (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        );
+        return <XCircleIcon className={iconClass} />;
       case 'warning':
-        return (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        );
+        return <ExclamationTriangleIcon className={iconClass} />;
       case 'info':
-        return (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        );
+        return <InformationCircleIcon className={iconClass} />;
     }
   };
 
   const getColorClasses = () => {
     switch (type) {
       case 'success':
-        return 'bg-green-50 border-green-200 text-green-800';
+        return 'bg-white border-l-4 border-green-500 shadow-xl';
       case 'error':
-        return 'bg-red-50 border-red-200 text-red-800';
+        return 'bg-white border-l-4 border-red-500 shadow-xl';
       case 'warning':
-        return 'bg-yellow-50 border-yellow-200 text-yellow-800';
+        return 'bg-white border-l-4 border-yellow-500 shadow-xl';
       case 'info':
-        return 'bg-blue-50 border-blue-200 text-blue-800';
+        return 'bg-white border-l-4 border-blue-500 shadow-xl';
     }
   };
 
-  const getIconColorClasses = () => {
+  const getIconContainerClasses = () => {
     switch (type) {
       case 'success':
-        return 'text-green-600';
+        return 'bg-green-50 text-green-600';
       case 'error':
-        return 'text-red-600';
+        return 'bg-red-50 text-red-600';
       case 'warning':
-        return 'text-yellow-600';
+        return 'bg-yellow-50 text-yellow-600';
       case 'info':
-        return 'text-blue-600';
+        return 'bg-blue-50 text-blue-600';
     }
   };
 
-  return createPortal(
+  const getTitleColorClasses = () => {
+    switch (type) {
+      case 'success':
+        return 'text-green-900';
+      case 'error':
+        return 'text-red-900';
+      case 'warning':
+        return 'text-yellow-900';
+      case 'info':
+        return 'text-blue-900';
+    }
+  };
+
+  return (
     <div
       className={`
-        fixed top-4 right-4 z-50 max-w-md w-full
-        transform transition-all duration-300 ease-in-out
+        max-w-md w-full pointer-events-auto
+        transform transition-all duration-300 ease-out
         ${isVisible && !isExiting 
-          ? 'translate-x-0 opacity-100' 
-          : 'translate-x-full opacity-0'
+          ? 'translate-x-0 opacity-100 scale-100' 
+          : 'translate-x-full opacity-0 scale-95'
         }
       `}
     >
       <div className={`
         ${getColorClasses()}
-        border rounded-lg shadow-lg p-4
+        rounded-lg p-4
         backdrop-blur-sm
+        hover:shadow-2xl transition-shadow duration-200
       `}>
         <div className="flex items-start gap-3">
-          <div className={`flex-shrink-0 ${getIconColorClasses()}`}>
+          <div className={`flex-shrink-0 ${getIconContainerClasses()} rounded-full p-2`}>
             {getIcon()}
           </div>
           
-          <div className="flex-1 min-w-0">
-            <h4 className="text-sm font-semibold mb-1">{title}</h4>
-            <p className="text-sm opacity-90">{message}</p>
+          <div className="flex-1 min-w-0 pt-0.5">
+            <h4 className={`text-sm font-semibold mb-1 ${getTitleColorClasses()}`}>
+              {title}
+            </h4>
+            <p className="text-sm text-gray-600 leading-relaxed">
+              {message}
+            </p>
           </div>
           
           <button
             onClick={handleClose}
-            className="flex-shrink-0 opacity-70 hover:opacity-100 transition-opacity"
+            className="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors duration-200 rounded-lg p-1 hover:bg-gray-100"
+            aria-label="Fechar notificação"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
+        
+        {/* Progress bar */}
+        {duration > 0 && (
+          <div className="mt-3 h-1 bg-gray-100 rounded-full overflow-hidden">
+            <div 
+              className={`h-full ${
+                type === 'success' ? 'bg-green-500' :
+                type === 'error' ? 'bg-red-500' :
+                type === 'warning' ? 'bg-yellow-500' :
+                'bg-blue-500'
+              }`}
+              style={{
+                animation: `shrink ${duration}ms linear forwards`
+              }}
+            />
+          </div>
+        )}
       </div>
-    </div>,
-    document.body
+      
+      <style>{`
+        @keyframes shrink {
+          from {
+            width: 100%;
+          }
+          to {
+            width: 0%;
+          }
+        }
+      `}</style>
+    </div>
   );
 };

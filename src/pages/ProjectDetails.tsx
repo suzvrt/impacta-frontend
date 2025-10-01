@@ -11,6 +11,7 @@ import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { ImpactScoreBar } from '../components/ui/ImpactScoreBar';
+import { useToastContext } from '../components/ui';
 import { ImpactScoreInfoModal } from '../components/modals/ImpactScoreInfoModal';
 import { SDGBadge } from '../components/sdg/SDGBadge';
 import { SDGShowcase } from '../components/sdg/SDGShowcase';
@@ -52,6 +53,7 @@ import { tokenManager } from '../services/authApi';
 export const ProjectDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const toast = useToastContext();
   const [project, setProject] = useState<ProjectWithStats | null>(null);
   const [company, setCompany] = useState<BeneficiaryCompany | null>(null);
   const [loading, setLoading] = useState(true);
@@ -861,7 +863,7 @@ export const ProjectDetails = () => {
                       if (project.status === 'approved' && currentUser.role === 'investor_company') {
                         window.location.href = `/projects/${project.id}/invest`;
                       } else {
-                        alert('Este projeto precisa estar aprovado para receber investimentos.');
+                        toast.warning('Projeto Não Aprovado', 'Este projeto precisa estar aprovado para receber investimentos.');
                       }
                     }}
                     icon={

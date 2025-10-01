@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
+import { useToastContext } from '../ui';
 import { ProjectResponse } from '../../services/projectApi';
 import { useDrafts } from '../../hooks/useDrafts';
 import { messages } from '../../i18n/messages';
@@ -13,6 +14,7 @@ interface DraftManagerProps {
 
 export const DraftManager: React.FC<DraftManagerProps> = ({ onContinueEdit }) => {
   const navigate = useNavigate();
+  const toast = useToastContext();
   const { drafts, isLoading, error, deleteDraft, submitDraft } = useDrafts();
   const [operationInProgress, setOperationInProgress] = useState<{ [key: number]: string }>({});
 
@@ -36,11 +38,11 @@ export const DraftManager: React.FC<DraftManagerProps> = ({ onContinueEdit }) =>
     try {
       const submitted = await submitDraft(draft.id);
       if (submitted) {
-        alert('Projeto submetido com sucesso! Agora ele passará pela avaliação.');
+        toast.success('Projeto Submetido', 'Projeto submetido com sucesso! Agora ele passará pela avaliação.');
       }
     } catch (error) {
       console.error('Error submitting draft:', error);
-      alert('Erro ao submeter projeto. Tente novamente.');
+      toast.error('Erro ao Submeter', 'Não foi possível submeter o projeto. Tente novamente.');
     } finally {
       setOperationInProgress(prev => {
         const newState = { ...prev };
@@ -62,11 +64,11 @@ export const DraftManager: React.FC<DraftManagerProps> = ({ onContinueEdit }) =>
     try {
       const deleted = await deleteDraft(draft.id);
       if (deleted) {
-        // Success message is optional since the draft will disappear from the list
+        toast.success('Rascunho Excluído', 'O rascunho foi excluído com sucesso.');
       }
     } catch (error) {
       console.error('Error deleting draft:', error);
-      alert('Erro ao excluir rascunho. Tente novamente.');
+      toast.error('Erro ao Excluir', 'Não foi possível excluir o rascunho. Tente novamente.');
     } finally {
       setOperationInProgress(prev => {
         const newState = { ...prev };
