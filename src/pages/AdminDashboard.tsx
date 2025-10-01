@@ -28,6 +28,8 @@ interface AdminCompany {
   foundedAt: string;
   website?: string;
   sector?: string;
+  phone?: string;
+  companyEmail?: string;
   city?: string;
   state?: string;
   country?: string;
@@ -352,8 +354,8 @@ export const AdminDashboard: React.FC = () => {
       type: company.type,
       legalStructure: '',
       sector: company.sector,
-      phone: '',
-      companyEmail: '',
+      phone: company.phone || '',
+      companyEmail: company.companyEmail || '',
       zipCode: '',
       streetAddress: '',
       city: company.city,
