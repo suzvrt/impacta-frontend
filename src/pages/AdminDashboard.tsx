@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
-import { Checkbox, DashboardStatsGrid, TabNavigation, ValidatedInput, ValidatedSelect } from '../components/ui';
+import { ActionMenu, Checkbox, DashboardStatsGrid, TabNavigation, ValidatedInput, ValidatedSelect } from '../components/ui';
 import { DashboardPageLayout } from '../components/layout';
 import { designSystem } from '../styles/components';
 import { api } from '../services/api';
@@ -531,11 +531,20 @@ export const AdminDashboard: React.FC = () => {
                   </td>
                   <td className={designSystem.table.cell}>{u.lastLogin ? new Date(u.lastLogin).toLocaleString() : '-'}</td>
                   <td className={designSystem.table.cell}>
-                    <div className="flex items-center gap-2">
-                      <Button variant="outline" size="small" onClick={() => handleUserStatusToggle(u.id, u.isActive)}>
-                        {u.isActive ? 'Desativar' : 'Ativar'}
-                      </Button>
-                    </div>
+                    <ActionMenu
+                      items={[
+                        {
+                          label: u.isActive ? 'Desativar' : 'Ativar',
+                          icon: u.isActive ? (
+                            <XCircleIcon className="w-4 h-4" />
+                          ) : (
+                            <CheckCircleIcon className="w-4 h-4" />
+                          ),
+                          onClick: () => handleUserStatusToggle(u.id, u.isActive),
+                          variant: u.isActive ? 'danger' : 'default'
+                        }
+                      ]}
+                    />
                   </td>
                 </tr>
               ))}
@@ -690,26 +699,23 @@ export const AdminDashboard: React.FC = () => {
                   </span>
                 </td>
                 <td className={designSystem.table.cell}>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Button 
-                      variant="outline" 
-                      size="small" 
-                      onClick={() => handleEditCompany(company)}
-                      icon={<PencilIcon className="w-4 h-4" />}
-                    >
-                      Editar
-                    </Button>
-                    {!company.hasUser && (
-                      <Button 
-                        variant="danger" 
-                        size="small" 
-                        onClick={() => handleDeleteCompany(company)}
-                        icon={<TrashIcon className="w-4 h-4" />}
-                      >
-                        Excluir
-                      </Button>
-                    )}
-                  </div>
+                  <ActionMenu
+                    items={[
+                      {
+                        label: 'Editar',
+                        icon: <PencilIcon className="w-4 h-4" />,
+                        onClick: () => handleEditCompany(company),
+                        variant: 'default'
+                      },
+                      {
+                        label: 'Excluir',
+                        icon: <TrashIcon className="w-4 h-4" />,
+                        onClick: () => handleDeleteCompany(company),
+                        variant: 'danger',
+                        hidden: company.hasUser
+                      }
+                    ]}
+                  />
                 </td>
               </tr>
             ))}

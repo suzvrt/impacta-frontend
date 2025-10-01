@@ -1,3 +1,4 @@
+export { ActionMenu, type ActionMenuItem } from './ActionMenu';
 export { Alert } from './Alert';
 export { Badge } from './Badge';
 export { Button } from './Button';
