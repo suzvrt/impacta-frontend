@@ -402,7 +402,37 @@ const ProjectRegistration = () => {
       navigate(`/projects/${currentDraftId}/success`);
     } catch (error: any) {
       console.error('Error submitting draft:', error);
-      showError('Erro', messages.common.error);
+      
+      // Improved error handling with detailed messages
+      let errorMessage = 'Erro desconhecido ao submeter rascunho';
+      
+      if (error.response?.status === 400) {
+        const errorData = error.response.data;
+        if (errorData?.message) {
+          errorMessage = `Erro de validação: ${errorData.message}`;
+        } else if (errorData?.errors) {
+          const fieldErrors = Object.entries(errorData.errors)
+            .map(([field, messages]) => `${field}: ${Array.isArray(messages) ? messages.join(', ') : messages}`)
+            .join('\n');
+          errorMessage = `Erros de validação:\n${fieldErrors}`;
+        } else {
+          errorMessage = 'Dados inválidos enviados para o servidor';
+        }
+      } else if (error.response?.status === 422) {
+        errorMessage = 'Dados do formulário não atendem aos requisitos de validação';
+      } else if (error.response?.status === 500) {
+        errorMessage = 'Erro interno do servidor. Tente novamente mais tarde.';
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      console.error('Detailed draft error:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      });
+      
+      showError('Erro ao Submeter Rascunho', errorMessage);
     } finally {
       setIsSubmitting(false);
     }
@@ -481,7 +511,19 @@ const ProjectRegistration = () => {
         estimated_beneficiaries: apiFormData.estimated_beneficiaries ? Number(apiFormData.estimated_beneficiaries) : undefined,
         total_amount_requested: Number(apiFormData.total_amount_requested),
         other_funding_amount: apiFormData.other_funding_amount ? Number(apiFormData.other_funding_amount) : undefined,
-        duration_months: apiFormData.duration_months ? Number(apiFormData.duration_months) : undefined,
+        duration_months: apiFormData.duration_months ? Number(apiFormData.duration_months) : (() => {
+          // Calculate duration automatically from start and end dates if not provided
+          if (apiFormData.start_date && apiFormData.end_date) {
+            const startDate = new Date(apiFormData.start_date);
+            const endDate = new Date(apiFormData.end_date);
+            if (!isNaN(startDate.getTime()) && !isNaN(endDate.getTime())) {
+              const diffTime = Math.abs(endDate.getTime() - startDate.getTime());
+              const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+              return Math.ceil(diffDays / 30); // Convert days to months (rounded up)
+            }
+          }
+          return undefined;
+        })(),
         // Array fields - filter out empty strings
         specific_objectives: formData.specific_objectives.filter(obj => obj.trim()),
         success_indicators: formData.success_indicators.filter(ind => ind.trim()),
@@ -557,7 +599,39 @@ const ProjectRegistration = () => {
       navigate(`/projects/${createdProject.id}/success`);
     } catch (error: any) {
       console.error('Error submitting project:', error);
-      showError('Erro', messages.common.error);
+      
+      // Improved error handling with detailed messages
+      let errorMessage = 'Erro desconhecido ao criar projeto';
+      
+      if (error.response?.status === 400) {
+        // Bad Request - validation errors
+        const errorData = error.response.data;
+        if (errorData?.message) {
+          errorMessage = `Erro de validação: ${errorData.message}`;
+        } else if (errorData?.errors) {
+          // Handle field-specific validation errors
+          const fieldErrors = Object.entries(errorData.errors)
+            .map(([field, messages]) => `${field}: ${Array.isArray(messages) ? messages.join(', ') : messages}`)
+            .join('\n');
+          errorMessage = `Erros de validação:\n${fieldErrors}`;
+        } else {
+          errorMessage = 'Dados inválidos enviados para o servidor';
+        }
+      } else if (error.response?.status === 422) {
+        errorMessage = 'Dados do formulário não atendem aos requisitos de validação';
+      } else if (error.response?.status === 500) {
+        errorMessage = 'Erro interno do servidor. Tente novamente mais tarde.';
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      console.error('Detailed error:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      });
+      
+      showError('Erro ao Criar Projeto', errorMessage);
     } finally {
       setIsSubmitting(false);
     }
