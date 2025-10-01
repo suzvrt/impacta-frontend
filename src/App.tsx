@@ -8,7 +8,6 @@ import { Login } from './pages/Login';
 import { InvestorCompanyRegistration } from './pages/InvestorCompanyRegistration';
 import { BeneficiaryCompanyRegistration } from './pages/BeneficiaryCompanyRegistration';
 import { RegistrationTypeSelection } from './pages/RegistrationTypeSelection';
-import { ProjectRegistrationSuccess } from './pages/ProjectRegistrationSuccess';
 import { ProjectReview } from './pages/ProjectReview';
 import { ModerationDashboard } from './pages/ModerationDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
@@ -70,7 +69,6 @@ function App() {
                 <Route path="/projects/:id/management" element={<ProtectedRoute><ProjectManagementPanel /></ProtectedRoute>} />
                 <Route path="/projects/:id/review" element={<ProtectedRoute><ProjectReview /></ProtectedRoute>} />
                 <Route path="/project-registration" element={<ProtectedRoute><ProjectRegistration /></ProtectedRoute>} />
-                <Route path="/project-registration/success" element={<ProtectedRoute><ProjectRegistrationSuccess /></ProtectedRoute>} />
                 <Route path="/companies" element={<ProtectedRoute><CompaniesDirectory /></ProtectedRoute>} />
                 {/* New explicit type-based route for public profiles */}
                 <Route path="/companies/:type/:id" element={<ProtectedRoute><CompanyProfile /></ProtectedRoute>} />

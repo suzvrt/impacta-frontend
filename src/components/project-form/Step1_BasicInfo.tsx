@@ -9,7 +9,7 @@ import { useFormValidation } from '../../hooks/useFormValidation';
 // Constants for impact areas and Brazilian states
 const IMPACT_AREAS = [
   { value: 'social', label: 'Social' },
-  { value: 'environmental', label: 'Ambiental' },
+  { value: 'environment', label: 'Ambiental' },
   { value: 'economic', label: 'Econômico' },
   { value: 'education', label: 'Educação' },
   { value: 'health', label: 'Saúde' },

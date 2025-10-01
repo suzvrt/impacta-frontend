@@ -3,11 +3,11 @@ import { useNavigate, useSearchParams, useParams } from 'react-router-dom';
 import { lazy } from 'react';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
+import { useToastContext } from '../components/ui';
 import { designSystem } from '../styles/components';
 import { projectApi } from '../services/projectApi';
 import { useDrafts, useAutoSaveDraft, useSubmittedProjectEdit } from '../hooks/useDrafts';
 import { messages } from '../i18n/messages';
-import { markProjectSubmissionSuccess } from '../utils/submissionTracking';
 import { useProjectFormStore } from '../stores/project-form-store';
 import { validateAllSteps } from '../lib/validators/project-schema';
 import { AlertModal, useAlertModal } from '../components/modals';
@@ -38,6 +38,9 @@ const ProjectRegistration = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { id } = useParams<{ id: string }>();
+  
+  // Toast notifications
+  const toast = useToastContext();
   
   // Alert modal
   const { modalProps, showError, showWarning } = useAlertModal();
@@ -370,8 +373,12 @@ const ProjectRegistration = () => {
       setIsSaving(true);
       const saved = await saveProject(originalProject.id, apiFormData);
       if (saved) {
-        markProjectSubmissionSuccess(saved.id);
-        navigate(`/projects/${saved.id}/success`);
+        toast.success(
+          'Projeto Salvo com Sucesso!',
+          'As alterações no projeto foram salvas e ele continua em análise pela equipe de moderação.',
+          6000
+        );
+        navigate(`/projects/${saved.id}`);
       }
     } catch (error) {
       console.error('Error saving submitted project:', error);
@@ -379,7 +386,7 @@ const ProjectRegistration = () => {
     } finally {
       setIsSaving(false);
     }
-  }, [originalProject, apiFormData, saveProject, navigate, setIsSaving]);
+  }, [originalProject, apiFormData, saveProject, navigate, setIsSaving, toast, showError]);
 
   // Submit handlers
   const handleSubmitDraft = useCallback(async () => {
@@ -398,8 +405,15 @@ const ProjectRegistration = () => {
       await csrfService.ensureToken();
       
       await submitDraft(currentDraftId);
-      markProjectSubmissionSuccess(currentDraftId);
-      navigate(`/projects/${currentDraftId}/success`);
+      
+      toast.success(
+        'Projeto Enviado com Sucesso!',
+        'Seu projeto foi submetido e está agora em análise. Você receberá uma notificação quando a avaliação for concluída.',
+        7000
+      );
+      
+      // Navigate to dashboard or my-projects
+      navigate('/beneficiary/dashboard');
     } catch (error: any) {
       console.error('Error submitting draft:', error);
       
@@ -568,7 +582,6 @@ const ProjectRegistration = () => {
       };
 
       const createdProject = await projectApi.create(submitData);
-      markProjectSubmissionSuccess(createdProject.id);
       
       // Upload images if any
       if (formData.project_images && formData.project_images.length > 0) {
@@ -611,7 +624,14 @@ const ProjectRegistration = () => {
         }
       }
       
-      navigate(`/projects/${createdProject.id}/success`);
+      toast.success(
+        'Projeto Enviado com Sucesso!',
+        'Seu projeto foi submetido e está agora em análise pela equipe de moderação. Você receberá uma notificação quando a avaliação for concluída.',
+        7000
+      );
+      
+      // Navigate to dashboard
+      navigate('/beneficiary/dashboard');
     } catch (error: any) {
       console.error('Error submitting project:', error);
       
