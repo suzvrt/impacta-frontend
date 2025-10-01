@@ -82,7 +82,7 @@ const ProjectRegistration = () => {
   } = useProjectFormStore();
 
   // Adjust total steps based on user role
-  const totalSteps = isAdmin ? baseTotalSteps + 1 : baseTotalSteps;
+  const totalSteps = isAdmin ? baseTotalSteps : baseTotalSteps - 1; // Admin has step 0, so same total count
   console.log('ProjectRegistration: totalSteps calculation:', { isAdmin, baseTotalSteps, totalSteps });
   
   // Draft functionality
@@ -393,6 +393,10 @@ const ProjectRegistration = () => {
     
     setIsSubmitting(true);
     try {
+      // Ensure CSRF token is available before submission
+      const { csrfService } = await import('../services/csrf');
+      await csrfService.ensureToken();
+      
       await submitDraft(currentDraftId);
       markProjectSubmissionSuccess(currentDraftId);
       navigate(`/projects/${currentDraftId}/success`);
@@ -452,6 +456,10 @@ const ProjectRegistration = () => {
 
     setIsSubmitting(true);
     try {
+      // Ensure CSRF token is available before submission
+      const { csrfService } = await import('../services/csrf');
+      await csrfService.ensureToken();
+      
       const submitData = {
         ...apiFormData,
         // Ensure required string fields are not empty
@@ -564,7 +572,7 @@ const ProjectRegistration = () => {
       'Vídeo Promocional'
     ];
 
-    const progressPercentage = ((currentStep - (isAdmin ? 0 : 1)) / (totalSteps - 1)) * 100;
+    const progressPercentage = ((currentStep - (isAdmin ? 0 : 1)) / (baseTotalSteps - 1)) * 100;
 
     return (
       <div className="mb-8">
