@@ -130,6 +130,14 @@ export const AdminDashboard: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<'all' | 'beneficiary' | 'investor'>('all');
   const [filterHasUser, setFilterHasUser] = useState<'all' | 'with_user' | 'without_user'>('all');
+  const [filterComplianceStatus, setFilterComplianceStatus] = useState<'all' | 'pending' | 'verified' | 'rejected'>('all');
+  
+  // Company approval/rejection states
+  const [approvalModalOpen, setApprovalModalOpen] = useState(false);
+  const [rejectionModalOpen, setRejectionModalOpen] = useState(false);
+  const [selectedCompany, setSelectedCompany] = useState<AdminCompany | null>(null);
+  const [rejectionReason, setRejectionReason] = useState('');
+  const [processingApproval, setProcessingApproval] = useState(false);
   
   // User filtering states
   const [userSearchTerm, setUserSearchTerm] = useState('');
@@ -389,6 +397,77 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
+  const handleApproveCompany = (company: AdminCompany) => {
+    setSelectedCompany(company);
+    setApprovalModalOpen(true);
+  };
+
+  const handleRejectCompany = (company: AdminCompany) => {
+    setSelectedCompany(company);
+    setRejectionReason('');
+    setRejectionModalOpen(true);
+  };
+
+  const confirmApproveCompany = async () => {
+    if (!selectedCompany) return;
+
+    setProcessingApproval(true);
+    try {
+      if (selectedCompany.type === 'beneficiary') {
+        await api.patch(
+          `${API_CONFIG.baseURL}/admin/companies/beneficiary/${selectedCompany.id}/verification`,
+          { status: 'verified' }
+        );
+      } else {
+        await api.patch(
+          `${API_CONFIG.baseURL}/admin/companies/${selectedCompany.id}/compliance/status`,
+          { status: 'verified' }
+        );
+      }
+      alert(`Empresa "${selectedCompany.name}" aprovada com sucesso!`);
+      setApprovalModalOpen(false);
+      setSelectedCompany(null);
+      await loadAdminCompanies();
+    } catch (error: any) {
+      alert(error.response?.data?.message || 'Erro ao aprovar empresa');
+    } finally {
+      setProcessingApproval(false);
+    }
+  };
+
+  const confirmRejectCompany = async () => {
+    if (!selectedCompany) return;
+
+    if (!rejectionReason.trim()) {
+      alert('Por favor, informe o motivo da rejeição');
+      return;
+    }
+
+    setProcessingApproval(true);
+    try {
+      if (selectedCompany.type === 'beneficiary') {
+        await api.patch(
+          `${API_CONFIG.baseURL}/admin/companies/beneficiary/${selectedCompany.id}/verification`,
+          { status: 'rejected' }
+        );
+      } else {
+        await api.patch(
+          `${API_CONFIG.baseURL}/admin/companies/${selectedCompany.id}/compliance/status`,
+          { status: 'rejected' }
+        );
+      }
+      alert(`Empresa "${selectedCompany.name}" rejeitada.`);
+      setRejectionModalOpen(false);
+      setSelectedCompany(null);
+      setRejectionReason('');
+      await loadAdminCompanies();
+    } catch (error: any) {
+      alert(error.response?.data?.message || 'Erro ao rejeitar empresa');
+    } finally {
+      setProcessingApproval(false);
+    }
+  };
+
   const filteredCompanies = useMemo(() => {
     let filtered = adminCompanies;
 
@@ -413,8 +492,18 @@ export const AdminDashboard: React.FC = () => {
       filtered = filtered.filter(company => !company.hasUser);
     }
 
+    // Filter by compliance/verification status
+    if (filterComplianceStatus !== 'all') {
+      filtered = filtered.filter(company => {
+        const status = company.type === 'beneficiary' 
+          ? company.beneficiaryDetails?.verificationStatus 
+          : company.complianceStatus;
+        return status === filterComplianceStatus;
+      });
+    }
+
     return filtered;
-  }, [adminCompanies, searchTerm, filterType, filterHasUser]);
+  }, [adminCompanies, searchTerm, filterType, filterHasUser, filterComplianceStatus]);
 
   const filteredUsers = useMemo(() => {
     let filtered = users;
@@ -566,30 +655,49 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  const getStatusText = (status: string, isBeneficiary: boolean) => {
-    if (isBeneficiary) {
+  const getStatusBadge = (status: string, isBeneficiary: boolean) => {
+    const getStatusConfig = (status: string) => {
       switch (status) {
         case 'verified':
-          return 'Verificada';
-        case 'pending':
-          return 'Pendente';
-        case 'rejected':
-          return 'Rejeitada';
-        default:
-          return status;
-      }
-    } else {
-      switch (status) {
         case 'approved':
-          return 'Aprovada';
+          return {
+            text: isBeneficiary ? 'Verificada' : 'Aprovada',
+            bgColor: 'bg-green-100',
+            textColor: 'text-green-800',
+            icon: <CheckCircleIcon className="w-3 h-3" />
+          };
         case 'pending':
-          return 'Pendente';
+          return {
+            text: 'Pendente',
+            bgColor: 'bg-yellow-100',
+            textColor: 'text-yellow-800',
+            icon: <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" /></svg>
+          };
         case 'rejected':
-          return 'Rejeitada';
+          return {
+            text: 'Rejeitada',
+            bgColor: 'bg-red-100',
+            textColor: 'text-red-800',
+            icon: <XCircleIcon className="w-3 h-3" />
+          };
         default:
-          return status;
+          return {
+            text: status,
+            bgColor: 'bg-gray-100',
+            textColor: 'text-gray-800',
+            icon: null
+          };
       }
-    }
+    };
+
+    const config = getStatusConfig(status);
+    
+    return (
+      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${config.bgColor} ${config.textColor}`}>
+        {config.icon}
+        {config.text}
+      </span>
+    );
   };
 
   const renderCompanies = () => (
@@ -627,6 +735,16 @@ export const AdminDashboard: React.FC = () => {
               <option value="all">Todas</option>
               <option value="with_user">Com usuário</option>
               <option value="without_user">Sem usuário</option>
+            </select>
+            <select
+              value={filterComplianceStatus}
+              onChange={(e) => setFilterComplianceStatus(e.target.value as any)}
+              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
+            >
+              <option value="all">Todos os status</option>
+              <option value="pending">Pendente</option>
+              <option value="verified">Aprovado</option>
+              <option value="rejected">Rejeitado</option>
             </select>
           </div>
         </div>
@@ -690,17 +808,39 @@ export const AdminDashboard: React.FC = () => {
                   )}
                 </td>
                 <td className={designSystem.table.cell}>
-                  <span className="inline-flex items-center gap-1 text-navy-700">
-                    {company.type === 'beneficiary' ? (
-                      getStatusText(company.beneficiaryDetails?.verificationStatus || 'pending', true)
-                    ) : (
-                      getStatusText(company.complianceStatus || 'pending', false)
-                    )}
-                  </span>
+                  {company.type === 'beneficiary' ? (
+                    getStatusBadge(company.beneficiaryDetails?.verificationStatus || 'pending', true)
+                  ) : (
+                    getStatusBadge(company.complianceStatus || 'pending', false)
+                  )}
                 </td>
                 <td className={designSystem.table.cell}>
                   <ActionMenu
                     items={[
+                      {
+                        label: 'Aprovar',
+                        icon: <CheckCircleIcon className="w-4 h-4" />,
+                        onClick: () => handleApproveCompany(company),
+                        variant: 'default',
+                        hidden: (() => {
+                          const status = company.type === 'beneficiary' 
+                            ? company.beneficiaryDetails?.verificationStatus 
+                            : company.complianceStatus;
+                          return status === 'verified';
+                        })()
+                      },
+                      {
+                        label: 'Rejeitar',
+                        icon: <XCircleIcon className="w-4 h-4" />,
+                        onClick: () => handleRejectCompany(company),
+                        variant: 'default',
+                        hidden: (() => {
+                          const status = company.type === 'beneficiary' 
+                            ? company.beneficiaryDetails?.verificationStatus 
+                            : company.complianceStatus;
+                          return status === 'rejected';
+                        })()
+                      },
                       {
                         label: 'Editar',
                         icon: <PencilIcon className="w-4 h-4" />,
@@ -1102,6 +1242,149 @@ export const AdminDashboard: React.FC = () => {
     }
   ];
 
+  const renderApprovalModal = () => {
+    if (!approvalModalOpen || !selectedCompany) return null;
+    
+    return (
+      <Portal>
+        <div className="fixed inset-0 z-[9999] bg-navy/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-divino-500/20">
+            <div className="flex justify-between items-center p-6 border-b border-divino-500/20">
+              <h3 className="text-xl font-bold text-navy">Aprovar Empresa</h3>
+              <button
+                onClick={() => setApprovalModalOpen(false)}
+                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
+                aria-label="Fechar modal"
+              >
+                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </button>
+            </div>
+            
+            <div className="p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="flex items-center justify-center w-12 h-12 bg-green-100 rounded-full">
+                  <CheckCircleIcon className="w-6 h-6 text-green-600" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm text-gray-600 mb-1">Confirmar aprovação de:</p>
+                  <p className="font-semibold text-navy">{selectedCompany.name}</p>
+                  <p className="text-xs text-gray-500">CNPJ: {selectedCompany.cnpj}</p>
+                </div>
+              </div>
+              
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                <p className="text-sm text-green-800">
+                  Ao aprovar esta empresa, ela será marcada como <strong>verificada</strong> e 
+                  poderá acessar todas as funcionalidades do sistema.
+                </p>
+              </div>
+            </div>
+            
+            <div className="flex justify-end gap-3 p-6 border-t border-divino-500/20">
+              <Button 
+                type="button" 
+                variant="ghost" 
+                onClick={() => setApprovalModalOpen(false)}
+                disabled={processingApproval}
+              >
+                Cancelar
+              </Button>
+              <Button 
+                type="button" 
+                variant="primary"
+                onClick={confirmApproveCompany}
+                loading={processingApproval}
+                icon={<CheckCircleIcon className="w-4 h-4" />}
+              >
+                Aprovar Empresa
+              </Button>
+            </div>
+          </div>
+        </div>
+      </Portal>
+    );
+  };
+
+  const renderRejectionModal = () => {
+    if (!rejectionModalOpen || !selectedCompany) return null;
+    
+    return (
+      <Portal>
+        <div className="fixed inset-0 z-[9999] bg-navy/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-divino-500/20">
+            <div className="flex justify-between items-center p-6 border-b border-divino-500/20">
+              <h3 className="text-xl font-bold text-navy">Rejeitar Empresa</h3>
+              <button
+                onClick={() => setRejectionModalOpen(false)}
+                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
+                aria-label="Fechar modal"
+              >
+                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </button>
+            </div>
+            
+            <div className="p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="flex items-center justify-center w-12 h-12 bg-red-100 rounded-full">
+                  <XCircleIcon className="w-6 h-6 text-red-600" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm text-gray-600 mb-1">Rejeitar cadastro de:</p>
+                  <p className="font-semibold text-navy">{selectedCompany.name}</p>
+                  <p className="text-xs text-gray-500">CNPJ: {selectedCompany.cnpj}</p>
+                </div>
+              </div>
+              
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
+                <p className="text-sm text-yellow-800">
+                  A empresa será marcada como <strong>rejeitada</strong> e será necessário 
+                  informar o motivo da rejeição.
+                </p>
+              </div>
+              
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Motivo da rejeição *
+                </label>
+                <textarea
+                  value={rejectionReason}
+                  onChange={(e) => setRejectionReason(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500 min-h-[100px]"
+                  placeholder="Descreva o motivo da rejeição..."
+                  required
+                />
+              </div>
+            </div>
+            
+            <div className="flex justify-end gap-3 p-6 border-t border-divino-500/20">
+              <Button 
+                type="button" 
+                variant="ghost" 
+                onClick={() => setRejectionModalOpen(false)}
+                disabled={processingApproval}
+              >
+                Cancelar
+              </Button>
+              <Button 
+                type="button" 
+                variant="danger"
+                onClick={confirmRejectCompany}
+                loading={processingApproval}
+                icon={<XCircleIcon className="w-4 h-4" />}
+              >
+                Rejeitar Empresa
+              </Button>
+            </div>
+          </div>
+        </div>
+      </Portal>
+    );
+  };
+
   // Prepare actions for header
   const headerActions = (
     <>
@@ -1166,6 +1449,8 @@ export const AdminDashboard: React.FC = () => {
         {/* Modals */}
         {renderNewAdminModal()}
         {renderCompanyModal()}
+        {renderApprovalModal()}
+        {renderRejectionModal()}
       </div>
     </DashboardPageLayout>
   );
