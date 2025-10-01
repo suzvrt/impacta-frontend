@@ -11,7 +11,6 @@ import { messages } from '../i18n/messages';
 import { designSystem } from '../styles/components';
 import type { ProjectWithLegacy } from '../interfaces/Project';
 import { ProjectsMarketplaceSkeleton } from '../components/common/ProjectsMarketplaceSkeleton';
-import { calculateTemporaryImpactScore } from '../utils/impactScore';
 
 export const ProjectsMarketplace = () => {
   const [projects, setProjects] = useState<ProjectWithLegacy[]>([]);
@@ -183,17 +182,19 @@ export const ProjectsMarketplace = () => {
 
     if (sortBy === 'rank') {
       filtered.sort((a, b) => {
-        const sa = typeof a.impactScore === 'number' ? a.impactScore : calculateTemporaryImpactScore(a);
-        const sb = typeof b.impactScore === 'number' ? b.impactScore : calculateTemporaryImpactScore(b);
+        // Use backend impactScore if available, otherwise treat as 0 (low priority)
+        const sa = (typeof a.impactScore === 'number' && a.impactScore > 0) ? a.impactScore : 0;
+        const sb = (typeof b.impactScore === 'number' && b.impactScore > 0) ? b.impactScore : 0;
         if (sb !== sa) return sb - sa;
         // Tie-breaker: most recent first
         return (new Date(getDate(b)).getTime() || 0) - (new Date(getDate(a)).getTime() || 0);
       });
     } else if (sortBy === 'impact') {
       filtered.sort((a, b) => {
-        const ia = typeof a.impactScore === 'number' ? a.impactScore : calculateTemporaryImpactScore(a);
-        const ib = typeof b.impactScore === 'number' ? b.impactScore : calculateTemporaryImpactScore(b);
-        return (ib as number) - (ia as number);
+        // Use backend impactScore if available, otherwise treat as 0 (low priority)
+        const ia = (typeof a.impactScore === 'number' && a.impactScore > 0) ? a.impactScore : 0;
+        const ib = (typeof b.impactScore === 'number' && b.impactScore > 0) ? b.impactScore : 0;
+        return ib - ia;
       });
     } else if (sortBy === 'recent') {
       filtered.sort((a, b) => (new Date(getDate(b)).getTime() || 0) - (new Date(getDate(a)).getTime() || 0));

@@ -314,7 +314,10 @@ const ProjectRegistration = () => {
     console.log('ProjectRegistration: handleNext called, currentStep:', currentStep, 'totalSteps:', totalSteps);
     console.log('ProjectRegistration: isAdmin:', isAdmin);
     
-    if (currentStep < totalSteps) {
+    // For admin: last step is 9 (totalSteps - 1), for regular users: last step is 9 (totalSteps)
+    const lastStep = isAdmin ? totalSteps - 1 : totalSteps;
+    
+    if (currentStep < lastStep) {
       console.log('ProjectRegistration: moving to step:', currentStep + 1);
       // Mark current step as touched before moving to next
       setTouchedStep(currentStep, true);
@@ -799,7 +802,7 @@ const ProjectRegistration = () => {
                       stepNumber
                     )}
                   </div>
-                  {stepNumber !== totalSteps && (
+                  {stepNumber !== (isAdmin ? totalSteps - 1 : totalSteps) && (
                     <div className={`
                       h-0.5 mx-1 sm:mx-2 transition-all duration-300 w-3 sm:w-6
                       ${visualStatus === 'completed' ? `${designSystem.progressIndicators.stepConnectorCompleted} ${designSystem.microInteractions.progressGlow}` : ''}
@@ -1040,7 +1043,7 @@ const ProjectRegistration = () => {
               {!isEditingSubmittedProject && (
                 <>
                   {/* Submit Draft Button (only show if in draft mode and on last step) */}
-                  {isDraftMode && currentStep === totalSteps && (
+                  {isDraftMode && currentStep === (isAdmin ? totalSteps - 1 : totalSteps) && (
                     <Button
                       onClick={handleSubmitDraft}
                       disabled={isSubmitting}
@@ -1051,7 +1054,7 @@ const ProjectRegistration = () => {
                   )}
 
                   {/* Regular Submit Button */}
-                  {currentStep === totalSteps && !isDraftMode && (
+                  {currentStep === (isAdmin ? totalSteps - 1 : totalSteps) && !isDraftMode && (
                     <Button
                       onClick={handleSubmit}
                       disabled={isSubmitting}

@@ -11,7 +11,6 @@ import { ProjectImagePlaceholder } from './ProjectImagePlaceholder';
 import { messages } from '../../i18n/messages';
 import { designSystem } from '../../styles/components';
 import { formatCurrency, formatNumber } from '../../utils/formatters';
-import { calculateTemporaryImpactScore } from '../../utils/impactScore';
 import { getImpactAreaLabel } from '../../utils/labels';
 
 interface ProjectCardProps {
@@ -24,10 +23,11 @@ interface ProjectCardProps {
 export const ProjectCard = ({ project }: ProjectCardProps) => {
   const [showImpactInfo, setShowImpactInfo] = useState(false);
   
-  // Prefer backend impactScore if present; fallback to temporary helper
-  const impactScore = typeof project.impactScore === 'number'
+  // Prefer backend impactScore if present; show placeholder if unavailable
+  const hasValidImpactScore = typeof project.impactScore === 'number' && project.impactScore > 0;
+  const impactScore = hasValidImpactScore
     ? project.impactScore
-    : calculateTemporaryImpactScore(project);
+    : null; // Don't calculate with incomplete data
   
   // Helper function to format impact area for display
   const formatImpactArea = (area: string) => {
@@ -120,15 +120,29 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
         
         {/* Impact Score - Outside Link to prevent navigation conflicts */}
         <div className="mb-4">
-          <ImpactScoreBar 
-            score={impactScore}
-            size="md"
-            showText={true}
-            showLabel={true}
-            showInfoIcon={true}
-            label={messages.projectDetails.impactScoreLabel}
-            onInfoClick={handleInfoClick}
-          />
+          {impactScore !== null ? (
+            <ImpactScoreBar 
+              score={impactScore}
+              size="md"
+              showText={true}
+              showLabel={true}
+              showInfoIcon={true}
+              label={messages.projectDetails.impactScoreLabel}
+              onInfoClick={handleInfoClick}
+            />
+          ) : (
+            <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
+              <div className="flex items-center gap-2">
+                <div className="w-5 h-5 bg-gray-300 rounded-full animate-pulse" />
+                <span className="text-sm text-gray-600 font-medium">
+                  {messages.projectDetails.impactScoreLabel}
+                </span>
+              </div>
+              <span className="text-xs text-gray-500 italic">
+                Ver detalhes
+              </span>
+            </div>
+          )}
         </div>
         
         <Link to={`/projects/${project.id}`} className="block">
