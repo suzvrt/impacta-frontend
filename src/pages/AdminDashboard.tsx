@@ -366,8 +366,8 @@ export const AdminDashboard: React.FC = () => {
       region: company.beneficiaryDetails?.region,
       beneficiaries: company.beneficiaryDetails?.beneficiaries,
       impactDescription: '',
-      primarySdg: undefined,
-      secondarySdgs: [],
+      primarySdg: undefined, // TODO: Extract from backend when available
+      secondarySdgs: [], // TODO: Extract from backend when available
       // Investor fields
       donationAreas: company.investorDetails ? [] : undefined,
       preferredRegions: company.investorDetails ? [] : undefined,
@@ -400,10 +400,17 @@ export const AdminDashboard: React.FC = () => {
     }
     
     // Additional validation for beneficiary companies
-    if (companyForm.type === 'beneficiary' && !companyForm.category) {
-      companyValidation.markFieldAsTouched('category');
-      alert('Categoria é obrigatória para empresas beneficiárias');
-      return;
+    if (companyForm.type === 'beneficiary') {
+      if (!companyForm.category) {
+        companyValidation.markFieldAsTouched('category');
+        alert('Categoria é obrigatória para empresas beneficiárias');
+        return;
+      }
+      if (!companyForm.primarySdg) {
+        companyValidation.markFieldAsTouched('primarySdg');
+        alert('ODS principal é obrigatório para empresas beneficiárias');
+        return;
+      }
     }
 
     // Sanitize payload: remove empty strings and undefined values
@@ -1433,7 +1440,23 @@ export const AdminDashboard: React.FC = () => {
                 <ValidatedSelect
                   label="Tipo"
                   value={companyForm.type}
-                  onChange={(e) => setCompanyForm((s) => ({ ...s, type: e.target.value as any }))}
+                  onChange={(e) => {
+                    const newType = e.target.value as 'beneficiary' | 'investor';
+                    setCompanyForm((s) => ({ 
+                      ...s, 
+                      type: newType,
+                      // Reset type-specific fields when switching types
+                      ...(newType === 'beneficiary' ? {
+                        category: 'ngo',
+                        primarySdg: undefined,
+                        secondarySdgs: []
+                      } : {
+                        category: '',
+                        primarySdg: undefined,
+                        secondarySdgs: undefined
+                      })
+                    }));
+                  }}
                   required
                   options={[
                     { value: 'beneficiary', label: 'Beneficiária' },
@@ -1444,21 +1467,117 @@ export const AdminDashboard: React.FC = () => {
 
               {/* Category field for beneficiary companies */}
               {companyForm.type === 'beneficiary' && (
-                <ValidatedSelect
-                  label="Categoria"
-                  value={companyForm.category}
-                  onChange={(e) => setCompanyForm((s) => ({ ...s, category: e.target.value }))}
-                  onBlur={(e) => companyValidation.handleFieldBlur('category', e.target.value, 'company')}
-                  error={companyValidation.getFieldError('category')}
-                  required
-                  options={[
-                    { value: 'ngo', label: 'ONG' },
-                    { value: 'social_enterprise', label: 'Empresa Social' },
-                    { value: 'cooperative', label: 'Cooperativa' },
-                    { value: 'other', label: 'Outro' }
-                  ]}
-                  helperText="Tipo de organização beneficiária"
-                />
+                <>
+                  <ValidatedSelect
+                    label="Categoria"
+                    value={companyForm.category}
+                    onChange={(e) => setCompanyForm((s) => ({ ...s, category: e.target.value }))}
+                    onBlur={(e) => companyValidation.handleFieldBlur('category', e.target.value, 'company')}
+                    error={companyValidation.getFieldError('category')}
+                    required
+                    options={[
+                      { value: 'ngo', label: 'ONG' },
+                      { value: 'social_enterprise', label: 'Empresa Social' },
+                      { value: 'cooperative', label: 'Cooperativa' },
+                      { value: 'other', label: 'Outro' }
+                    ]}
+                    helperText="Tipo de organização beneficiária"
+                  />
+                  
+                  {/* SDG Selection for Beneficiary Companies */}
+                  <div className="space-y-4 pt-4 border-t border-gray-200">
+                    <h4 className="text-md font-semibold text-navy">Objetivos de Desenvolvimento Sustentável (ODS)</h4>
+                    
+                    <ValidatedSelect
+                      label="ODS Principal"
+                      value={companyForm.primarySdg?.toString() || ''}
+                      onChange={(e) => setCompanyForm((s) => ({ ...s, primarySdg: e.target.value ? parseInt(e.target.value) : undefined }))}
+                      onBlur={(e) => companyValidation.handleFieldBlur('primarySdg', e.target.value, 'company')}
+                      error={companyValidation.getFieldError('primarySdg')}
+                      required
+                      options={[
+                        { value: '', label: 'Selecione o ODS principal' },
+                        { value: '1', label: 'ODS 1: Erradicação da Pobreza' },
+                        { value: '2', label: 'ODS 2: Fome Zero e Agricultura Sustentável' },
+                        { value: '3', label: 'ODS 3: Saúde e Bem-Estar' },
+                        { value: '4', label: 'ODS 4: Educação de Qualidade' },
+                        { value: '5', label: 'ODS 5: Igualdade de Gênero' },
+                        { value: '6', label: 'ODS 6: Água Potável e Saneamento' },
+                        { value: '7', label: 'ODS 7: Energia Limpa e Acessível' },
+                        { value: '8', label: 'ODS 8: Trabalho Decente e Crescimento Econômico' },
+                        { value: '9', label: 'ODS 9: Indústria, Inovação e Infraestrutura' },
+                        { value: '10', label: 'ODS 10: Redução das Desigualdades' },
+                        { value: '11', label: 'ODS 11: Cidades e Comunidades Sustentáveis' },
+                        { value: '12', label: 'ODS 12: Consumo e Produção Responsáveis' },
+                        { value: '13', label: 'ODS 13: Ação Contra a Mudança Global do Clima' },
+                        { value: '14', label: 'ODS 14: Vida na Água' },
+                        { value: '15', label: 'ODS 15: Vida Terrestre' },
+                        { value: '16', label: 'ODS 16: Paz, Justiça e Instituições Eficazes' },
+                        { value: '17', label: 'ODS 17: Parcerias e Meios de Implementação' }
+                      ]}
+                      helperText="ODS que mais se relaciona com a atuação da empresa"
+                    />
+                    
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        ODS Secundários (opcional)
+                      </label>
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-60 overflow-y-auto border border-gray-300 rounded-lg p-4">
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map((sdg) => {
+                          const sdgLabels: Record<number, string> = {
+                            1: 'Erradicação da Pobreza',
+                            2: 'Fome Zero e Agricultura',
+                            3: 'Saúde e Bem-Estar',
+                            4: 'Educação de Qualidade',
+                            5: 'Igualdade de Gênero',
+                            6: 'Água Potável e Saneamento',
+                            7: 'Energia Limpa e Acessível',
+                            8: 'Trabalho Decente',
+                            9: 'Indústria e Inovação',
+                            10: 'Redução das Desigualdades',
+                            11: 'Cidades Sustentáveis',
+                            12: 'Consumo Responsável',
+                            13: 'Ação Contra o Clima',
+                            14: 'Vida na Água',
+                            15: 'Vida Terrestre',
+                            16: 'Paz e Justiça',
+                            17: 'Parcerias'
+                          };
+                          
+                          const isDisabled = companyForm.primarySdg === sdg;
+                          const isChecked = companyForm.secondarySdgs?.includes(sdg) || false;
+                          
+                          return (
+                            <label 
+                              key={sdg} 
+                              className={`flex items-center space-x-2 cursor-pointer ${isDisabled ? 'opacity-50' : ''}`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                disabled={isDisabled}
+                                onChange={(e) => {
+                                  const currentSdgs = companyForm.secondarySdgs || [];
+                                  const newSdgs = e.target.checked
+                                    ? [...currentSdgs, sdg]
+                                    : currentSdgs.filter(s => s !== sdg);
+                                  setCompanyForm((s) => ({ ...s, secondarySdgs: newSdgs }));
+                                }}
+                                className="w-4 h-4 text-navy-600 border-gray-300 rounded focus:ring-navy-500"
+                              />
+                              <span className={`text-sm ${isDisabled ? 'text-gray-400' : 'text-gray-700'}`}>
+                                {sdg}. {sdgLabels[sdg]}
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                      <p className="mt-2 text-sm text-gray-600">
+                        O ODS principal não pode ser selecionado como secundário
+                      </p>
+                    </div>
+                  </div>
+                </>
               )}
 
               {/* Additional Information */}
