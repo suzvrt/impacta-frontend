@@ -331,20 +331,45 @@ export const AdminDashboard: React.FC = () => {
       return;
     }
 
+    // Sanitize payload: remove empty strings and undefined values
+    const sanitizePayload = (data: CompanyFormData) => {
+      const cleaned: any = {};
+      
+      Object.entries(data).forEach(([key, value]) => {
+        // Skip undefined values
+        if (value === undefined) return;
+        
+        // Convert empty strings to undefined (will be omitted)
+        if (value === '') return;
+        
+        // Skip empty arrays for optional array fields
+        if (Array.isArray(value) && value.length === 0) return;
+        
+        // Keep the value
+        cleaned[key] = value;
+      });
+      
+      return cleaned;
+    };
+
     setSavingCompany(true);
     try {
+      const payload = sanitizePayload(companyForm);
+      
       if (editingCompany) {
-        await api.patch(`${API_CONFIG.baseURL}/admin/companies/${editingCompany.id}`, companyForm);
+        await api.patch(`${API_CONFIG.baseURL}/admin/companies/${editingCompany.id}`, payload);
         alert('Empresa atualizada com sucesso');
       } else {
-        await api.post(`${API_CONFIG.baseURL}/admin/companies`, companyForm);
+        await api.post(`${API_CONFIG.baseURL}/admin/companies`, payload);
         alert('Empresa criada com sucesso');
       }
       companyValidation.clearAllErrors();
       setCompanyModalOpen(false);
       await loadAdminCompanies();
     } catch (error: any) {
-      alert(error.response?.data?.message || 'Erro ao salvar empresa');
+      console.error('Error saving company:', error);
+      const errorMessage = error.response?.data?.message || error.message || 'Erro ao salvar empresa';
+      alert(errorMessage);
     } finally {
       setSavingCompany(false);
     }
