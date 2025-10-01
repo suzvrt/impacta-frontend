@@ -714,7 +714,7 @@ const ProjectRegistration = () => {
             {steps[isAdmin ? currentStep : currentStep - 1]}
           </h3>
           <p className="text-sm text-divino-500/60 mt-1">
-            Passo {currentStep} de {totalSteps}
+            Passo {isAdmin ? currentStep + 1 : currentStep} de {totalSteps}
           </p>
         </div>
 
