@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
-import { Checkbox, DashboardStatsGrid, TabNavigation } from '../components/ui';
+import { Checkbox, DashboardStatsGrid, TabNavigation, ValidatedInput, ValidatedSelect } from '../components/ui';
 import { DashboardPageLayout } from '../components/layout';
 import { designSystem } from '../styles/components';
 import { api } from '../services/api';
 import { API_CONFIG } from '../config/api';
 import { tokenManager } from '../services/authApi';
 import { Portal } from '../components/common';
+import { useAdminFormValidation } from '../hooks/useAdminFormValidation';
 import { CheckCircleIcon, XCircleIcon, UserPlusIcon, ArrowPathIcon, PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, UsersIcon, BuildingOfficeIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
 
 type TabKey = 'users' | 'companies' | 'projects';
@@ -75,7 +76,7 @@ interface CompanyFormData {
   complianceStatus?: string;
   requiresModeration?: boolean;
   // Beneficiary fields
-  category?: string;
+  category: string;
   region?: string;
   beneficiaries?: number;
   impactDescription?: string;
@@ -106,6 +107,10 @@ export const AdminDashboard: React.FC = () => {
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [errorUsers, setErrorUsers] = useState<string | null>(null);
 
+  // Validation hooks
+  const companyValidation = useAdminFormValidation({ validateOnBlur: true, validateOnChange: false });
+  const userValidation = useAdminFormValidation({ validateOnBlur: true, validateOnChange: false });
+
   // Company management states
   const [adminCompanies, setAdminCompanies] = useState<AdminCompany[]>([]);
   const [loadingAdminCompanies, setLoadingAdminCompanies] = useState(false);
@@ -118,6 +123,7 @@ export const AdminDashboard: React.FC = () => {
     description: '',
     foundedAt: '',
     type: 'beneficiary',
+    category: 'ngo', // Default category for beneficiary companies
     requiresModeration: true,
   });
   const [savingCompany, setSavingCompany] = useState(false);
@@ -195,11 +201,23 @@ export const AdminDashboard: React.FC = () => {
 
   const handleCreateAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newAdmin.name || !newAdmin.email) return;
+    
+    // Validate form
+    const validation = userValidation.validateForm(newAdmin, 'user');
+    if (!validation.isValid) {
+      // Mark all fields as touched to show errors
+      Object.keys(newAdmin).forEach(field => {
+        userValidation.markFieldAsTouched(field);
+      });
+      alert('Por favor, corrija os erros no formulário');
+      return;
+    }
+    
     setCreatingAdmin(true);
     try {
       await api.post(`${API_CONFIG.baseURL}/admin/users/invite`, { name: newAdmin.name, email: newAdmin.email, role: newAdmin.role });
       setNewAdmin({ name: '', email: '', role: 'admin' });
+      userValidation.clearAllErrors();
       setNewAdminOpen(false);
       await loadUsers();
     } catch (err) {
@@ -241,8 +259,10 @@ export const AdminDashboard: React.FC = () => {
       description: '',
       foundedAt: '',
       type: 'beneficiary',
+      category: 'ngo',
       requiresModeration: true,
     });
+    companyValidation.clearAllErrors();
     setCompanyModalOpen(true);
   };
 
@@ -267,7 +287,7 @@ export const AdminDashboard: React.FC = () => {
       complianceStatus: company.complianceStatus,
       requiresModeration: company.requiresModeration,
       // Beneficiary fields
-      category: company.beneficiaryDetails?.category,
+      category: company.beneficiaryDetails?.category || 'ngo',
       region: company.beneficiaryDetails?.region,
       beneficiaries: company.beneficiaryDetails?.beneficiaries,
       impactDescription: '',
@@ -286,13 +306,28 @@ export const AdminDashboard: React.FC = () => {
       isPublicProfile: true,
       profileVisibility: 'public',
     });
+    companyValidation.clearAllErrors();
     setCompanyModalOpen(true);
   };
 
   const handleSaveCompany = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!companyForm.name || !companyForm.cnpj || !companyForm.description || !companyForm.foundedAt) {
-      alert('Preencha todos os campos obrigatórios');
+    
+    // Validate form
+    const validation = companyValidation.validateForm(companyForm, 'company');
+    if (!validation.isValid) {
+      // Mark all fields as touched to show errors
+      Object.keys(companyForm).forEach(field => {
+        companyValidation.markFieldAsTouched(field);
+      });
+      alert('Por favor, corrija os erros no formulário antes de salvar');
+      return;
+    }
+    
+    // Additional validation for beneficiary companies
+    if (companyForm.type === 'beneficiary' && !companyForm.category) {
+      companyValidation.markFieldAsTouched('category');
+      alert('Categoria é obrigatória para empresas beneficiárias');
       return;
     }
 
@@ -305,6 +340,7 @@ export const AdminDashboard: React.FC = () => {
         await api.post(`${API_CONFIG.baseURL}/admin/companies`, companyForm);
         alert('Empresa criada com sucesso');
       }
+      companyValidation.clearAllErrors();
       setCompanyModalOpen(false);
       await loadAdminCompanies();
     } catch (error: any) {
@@ -749,36 +785,43 @@ export const AdminDashboard: React.FC = () => {
             </div>
             <div className="p-6">
               <form onSubmit={handleCreateAdmin} className="space-y-4">
-                <div>
-                  <label className={designSystem.form.label.base}>Nome</label>
-                  <input
-                    className={designSystem.input.base}
-                    value={newAdmin.name}
-                    onChange={(e) => setNewAdmin((s) => ({ ...s, name: e.target.value }))}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className={designSystem.form.label.base}>E-mail</label>
-                  <input
-                    type="email"
-                    className={designSystem.input.base}
-                    value={newAdmin.email}
-                    onChange={(e) => setNewAdmin((s) => ({ ...s, email: e.target.value }))}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className={designSystem.form.label.base}>Papel</label>
-                  <select
-                    className={designSystem.select.base}
-                    value={newAdmin.role}
-                    onChange={(e) => setNewAdmin((s) => ({ ...s, role: e.target.value as any }))}
-                  >
-                    <option value="admin">Admin</option>
-                    <option value="super_admin">Super Admin</option>
-                  </select>
-                </div>
+                <ValidatedInput
+                  label="Nome"
+                  placeholder="Digite o nome completo"
+                  value={newAdmin.name}
+                  onChange={(e) => setNewAdmin((s) => ({ ...s, name: e.target.value }))}
+                  onBlur={(e) => userValidation.handleFieldBlur('name', e.target.value, 'user')}
+                  error={userValidation.getFieldError('name')}
+                  required
+                  maxLength={255}
+                  showCharCount
+                  helperText="Nome completo do administrador"
+                />
+                <ValidatedInput
+                  label="E-mail"
+                  type="email"
+                  placeholder="admin@edivino.com.br"
+                  value={newAdmin.email}
+                  onChange={(e) => setNewAdmin((s) => ({ ...s, email: e.target.value }))}
+                  onBlur={(e) => userValidation.handleFieldBlur('email', e.target.value, 'user')}
+                  error={userValidation.getFieldError('email')}
+                  required
+                  maxLength={255}
+                  helperText="E-mail corporativo para acesso ao sistema"
+                />
+                <ValidatedSelect
+                  label="Papel"
+                  value={newAdmin.role}
+                  onChange={(e) => setNewAdmin((s) => ({ ...s, role: e.target.value as any }))}
+                  onBlur={(e) => userValidation.handleFieldBlur('role', e.target.value, 'user')}
+                  error={userValidation.getFieldError('role')}
+                  required
+                  options={[
+                    { value: 'admin', label: 'Admin' },
+                    { value: 'super_admin', label: 'Super Admin' }
+                  ]}
+                  helperText="Super Admin tem permissões completas no sistema"
+                />
               </form>
             </div>
             <div className="flex justify-end gap-3 p-6 border-t border-divino-500/20">
@@ -815,123 +858,147 @@ export const AdminDashboard: React.FC = () => {
             <form onSubmit={handleSaveCompany} className="space-y-6">
               {/* Basic Information */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className={designSystem.form.label.base}>Nome da Empresa *</label>
-                  <input
-                    className={designSystem.input.base}
-                    value={companyForm.name}
-                    onChange={(e) => setCompanyForm((s) => ({ ...s, name: e.target.value }))}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className={designSystem.form.label.base}>CNPJ *</label>
-                  <input
-                    className={designSystem.input.base}
-                    value={companyForm.cnpj}
-                    onChange={(e) => setCompanyForm((s) => ({ ...s, cnpj: e.target.value }))}
-                    placeholder="00.000.000/0000-00"
-                    required
-                  />
-                </div>
+                <ValidatedInput
+                  label="Nome da Empresa"
+                  placeholder="Digite o nome da empresa"
+                  value={companyForm.name}
+                  onChange={(e) => setCompanyForm((s) => ({ ...s, name: e.target.value }))}
+                  onBlur={(e) => companyValidation.handleFieldBlur('name', e.target.value, 'company')}
+                  error={companyValidation.getFieldError('name')}
+                  required
+                  maxLength={255}
+                  showCharCount
+                />
+                <ValidatedInput
+                  label="CNPJ"
+                  placeholder="00.000.000/0000-00"
+                  value={companyForm.cnpj}
+                  onChange={(e) => setCompanyForm((s) => ({ ...s, cnpj: e.target.value }))}
+                  onBlur={(e) => companyValidation.handleFieldBlur('cnpj', e.target.value, 'company')}
+                  error={companyValidation.getFieldError('cnpj')}
+                  required
+                  helperText="Digite apenas os 14 dígitos ou use a formatação padrão"
+                />
               </div>
 
-              <div>
-                <label className={designSystem.form.label.base}>Descrição *</label>
-                <textarea
-                  className={designSystem.input.base}
-                  rows={3}
-                  value={companyForm.description}
-                  onChange={(e) => setCompanyForm((s) => ({ ...s, description: e.target.value }))}
+              <ValidatedInput
+                label="Descrição"
+                type="textarea"
+                rows={3}
+                placeholder="Descrição detalhada da empresa e suas atividades"
+                value={companyForm.description}
+                onChange={(e) => setCompanyForm((s) => ({ ...s, description: e.target.value }))}
+                onBlur={(e) => companyValidation.handleFieldBlur('description', e.target.value, 'company')}
+                error={companyValidation.getFieldError('description')}
+                required
+                minLength={50}
+                maxLength={1000}
+                showCharCount
+                helperText="Mínimo de 50 caracteres, máximo de 1000"
+              />
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <ValidatedInput
+                  label="Data de Fundação"
+                  type="date"
+                  value={companyForm.foundedAt}
+                  onChange={(e) => setCompanyForm((s) => ({ ...s, foundedAt: e.target.value }))}
+                  onBlur={(e) => companyValidation.handleFieldBlur('foundedAt', e.target.value, 'company')}
+                  error={companyValidation.getFieldError('foundedAt')}
                   required
+                />
+                <ValidatedInput
+                  label="Website"
+                  type="url"
+                  placeholder="https://exemplo.com"
+                  value={companyForm.website || ''}
+                  onChange={(e) => setCompanyForm((s) => ({ ...s, website: e.target.value }))}
+                  onBlur={(e) => companyValidation.handleFieldBlur('website', e.target.value, 'company')}
+                  error={companyValidation.getFieldError('website')}
+                  helperText="URL completa do site da empresa"
+                />
+                <ValidatedSelect
+                  label="Tipo"
+                  value={companyForm.type}
+                  onChange={(e) => setCompanyForm((s) => ({ ...s, type: e.target.value as any }))}
+                  required
+                  options={[
+                    { value: 'beneficiary', label: 'Beneficiária' },
+                    { value: 'investor', label: 'Investidora' }
+                  ]}
+                />
+              </div>
+
+              {/* Category field for beneficiary companies */}
+              {companyForm.type === 'beneficiary' && (
+                <ValidatedSelect
+                  label="Categoria"
+                  value={companyForm.category}
+                  onChange={(e) => setCompanyForm((s) => ({ ...s, category: e.target.value }))}
+                  onBlur={(e) => companyValidation.handleFieldBlur('category', e.target.value, 'company')}
+                  error={companyValidation.getFieldError('category')}
+                  required
+                  options={[
+                    { value: 'ngo', label: 'ONG' },
+                    { value: 'social_enterprise', label: 'Empresa Social' },
+                    { value: 'cooperative', label: 'Cooperativa' },
+                    { value: 'other', label: 'Outro' }
+                  ]}
+                  helperText="Tipo de organização beneficiária"
+                />
+              )}
+
+              {/* Additional Information */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <ValidatedInput
+                  label="Setor"
+                  placeholder="Ex: Tecnologia, Saúde, Educação"
+                  value={companyForm.sector || ''}
+                  onChange={(e) => setCompanyForm((s) => ({ ...s, sector: e.target.value }))}
+                  onBlur={(e) => companyValidation.handleFieldBlur('sector', e.target.value, 'company')}
+                  error={companyValidation.getFieldError('sector')}
+                  maxLength={100}
+                />
+                <ValidatedInput
+                  label="E-mail da Empresa"
+                  type="email"
+                  placeholder="contato@empresa.com"
+                  value={companyForm.companyEmail || ''}
+                  onChange={(e) => setCompanyForm((s) => ({ ...s, companyEmail: e.target.value }))}
+                  onBlur={(e) => companyValidation.handleFieldBlur('companyEmail', e.target.value, 'company')}
+                  error={companyValidation.getFieldError('companyEmail')}
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className={designSystem.form.label.base}>Data de Fundação *</label>
-                  <input
-                    type="date"
-                    className={designSystem.input.base}
-                    value={companyForm.foundedAt}
-                    onChange={(e) => setCompanyForm((s) => ({ ...s, foundedAt: e.target.value }))}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className={designSystem.form.label.base}>Website</label>
-                  <input
-                    type="url"
-                    className={designSystem.input.base}
-                    value={companyForm.website || ''}
-                    onChange={(e) => setCompanyForm((s) => ({ ...s, website: e.target.value }))}
-                    placeholder="https://exemplo.com"
-                  />
-                </div>
-                <div>
-                  <label className={designSystem.form.label.base}>Tipo *</label>
-                  <select
-                    className={designSystem.select.base}
-                    value={companyForm.type}
-                    onChange={(e) => setCompanyForm((s) => ({ ...s, type: e.target.value as any }))}
-                    required
-                  >
-                    <option value="beneficiary">Beneficiária</option>
-                    <option value="investor">Investidora</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Additional Information */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className={designSystem.form.label.base}>Setor</label>
-                  <input
-                    className={designSystem.input.base}
-                    value={companyForm.sector || ''}
-                    onChange={(e) => setCompanyForm((s) => ({ ...s, sector: e.target.value }))}
-                    placeholder="Ex: Tecnologia, Saúde, Educação"
-                  />
-                </div>
-                <div>
-                  <label className={designSystem.form.label.base}>E-mail da Empresa</label>
-                  <input
-                    type="email"
-                    className={designSystem.input.base}
-                    value={companyForm.companyEmail || ''}
-                    onChange={(e) => setCompanyForm((s) => ({ ...s, companyEmail: e.target.value }))}
-                    placeholder="contato@empresa.com"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className={designSystem.form.label.base}>Cidade</label>
-                  <input
-                    className={designSystem.input.base}
-                    value={companyForm.city || ''}
-                    onChange={(e) => setCompanyForm((s) => ({ ...s, city: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <label className={designSystem.form.label.base}>Estado</label>
-                  <input
-                    className={designSystem.input.base}
-                    value={companyForm.state || ''}
-                    onChange={(e) => setCompanyForm((s) => ({ ...s, state: e.target.value }))}
-                    placeholder="SP"
-                    maxLength={2}
-                  />
-                </div>
-                <div>
-                  <label className={designSystem.form.label.base}>País</label>
-                  <input
-                    className={designSystem.input.base}
-                    value={companyForm.country || 'Brasil'}
-                    onChange={(e) => setCompanyForm((s) => ({ ...s, country: e.target.value }))}
-                  />
-                </div>
+                <ValidatedInput
+                  label="Cidade"
+                  placeholder="São Paulo"
+                  value={companyForm.city || ''}
+                  onChange={(e) => setCompanyForm((s) => ({ ...s, city: e.target.value }))}
+                  onBlur={(e) => companyValidation.handleFieldBlur('city', e.target.value, 'company')}
+                  error={companyValidation.getFieldError('city')}
+                  maxLength={100}
+                />
+                <ValidatedInput
+                  label="Estado"
+                  placeholder="SP"
+                  value={companyForm.state || ''}
+                  onChange={(e) => setCompanyForm((s) => ({ ...s, state: e.target.value.toUpperCase() }))}
+                  onBlur={(e) => companyValidation.handleFieldBlur('state', e.target.value, 'company')}
+                  error={companyValidation.getFieldError('state')}
+                  maxLength={2}
+                  helperText="Sigla do estado (2 letras)"
+                />
+                <ValidatedInput
+                  label="País"
+                  placeholder="Brasil"
+                  value={companyForm.country || 'Brasil'}
+                  onChange={(e) => setCompanyForm((s) => ({ ...s, country: e.target.value }))}
+                  onBlur={(e) => companyValidation.handleFieldBlur('country', e.target.value, 'company')}
+                  error={companyValidation.getFieldError('country')}
+                  maxLength={100}
+                />
               </div>
 
               <Checkbox
