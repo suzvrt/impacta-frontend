@@ -408,15 +408,25 @@ const ProjectRegistration = () => {
       
       if (error.response?.status === 400) {
         const errorData = error.response.data;
+        console.error('DRAFT BAD REQUEST ERROR DATA:', errorData);
+        
         if (errorData?.message) {
-          errorMessage = `Erro de validação: ${errorData.message}`;
+          errorMessage = `❌ ERRO DE VALIDAÇÃO: ${errorData.message}`;
         } else if (errorData?.errors) {
           const fieldErrors = Object.entries(errorData.errors)
-            .map(([field, messages]) => `${field}: ${Array.isArray(messages) ? messages.join(', ') : messages}`)
+            .map(([field, messages]) => {
+              const fieldName = field.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+              const errorMsg = Array.isArray(messages) ? messages.join(', ') : messages;
+              return `❌ ${fieldName}: ${errorMsg}`;
+            })
             .join('\n');
-          errorMessage = `Erros de validação:\n${fieldErrors}`;
+          errorMessage = `DADOS INVÁLIDOS ENCONTRADOS:\n\n${fieldErrors}`;
+        } else if (errorData?.detail) {
+          errorMessage = `❌ ERRO: ${errorData.detail}`;
+        } else if (typeof errorData === 'string') {
+          errorMessage = `❌ ERRO: ${errorData}`;
         } else {
-          errorMessage = 'Dados inválidos enviados para o servidor';
+          errorMessage = `❌ ERRO 400 - DADOS INVÁLIDOS:\n${JSON.stringify(errorData, null, 2)}`;
         }
       } else if (error.response?.status === 422) {
         errorMessage = 'Dados do formulário não atendem aos requisitos de validação';
@@ -606,16 +616,26 @@ const ProjectRegistration = () => {
       if (error.response?.status === 400) {
         // Bad Request - validation errors
         const errorData = error.response.data;
+        console.error('BAD REQUEST ERROR DATA:', errorData);
+        
         if (errorData?.message) {
-          errorMessage = `Erro de validação: ${errorData.message}`;
+          errorMessage = `❌ ERRO DE VALIDAÇÃO: ${errorData.message}`;
         } else if (errorData?.errors) {
           // Handle field-specific validation errors
           const fieldErrors = Object.entries(errorData.errors)
-            .map(([field, messages]) => `${field}: ${Array.isArray(messages) ? messages.join(', ') : messages}`)
+            .map(([field, messages]) => {
+              const fieldName = field.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+              const errorMsg = Array.isArray(messages) ? messages.join(', ') : messages;
+              return `❌ ${fieldName}: ${errorMsg}`;
+            })
             .join('\n');
-          errorMessage = `Erros de validação:\n${fieldErrors}`;
+          errorMessage = `DADOS INVÁLIDOS ENCONTRADOS:\n\n${fieldErrors}`;
+        } else if (errorData?.detail) {
+          errorMessage = `❌ ERRO: ${errorData.detail}`;
+        } else if (typeof errorData === 'string') {
+          errorMessage = `❌ ERRO: ${errorData}`;
         } else {
-          errorMessage = 'Dados inválidos enviados para o servidor';
+          errorMessage = `❌ ERRO 400 - DADOS INVÁLIDOS:\n${JSON.stringify(errorData, null, 2)}`;
         }
       } else if (error.response?.status === 422) {
         errorMessage = 'Dados do formulário não atendem aos requisitos de validação';
