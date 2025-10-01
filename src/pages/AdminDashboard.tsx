@@ -532,7 +532,17 @@ export const AdminDashboard: React.FC = () => {
       
       console.log('[Frontend] Approval response:', response.data);
       
-      toast.success('Empresa Aprovada', `A empresa "${selectedCompany.name}" foi aprovada com sucesso!`);
+      // Check if a beneficiary record was created with default values
+      const responseData = response.data as any;
+      if (responseData.created && responseData.warning) {
+        toast.warning(
+          'Empresa Aprovada com Ressalvas', 
+          `${responseData.warning} A empresa foi aprovada, mas recomenda-se editar os dados.`
+        );
+      } else {
+        toast.success('Empresa Aprovada', `A empresa "${selectedCompany.name}" foi aprovada com sucesso!`);
+      }
+      
       setApprovalModalOpen(false);
       setSelectedCompany(null);
       await loadAdminCompanies();
