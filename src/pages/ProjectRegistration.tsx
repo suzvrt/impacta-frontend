@@ -82,7 +82,7 @@ const ProjectRegistration = () => {
   } = useProjectFormStore();
 
   // Adjust total steps based on user role
-  const totalSteps = isAdmin ? baseTotalSteps : baseTotalSteps - 1; // Admin has step 0, so same total count
+  const totalSteps = isAdmin ? baseTotalSteps + 1 : baseTotalSteps; // Admin: 10 steps (0-9), Regular: 9 steps (1-9)
   console.log('ProjectRegistration: totalSteps calculation:', { isAdmin, baseTotalSteps, totalSteps });
   
   // Draft functionality
@@ -415,13 +415,19 @@ const ProjectRegistration = () => {
       const errorMessages: string[] = [];
       
       // Collect errors from all invalid steps that have been touched
-      for (let step = 1; step <= 5; step++) { // Only required steps
+      const startStep = isAdmin ? 0 : 1;
+      const endStep = isAdmin ? 5 : 5; // Steps 0-5 for admin, 1-5 for regular users
+      
+      for (let step = startStep; step <= endStep; step++) {
         const stepErrors = getStepErrors(step);
         const isStepTouched = touchedSteps[step] || false;
         
         if (stepErrors.length > 0 && isStepTouched) {
-          const stepNames = ['Informações Básicas', 'Objetivos', 'ODS (SDGs)', 'Público-Alvo', 'Orçamento'];
-          errorMessages.push(`${stepNames[step - 1]}: ${stepErrors.join(', ')}`);
+          const stepNames = isAdmin 
+            ? ['Vincular Empresa', 'Informações Básicas', 'Objetivos', 'ODS (SDGs)', 'Público-Alvo', 'Orçamento']
+            : ['Informações Básicas', 'Objetivos', 'ODS (SDGs)', 'Público-Alvo', 'Orçamento'];
+          const stepIndex = isAdmin ? step : step - 1;
+          errorMessages.push(`${stepNames[stepIndex]}: ${stepErrors.join(', ')}`);
         }
       }
       
@@ -572,7 +578,7 @@ const ProjectRegistration = () => {
       'Vídeo Promocional'
     ];
 
-    const progressPercentage = ((currentStep - (isAdmin ? 0 : 1)) / (baseTotalSteps - 1)) * 100;
+    const progressPercentage = ((currentStep - (isAdmin ? 0 : 1)) / (totalSteps - 1)) * 100;
 
     return (
       <div className="mb-8">
