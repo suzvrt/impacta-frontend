@@ -4,7 +4,6 @@ import { z } from 'zod';
 export const companySelectionSchema = z.object({
   company_id: z.number()
     .min(1, 'ID da empresa deve ser um número positivo')
-    .refine((val) => val > 0, 'ID da empresa é obrigatório')
 });
 
 // Step 1: Basic Info Schema

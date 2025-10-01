@@ -344,7 +344,7 @@ export const ProjectsMarketplace = () => {
                   /* Desktop Filter Toggle Button */
                   <button
                     onClick={() => setIsFiltersExpanded(!isFiltersExpanded)}
-                    className="flex-shrink-0 min-h-[48px] w-12 bg-white/50 backdrop-blur-sm border border-divino-blue/20 rounded-xl hover:bg-divino-blue/5 transition-all duration-200 flex items-center justify-center relative"
+                    className="flex-shrink-0 h-[38px] w-12 bg-white/50 backdrop-blur-sm border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 flex items-center justify-center relative"
                   >
                     <svg
                       className="h-5 w-5 text-divino-blue/60"

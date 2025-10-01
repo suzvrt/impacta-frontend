@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { designSystem } from '../../styles/components';
 import { messages } from '../../i18n/messages';
 
@@ -56,24 +57,20 @@ export const SDGMultiSelect = ({ label, selectedSDGs, onChange, availableSDGs }:
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className={`${designSystem.select.base} text-sm py-2 px-3 bg-white border border-primary-200 rounded focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20 transition-all duration-200 flex items-center justify-between w-full text-left min-h-[36px] touch-manipulation`}
+          className={`${designSystem.select.base} flex items-center justify-between w-full text-left`}
         >
-          <span className="truncate text-base pr-2">
+          <span className="truncate pr-2">
             {selectedSDGs.length === 0 
               ? messages.filters.all 
               : `${selectedSDGs.length} ODS selecionado${selectedSDGs.length > 1 ? 's' : ''}`
             }
           </span>
-          <svg
-            className={`h-5 w-5 transition-transform duration-300 flex-shrink-0 ${
+          <ChevronDownIcon
+            className={`h-4 w-4 text-gray-400 transition-transform duration-300 flex-shrink-0 ${
               isExpanded ? 'rotate-180' : ''
             }`}
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </svg>
+            aria-hidden="true"
+          />
         </button>
 
         {/* Accordion Content */}

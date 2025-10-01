@@ -9,7 +9,7 @@ import { API_CONFIG } from '../config/api';
 import { tokenManager } from '../services/authApi';
 import { Portal } from '../components/common';
 import { useAdminFormValidation } from '../hooks/useAdminFormValidation';
-import { CheckCircleIcon, XCircleIcon, UserPlusIcon, ArrowPathIcon, PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, UsersIcon, BuildingOfficeIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
+import { CheckCircleIcon, XCircleIcon, UserPlusIcon, ArrowPathIcon, PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, UsersIcon, BuildingOfficeIcon, DocumentTextIcon, ChevronDownIcon, EyeIcon } from '@heroicons/react/24/outline';
 
 type TabKey = 'users' | 'companies' | 'projects';
 
@@ -55,6 +55,29 @@ interface AdminCompany {
     maximumDonationAmount?: number;
     annualDonationBudget?: number;
   };
+}
+
+interface AdminProject {
+  id: number;
+  name: string;
+  summary: string;
+  status: string;
+  totalAmountRequested: number;
+  createdAt: string;
+  updatedAt: string;
+  company: {
+    id: number;
+    name: string;
+    cnpj: string;
+  };
+}
+
+interface ProjectsResponse {
+  projects: AdminProject[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 interface CompanyFormData {
@@ -147,7 +170,15 @@ export const AdminDashboard: React.FC = () => {
   // Projects filtering states
   const [projectSearchTerm, setProjectSearchTerm] = useState('');
   const [projectFilterStatus, setProjectFilterStatus] = useState<'all' | 'draft' | 'submitted' | 'under_review' | 'approved' | 'active' | 'completed' | 'rejected' | 'suspended'>('all');
-  const [projectFilterType, setProjectFilterType] = useState<'all' | 'beneficiary' | 'investor'>('all');
+  
+  // Projects data states
+  const [projects, setProjects] = useState<AdminProject[]>([]);
+  const [loadingProjects, setLoadingProjects] = useState(false);
+  const [errorProjects, setErrorProjects] = useState<string | null>(null);
+  const [projectsPage, setProjectsPage] = useState(1);
+  const [projectsTotal, setProjectsTotal] = useState(0);
+  const [projectsTotalPages, setProjectsTotalPages] = useState(0);
+  const projectsLimit = 20;
 
   const isAdmin = useMemo(() => {
     const u = tokenManager.getUserData();
@@ -187,11 +218,47 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
+  const loadProjects = async () => {
+    setLoadingProjects(true);
+    setErrorProjects(null);
+    try {
+      const params = new URLSearchParams({
+        page: projectsPage.toString(),
+        limit: projectsLimit.toString(),
+      });
+
+      if (projectSearchTerm) {
+        params.append('search', projectSearchTerm);
+      }
+
+      if (projectFilterStatus && projectFilterStatus !== 'all') {
+        params.append('status', projectFilterStatus);
+      }
+
+      const res = await api.get<ProjectsResponse>(`${API_CONFIG.baseURL}/admin/projects?${params.toString()}`);
+      setProjects(res.data.projects);
+      setProjectsTotal(res.data.total);
+      setProjectsTotalPages(res.data.totalPages);
+    } catch (e) {
+      setErrorProjects('Falha ao carregar projetos');
+      setProjects([]);
+    } finally {
+      setLoadingProjects(false);
+    }
+  };
+
   useEffect(() => {
     if (!isAdmin) return;
     void loadUsers();
     void loadAdminCompanies();
   }, [isAdmin]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    if (activeTab === 'projects') {
+      void loadProjects();
+    }
+  }, [isAdmin, activeTab, projectsPage, projectSearchTerm, projectFilterStatus]);
 
   // Prevent body scroll when modals are open
   useEffect(() => {
@@ -531,6 +598,62 @@ export const AdminDashboard: React.FC = () => {
     return filtered;
   }, [users, userSearchTerm, userFilterRole, userFilterStatus]);
 
+  // ============================================================================
+  // PROJECT MANAGEMENT FUNCTIONS
+  // ============================================================================
+
+  const handleViewProject = (projectId: number) => {
+    navigate(`/projects/${projectId}`);
+  };
+
+  const handleApproveProject = async (project: AdminProject) => {
+    if (!confirm(`Tem certeza que deseja aprovar o projeto "${project.name}"?`)) {
+      return;
+    }
+
+    try {
+      await api.patch(`${API_CONFIG.baseURL}/admin/projects/${project.id}/status`, { 
+        status: 'approved' 
+      });
+      alert(`Projeto "${project.name}" aprovado com sucesso!`);
+      await loadProjects();
+    } catch (error: any) {
+      alert(error.response?.data?.message || 'Erro ao aprovar projeto');
+    }
+  };
+
+  const handleRejectProject = async (project: AdminProject) => {
+    const reason = prompt(`Por favor, informe o motivo da rejeição do projeto "${project.name}":`);
+    if (!reason) {
+      return;
+    }
+
+    try {
+      await api.patch(`${API_CONFIG.baseURL}/admin/projects/${project.id}/status`, { 
+        status: 'rejected',
+        reason 
+      });
+      alert(`Projeto "${project.name}" rejeitado.`);
+      await loadProjects();
+    } catch (error: any) {
+      alert(error.response?.data?.message || 'Erro ao rejeitar projeto');
+    }
+  };
+
+  const handleDeleteProject = async (project: AdminProject) => {
+    if (!confirm(`Tem certeza que deseja excluir o projeto "${project.name}"? Esta ação não pode ser desfeita.`)) {
+      return;
+    }
+
+    try {
+      await api.delete(`${API_CONFIG.baseURL}/admin/projects/${project.id}`);
+      alert('Projeto excluído com sucesso');
+      await loadProjects();
+    } catch (error: any) {
+      alert(error.response?.data?.message || 'Erro ao excluir projeto');
+    }
+  };
+
 
   const renderUsers = () => (
     <div className={designSystem.table.container}>
@@ -545,31 +668,41 @@ export const AdminDashboard: React.FC = () => {
                 placeholder="Buscar por nome ou e-mail..."
                 value={userSearchTerm}
                 onChange={(e) => setUserSearchTerm(e.target.value)}
-                className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
+                className={`${designSystem.input.base} pl-10 pr-4`}
               />
             </div>
           </div>
           <div className="flex gap-2">
-            <select
-              value={userFilterRole}
-              onChange={(e) => setUserFilterRole(e.target.value as any)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
-            >
-              <option value="all">Todos os papéis</option>
-              <option value="admin">Admin</option>
-              <option value="super_admin">Super Admin</option>
-              <option value="company">Beneficiário</option>
-              <option value="investor_company">Investidor</option>
-            </select>
-            <select
-              value={userFilterStatus}
-              onChange={(e) => setUserFilterStatus(e.target.value as any)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
-            >
-              <option value="all">Todos</option>
-              <option value="active">Ativos</option>
-              <option value="inactive">Inativos</option>
-            </select>
+            <div className="relative">
+              <select
+                value={userFilterRole}
+                onChange={(e) => setUserFilterRole(e.target.value as any)}
+                className="pl-3 pr-10 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400"
+              >
+                <option value="all">Todos os papéis</option>
+                <option value="admin">Admin</option>
+                <option value="super_admin">Super Admin</option>
+                <option value="company">Beneficiário</option>
+                <option value="investor_company">Investidor</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center justify-center pr-3">
+                <ChevronDownIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
+              </div>
+            </div>
+            <div className="relative">
+              <select
+                value={userFilterStatus}
+                onChange={(e) => setUserFilterStatus(e.target.value as any)}
+                className="pl-3 pr-10 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400"
+              >
+                <option value="all">Todos</option>
+                <option value="active">Ativos</option>
+                <option value="inactive">Inativos</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center justify-center pr-3">
+                <ChevronDownIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
+              </div>
+            </div>
           </div>
         </div>
         <div className="text-sm text-gray-600">
@@ -600,16 +733,21 @@ export const AdminDashboard: React.FC = () => {
                   <td className={designSystem.table.cell}>{u.name}</td>
                   <td className={designSystem.table.cell}>{u.email}</td>
                   <td className={designSystem.table.cell}>
-                    <select
-                      className="border border-navy-200 rounded-lg px-2 py-1"
-                      value={u.role}
-                      onChange={(e) => handleUserRoleChange(u.id, e.target.value as any)}
-                    >
-                      <option value="admin">Admin</option>
-                      <option value="super_admin">Super Admin</option>
-                      <option value="company">Beneficiário</option>
-                      <option value="investor_company">Investidor</option>
-                    </select>
+                    <div className="relative inline-block">
+                      <select
+                        className="pl-3 pr-8 py-1.5 rounded-lg border border-gray-300 bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400"
+                        value={u.role}
+                        onChange={(e) => handleUserRoleChange(u.id, e.target.value as any)}
+                      >
+                        <option value="admin">Admin</option>
+                        <option value="super_admin">Super Admin</option>
+                        <option value="company">Beneficiário</option>
+                        <option value="investor_company">Investidor</option>
+                      </select>
+                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center justify-center pr-2">
+                        <ChevronDownIcon className="h-3 w-3 text-gray-400" aria-hidden="true" />
+                      </div>
+                    </div>
                   </td>
                   <td className={designSystem.table.cell}>
                     {u.isActive ? (
@@ -653,6 +791,81 @@ export const AdminDashboard: React.FC = () => {
       default:
         return type;
     }
+  };
+
+  const getProjectStatusText = (status: string) => {
+    const statusMap: Record<string, string> = {
+      'draft': 'Rascunho',
+      'submitted': 'Submetido',
+      'under_review': 'Em Revisão',
+      'approved': 'Aprovado',
+      'active': 'Ativo',
+      'completed': 'Concluído',
+      'rejected': 'Rejeitado',
+      'suspended': 'Suspenso',
+    };
+    return statusMap[status] || status;
+  };
+
+  const getProjectStatusBadge = (status: string) => {
+    const getStatusConfig = (status: string) => {
+      switch (status) {
+        case 'approved':
+        case 'active':
+          return {
+            text: getProjectStatusText(status),
+            bgColor: 'bg-green-100',
+            textColor: 'text-green-800',
+            icon: <CheckCircleIcon className="w-3 h-3" />
+          };
+        case 'completed':
+          return {
+            text: getProjectStatusText(status),
+            bgColor: 'bg-blue-100',
+            textColor: 'text-blue-800',
+            icon: <CheckCircleIcon className="w-3 h-3" />
+          };
+        case 'draft':
+          return {
+            text: getProjectStatusText(status),
+            bgColor: 'bg-gray-100',
+            textColor: 'text-gray-800',
+            icon: <PencilIcon className="w-3 h-3" />
+          };
+        case 'submitted':
+        case 'under_review':
+          return {
+            text: getProjectStatusText(status),
+            bgColor: 'bg-yellow-100',
+            textColor: 'text-yellow-800',
+            icon: <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" /></svg>
+          };
+        case 'rejected':
+        case 'suspended':
+          return {
+            text: getProjectStatusText(status),
+            bgColor: 'bg-red-100',
+            textColor: 'text-red-800',
+            icon: <XCircleIcon className="w-3 h-3" />
+          };
+        default:
+          return {
+            text: status,
+            bgColor: 'bg-gray-100',
+            textColor: 'text-gray-800',
+            icon: null
+          };
+      }
+    };
+
+    const config = getStatusConfig(status);
+    
+    return (
+      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${config.bgColor} ${config.textColor}`}>
+        {config.icon}
+        {config.text}
+      </span>
+    );
   };
 
   const getStatusBadge = (status: string, isBeneficiary: boolean) => {
@@ -713,39 +926,54 @@ export const AdminDashboard: React.FC = () => {
                 placeholder="Buscar por nome, CNPJ ou setor..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
+                className={`${designSystem.input.base} pl-10 pr-4`}
               />
             </div>
           </div>
           <div className="flex gap-2">
-            <select
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value as any)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
-            >
-              <option value="all">Todos os tipos</option>
-              <option value="beneficiary">Beneficiárias</option>
-              <option value="investor">Investidoras</option>
-            </select>
-            <select
-              value={filterHasUser}
-              onChange={(e) => setFilterHasUser(e.target.value as any)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
-            >
-              <option value="all">Todas</option>
-              <option value="with_user">Com usuário</option>
-              <option value="without_user">Sem usuário</option>
-            </select>
-            <select
-              value={filterComplianceStatus}
-              onChange={(e) => setFilterComplianceStatus(e.target.value as any)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
-            >
-              <option value="all">Todos os status</option>
-              <option value="pending">Pendente</option>
-              <option value="verified">Aprovado</option>
-              <option value="rejected">Rejeitado</option>
-            </select>
+            <div className="relative">
+              <select
+                value={filterType}
+                onChange={(e) => setFilterType(e.target.value as any)}
+                className="pl-3 pr-10 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400"
+              >
+                <option value="all">Todos os tipos</option>
+                <option value="beneficiary">Beneficiárias</option>
+                <option value="investor">Investidoras</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center justify-center pr-3">
+                <ChevronDownIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
+              </div>
+            </div>
+            <div className="relative">
+              <select
+                value={filterHasUser}
+                onChange={(e) => setFilterHasUser(e.target.value as any)}
+                className="pl-3 pr-10 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400"
+              >
+                <option value="all">Todas</option>
+                <option value="with_user">Com usuário</option>
+                <option value="without_user">Sem usuário</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center justify-center pr-3">
+                <ChevronDownIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
+              </div>
+            </div>
+            <div className="relative">
+              <select
+                value={filterComplianceStatus}
+                onChange={(e) => setFilterComplianceStatus(e.target.value as any)}
+                className="pl-3 pr-10 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400"
+              >
+                <option value="all">Todos os status</option>
+                <option value="pending">Pendente</option>
+                <option value="verified">Aprovado</option>
+                <option value="rejected">Rejeitado</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center justify-center pr-3">
+                <ChevronDownIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
+              </div>
+            </div>
           </div>
         </div>
         <div className="text-sm text-gray-600">
@@ -878,61 +1106,175 @@ export const AdminDashboard: React.FC = () => {
                 placeholder="Buscar por nome do projeto ou empresa..."
                 value={projectSearchTerm}
                 onChange={(e) => setProjectSearchTerm(e.target.value)}
-                className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
+                className={`${designSystem.input.base} pl-10 pr-4`}
               />
             </div>
           </div>
           <div className="flex gap-2">
-            <select
-              value={projectFilterStatus}
-              onChange={(e) => setProjectFilterStatus(e.target.value as any)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
-            >
-              <option value="all">Todos os status</option>
-              <option value="draft">Rascunho</option>
-              <option value="submitted">Submetido</option>
-              <option value="under_review">Em Revisão</option>
-              <option value="approved">Aprovado</option>
-              <option value="active">Ativo</option>
-              <option value="completed">Concluído</option>
-              <option value="rejected">Rejeitado</option>
-              <option value="suspended">Suspenso</option>
-            </select>
-            <select
-              value={projectFilterType}
-              onChange={(e) => setProjectFilterType(e.target.value as any)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500"
-            >
-              <option value="all">Todos os tipos</option>
-              <option value="beneficiary">Beneficiárias</option>
-              <option value="investor">Investidoras</option>
-            </select>
+            <div className="relative">
+              <select
+                value={projectFilterStatus}
+                onChange={(e) => setProjectFilterStatus(e.target.value as any)}
+                className="pl-3 pr-10 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400"
+              >
+                <option value="all">Todos os status</option>
+                <option value="draft">Rascunho</option>
+                <option value="submitted">Submetido</option>
+                <option value="under_review">Em Revisão</option>
+                <option value="approved">Aprovado</option>
+                <option value="active">Ativo</option>
+                <option value="completed">Concluído</option>
+                <option value="rejected">Rejeitado</option>
+                <option value="suspended">Suspenso</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center justify-center pr-3">
+                <ChevronDownIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
+              </div>
+            </div>
           </div>
         </div>
         <div className="text-sm text-gray-600">
-          {0} projeto(s) encontrado(s)
+          {projectsTotal} projeto(s) encontrado(s)
         </div>
       </div>
 
       {/* Projects Table */}
-      <div className="flex items-center justify-center h-64 text-gray-500">
-        <div className="text-center">
-          <DocumentTextIcon className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">Funcionalidade em Desenvolvimento</h3>
-          <p className="text-gray-600">
-            A visualização de projetos será integrada em breve.
-          </p>
-          <div className="mt-4">
-            <Button 
-              variant="outline" 
-              onClick={() => navigate('/project-registration')}
-              icon={<PlusIcon className="w-4 h-4" />}
-            >
-              Cadastrar Novo Projeto
-            </Button>
+      {loadingProjects ? (
+        <div className="flex items-center gap-2 text-navy-600 p-6">
+          <ArrowPathIcon className="w-5 h-5 animate-spin" /> 
+          Carregando projetos...
+        </div>
+      ) : errorProjects ? (
+        <div className="text-red-600 p-6">{errorProjects}</div>
+      ) : projects.length === 0 ? (
+        <div className="flex items-center justify-center h-64 text-gray-500">
+          <div className="text-center">
+            <DocumentTextIcon className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2">Nenhum projeto encontrado</h3>
+            <p className="text-gray-600">
+              Não há projetos cadastrados no sistema ainda.
+            </p>
+            <div className="mt-4">
+              <Button 
+                variant="outline" 
+                onClick={() => navigate('/project-registration')}
+                icon={<PlusIcon className="w-4 h-4" />}
+              >
+                Cadastrar Novo Projeto
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
+      ) : (
+        <>
+          <table className={designSystem.table.table}>
+            <thead className={designSystem.table.header}>
+              <tr>
+                <th className={designSystem.table.headerCell}>Nome do Projeto</th>
+                <th className={designSystem.table.headerCell}>Empresa</th>
+                <th className={designSystem.table.headerCell}>Valor Solicitado</th>
+                <th className={designSystem.table.headerCell}>Status</th>
+                <th className={designSystem.table.headerCell}>Data de Criação</th>
+                <th className={designSystem.table.headerCell}>Ações</th>
+              </tr>
+            </thead>
+            <tbody className={designSystem.table.body}>
+              {projects.map((project) => (
+                <tr key={project.id} className={designSystem.table.row}>
+                  <td className={designSystem.table.cell}>
+                    <div>
+                      <div className="font-medium">{project.name}</div>
+                      {project.summary && (
+                        <div className="text-sm text-gray-500 truncate max-w-xs">
+                          {project.summary.substring(0, 100)}...
+                        </div>
+                      )}
+                    </div>
+                  </td>
+                  <td className={designSystem.table.cell}>
+                    <div>
+                      <div className="font-medium">{project.company.name}</div>
+                      <div className="text-xs text-gray-500">{project.company.cnpj}</div>
+                    </div>
+                  </td>
+                  <td className={designSystem.table.cell}>
+                    {new Intl.NumberFormat('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL'
+                    }).format(project.totalAmountRequested)}
+                  </td>
+                  <td className={designSystem.table.cell}>
+                    {getProjectStatusBadge(project.status)}
+                  </td>
+                  <td className={designSystem.table.cell}>
+                    {new Date(project.createdAt).toLocaleDateString('pt-BR')}
+                  </td>
+                  <td className={designSystem.table.cell}>
+                    <ActionMenu
+                      items={[
+                        {
+                          label: 'Visualizar',
+                          icon: <EyeIcon className="w-4 h-4" />,
+                          onClick: () => handleViewProject(project.id),
+                          variant: 'default'
+                        },
+                        {
+                          label: 'Aprovar',
+                          icon: <CheckCircleIcon className="w-4 h-4" />,
+                          onClick: () => handleApproveProject(project),
+                          variant: 'default',
+                          hidden: ['approved', 'active', 'completed', 'rejected'].includes(project.status)
+                        },
+                        {
+                          label: 'Rejeitar',
+                          icon: <XCircleIcon className="w-4 h-4" />,
+                          onClick: () => handleRejectProject(project),
+                          variant: 'default',
+                          hidden: ['rejected', 'completed'].includes(project.status)
+                        },
+                        {
+                          label: 'Excluir',
+                          icon: <TrashIcon className="w-4 h-4" />,
+                          onClick: () => handleDeleteProject(project),
+                          variant: 'danger',
+                          hidden: ['active', 'completed'].includes(project.status)
+                        }
+                      ]}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          
+          {/* Pagination */}
+          {projectsTotalPages > 1 && (
+            <div className="p-4 border-t border-gray-200 flex items-center justify-between">
+              <div className="text-sm text-gray-600">
+                Página {projectsPage} de {projectsTotalPages}
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="small"
+                  onClick={() => setProjectsPage(p => Math.max(1, p - 1))}
+                  disabled={projectsPage === 1}
+                >
+                  Anterior
+                </Button>
+                <Button
+                  variant="outline"
+                  size="small"
+                  onClick={() => setProjectsPage(p => Math.min(projectsTotalPages, p + 1))}
+                  disabled={projectsPage === projectsTotalPages}
+                >
+                  Próxima
+                </Button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 
@@ -1213,11 +1555,11 @@ export const AdminDashboard: React.FC = () => {
       description: 'Empresas beneficiárias e investidoras'
     },
     {
-      title: 'Projetos Ativos',
-      value: 'N/A', // Will be updated when AdminProjectsList provides this data
+      title: 'Total de Projetos',
+      value: projectsTotal || 0,
       icon: <DocumentTextIcon className="w-6 h-6" />,
       color: 'purple' as const,
-      description: 'Projetos em análise e aprovados'
+      description: 'Projetos cadastrados no sistema'
     }
   ];
 
@@ -1238,7 +1580,8 @@ export const AdminDashboard: React.FC = () => {
     {
       id: 'projects',
       label: 'Projetos',
-      icon: <DocumentTextIcon className="w-4 h-4" />
+      icon: <DocumentTextIcon className="w-4 h-4" />,
+      count: projectsTotal
     }
   ];
 
@@ -1416,7 +1759,22 @@ export const AdminDashboard: React.FC = () => {
           </Button>
         </div>
       )}
-      <Button variant="outline" onClick={() => { void loadUsers(); void loadAdminCompanies(); }} icon={<ArrowPathIcon className="w-5 h-5" />}>
+      {activeTab === 'projects' && (
+        <Button 
+          variant="primary" 
+          onClick={() => navigate('/project-registration')} 
+          icon={<PlusIcon className="w-5 h-5" />}
+        >
+          Novo Projeto
+        </Button>
+      )}
+      <Button variant="outline" onClick={() => { 
+        void loadUsers(); 
+        void loadAdminCompanies(); 
+        if (activeTab === 'projects') {
+          void loadProjects();
+        }
+      }} icon={<ArrowPathIcon className="w-5 h-5" />}>
         Atualizar
       </Button>
     </>

@@ -1,3 +1,4 @@
+import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { designSystem } from '../../styles/components';
 import { messages } from '../../i18n/messages';
 
@@ -13,18 +14,23 @@ export const FilterSelect = ({ label, value, onChange, options, getOptionLabel }
   return (
     <div className="flex flex-col gap-1">
       <label className={`${designSystem.heading.caption} font-medium text-primary-900 text-xs`}>{label}</label>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={`${designSystem.select.base} text-sm py-1.5 px-2 bg-white border border-primary-200 rounded focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20 transition-all duration-200`}
-      >
-        <option value="">{messages.filters.all}</option>
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {getOptionLabel ? getOptionLabel(option) : option}
-          </option>
-        ))}
-      </select>
+      <div className="relative">
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={designSystem.select.base}
+        >
+          <option value="">{messages.filters.all}</option>
+          {options.map((option) => (
+            <option key={option} value={option}>
+              {getOptionLabel ? getOptionLabel(option) : option}
+            </option>
+          ))}
+        </select>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center justify-center pr-3">
+          <ChevronDownIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
+        </div>
+      </div>
     </div>
   );
 };

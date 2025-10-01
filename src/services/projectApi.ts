@@ -9,6 +9,9 @@ export interface CreateProjectData {
   primary_impact_area: string;
   sdgs?: string[]; // SDG numbers as string array
   
+  // Company Selection (for admin users)
+  company_id?: number;
+  
   // Project Location
   project_city: string;
   project_state: string;

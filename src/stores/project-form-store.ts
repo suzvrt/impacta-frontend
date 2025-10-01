@@ -123,7 +123,7 @@ export interface ProjectFormState {
     setIsSubmitting: (isSubmitting: boolean) => void;
     setIsSaving: (isSaving: boolean) => void;
     setIsAutoSaving: (isAutoSaving: boolean) => void;
-    resetForm: () => void;
+    resetForm: (initialStep?: number) => void;
 
     // Array manipulation helpers
     addObjective: () => void;
@@ -246,9 +246,9 @@ export const useProjectFormStore = create<ProjectFormState>()(
                 setIsAutoSaving: (isAutoSaving) => set({ isAutoSaving }),
 
                 // Reset form
-                resetForm: () => set({
+                resetForm: (initialStep = 1) => set({
                     formData: initialFormData,
-                    currentStep: 1, // Will be adjusted by ProjectRegistration component based on user role
+                    currentStep: initialStep,
                     errors: {},
                     touched: {},
                     touchedSteps: {},
@@ -422,7 +422,6 @@ export const useProjectFormStore = create<ProjectFormState>()(
                 name: 'project-form-store',
                 partialize: (state) => ({
                     formData: state.formData,
-                    currentStep: state.currentStep,
                     isDraftMode: state.isDraftMode,
                     currentDraftId: state.currentDraftId,
                 }),

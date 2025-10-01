@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { designSystem } from '../../styles/components';
 
 interface SelectOption {
@@ -69,16 +70,10 @@ export const ValidatedSelect = forwardRef<HTMLSelectElement, ValidatedSelectProp
     
     // Apply error state
     if (error) {
-      baseClasses += ` border-red-300 focus:ring-red-500 focus:border-red-300`;
+      baseClasses = baseClasses.replace('border-gray-300', 'border-red-300');
+      baseClasses = baseClasses.replace('focus:ring-navy-500', 'focus:ring-red-500');
+      baseClasses = baseClasses.replace('focus:border-navy-500', 'focus:border-red-300');
     }
-    
-    // Add micro-interactions and touch optimizations
-    baseClasses += ` ${designSystem.microInteractions.inputFocus}`;
-    baseClasses += ` ${designSystem.touchOptimization.touchMinimum}`;
-    baseClasses += ` touch-manipulation`;
-    
-    // Responsive compaction on mobile
-    baseClasses += ' rounded-lg sm:rounded-xl py-3 sm:py-4 min-h-[40px] sm:min-h-[48px]';
     
     return baseClasses;
   };
@@ -98,37 +93,44 @@ export const ValidatedSelect = forwardRef<HTMLSelectElement, ValidatedSelectProp
         </label>
       )}
       
-      {/* Select */}
-      <select
-        ref={ref}
-        id={selectId}
-        name={name}
-        value={value}
-        onChange={onChange}
-        onBlur={onBlur}
-        onFocus={onFocus}
-        disabled={disabled}
-        required={required}
-        aria-describedby={describedBy || ariaDescribedBy}
-        aria-label={ariaLabel}
-        aria-invalid={error ? 'true' : 'false'}
-        className={`${baseClasses} ${className} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
-      >
-        {placeholder && (
-          <option value="" disabled>
-            {placeholder}
-          </option>
-        )}
-        {options.map((option) => (
-          <option 
-            key={option.value} 
-            value={option.value}
-            disabled={option.disabled}
-          >
-            {option.label}
-          </option>
-        ))}
-      </select>
+      {/* Select with custom arrow */}
+      <div className="relative">
+        <select
+          ref={ref}
+          id={selectId}
+          name={name}
+          value={value}
+          onChange={onChange}
+          onBlur={onBlur}
+          onFocus={onFocus}
+          disabled={disabled}
+          required={required}
+          aria-describedby={describedBy || ariaDescribedBy}
+          aria-label={ariaLabel}
+          aria-invalid={error ? 'true' : 'false'}
+          className={`${baseClasses} ${className} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+        >
+          {placeholder && (
+            <option value="" disabled>
+              {placeholder}
+            </option>
+          )}
+          {options.map((option) => (
+            <option 
+              key={option.value} 
+              value={option.value}
+              disabled={option.disabled}
+            >
+              {option.label}
+            </option>
+          ))}
+        </select>
+        
+        {/* Custom dropdown arrow */}
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center justify-center pr-3">
+          <ChevronDownIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
+        </div>
+      </div>
       
       {/* Error Message and Helper Text */}
       <div className="mt-1 flex justify-between items-start">

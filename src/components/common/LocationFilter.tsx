@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { designSystem } from '../../styles/components';
 import { messages } from '../../i18n/messages';
 
@@ -88,21 +89,17 @@ export const LocationFilter = ({
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className={`${designSystem.select.base} text-sm flex items-center justify-between w-full text-left min-h-[36px] py-2 px-3 touch-manipulation`}
+          className={`${designSystem.select.base} flex items-center justify-between w-full text-left`}
         >
-          <span className="truncate text-base pr-2">
+          <span className="truncate pr-2">
             {getSummaryText()}
           </span>
-          <svg
-            className={`h-5 w-5 transition-transform duration-300 flex-shrink-0 ${
+          <ChevronDownIcon
+            className={`h-4 w-4 text-gray-400 transition-transform duration-300 flex-shrink-0 ${
               isExpanded ? 'rotate-180' : ''
             }`}
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </svg>
+            aria-hidden="true"
+          />
         </button>
 
         {/* Accordion Content */}

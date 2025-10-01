@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { useProjectFormStore } from '../stores/project-form-store';
 import { validateStep, stepSchemas } from '../lib/validators/project-schema';
+import { tokenManager } from '../services/authApi';
 
 export interface StepValidationResult {
   isValid: boolean;
@@ -16,7 +17,7 @@ export interface UseStepValidationResult {
 
 // Define which steps are required vs optional
 const STEP_REQUIREMENTS = {
-  0: 'required', // Company Selection - required for admin users
+  0: 'admin_required', // Company Selection - required only for admin users
   1: 'required', // Basic Info - required
   2: 'required', // Objectives - required  
   3: 'required', // SDGs - required
@@ -30,6 +31,12 @@ const STEP_REQUIREMENTS = {
 
 export const useStepValidation = (): UseStepValidationResult => {
   const { formData, touchedSteps } = useProjectFormStore();
+  
+  // Check if user is admin
+  const isAdmin = React.useMemo(() => {
+    const user = tokenManager.getUserData();
+    return user?.role === 'admin' || user?.role === 'super_admin';
+  }, []);
 
   // Validate each step
   const stepValidations = useMemo(() => {
@@ -72,19 +79,40 @@ export const useStepValidation = (): UseStepValidationResult => {
     for (let step = 0; step <= 9; step++) {
       const requirement = STEP_REQUIREMENTS[step as keyof typeof STEP_REQUIREMENTS];
       
-      if (requirement === 'required' && !stepValidations[step]?.isValid) {
+      // Skip step 0 if user is not admin
+      if (step === 0 && !isAdmin) {
+        continue;
+      }
+      
+      if ((requirement === 'required' || (requirement === 'admin_required' && isAdmin)) && !stepValidations[step]?.isValid) {
         return false;
       }
     }
     
     return true;
-  }, [stepValidations]);
+  }, [stepValidations, isAdmin]);
 
   // Get step status for stepper display
   const getStepStatus = (stepNumber: number): 'valid' | 'invalid' | 'optional' => {
     const requirement = STEP_REQUIREMENTS[stepNumber as keyof typeof STEP_REQUIREMENTS];
     const validation = stepValidations[stepNumber];
     const isStepTouched = touchedSteps[stepNumber] || false;
+
+    // Debug log for step status
+    if (stepNumber <= 2) {
+      console.log(`getStepStatus(${stepNumber}):`, {
+        requirement,
+        validation: validation ? { isValid: validation.isValid, errors: validation.errors } : null,
+        isStepTouched,
+        isAdmin,
+        formData: { company_id: formData.company_id, project_name: formData.project_name?.substring(0, 20) }
+      });
+    }
+
+    // For step 0, only show validation if user is admin
+    if (stepNumber === 0 && !isAdmin) {
+      return 'optional';
+    }
 
     if (!validation) return 'invalid';
 
@@ -97,9 +125,14 @@ export const useStepValidation = (): UseStepValidationResult => {
       // For optional steps, consider them valid if they're empty OR properly filled
       const hasData = hasStepData(stepNumber);
       return hasData && !validation.isValid ? 'invalid' : 'valid';
-    } else {
+    } else if (requirement === 'admin_required' && isAdmin) {
+      // For admin-required steps, they must be valid when user is admin
+      return validation.isValid ? 'valid' : 'invalid';
+    } else if (requirement === 'required') {
       // For required steps, they must be valid
       return validation.isValid ? 'valid' : 'invalid';
+    } else {
+      return 'optional';
     }
   };
 
@@ -136,6 +169,9 @@ const hasStepData = (stepNumber: number): boolean => {
   const { formData } = useProjectFormStore.getState();
   
   switch (stepNumber) {
+    case 0: // Company Selection
+      return !!formData.company_id;
+    
     case 1: // Basic Info
       return !!(
         formData.project_name?.trim() ||
@@ -204,6 +240,9 @@ const hasStepData = (stepNumber: number): boolean => {
 // Helper function to get human-readable field labels
 const getFieldLabel = (stepNumber: number, field: string): string => {
   const fieldLabels: Record<string, Record<string, string>> = {
+    0: {
+      company_id: 'Empresa Responsável'
+    },
     1: {
       project_name: 'Nome do Projeto',
       executive_summary: 'Resumo Executivo',

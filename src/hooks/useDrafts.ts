@@ -236,13 +236,24 @@ export const useAutoSaveDraft = (
       formData.project_name || 
       formData.executive_summary || 
       formData.general_objective ||
-      formData.full_description
+      formData.full_description ||
+      formData.company_id // Include company_id for admin users
     );
-  }, [formData.project_name, formData.executive_summary, formData.general_objective, formData.full_description]);
+  }, [formData.project_name, formData.executive_summary, formData.general_objective, formData.full_description, formData.company_id]);
+
+  // Validate if form has minimum required data to create a draft
+  const hasMinimumRequiredData = useMemo(() => {
+    // For admin users, company_id is required
+    if (formData.company_id) {
+      return Boolean(formData.project_name?.trim() || formData.executive_summary?.trim());
+    }
+    // For regular users, just need basic project info
+    return Boolean(formData.project_name?.trim() || formData.executive_summary?.trim());
+  }, [formData.company_id, formData.project_name, formData.executive_summary]);
 
   useEffect(() => {
-    // Don't auto-save if there's no meaningful data or data hasn't changed
-    if (!hasData || serializedFormData === previousFormDataRef.current) {
+    // Don't auto-save if there's no meaningful data, data hasn't changed, or minimum required data is missing
+    if (!hasData || !hasMinimumRequiredData || serializedFormData === previousFormDataRef.current) {
       return;
     }
 

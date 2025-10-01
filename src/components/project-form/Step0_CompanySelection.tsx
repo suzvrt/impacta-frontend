@@ -19,7 +19,7 @@ interface Company {
 }
 
 const Step0_CompanySelection = memo(({ onNext, onBack }: Step0CompanySelectionProps) => {
-  const { formData, updateFormField } = useProjectFormStore();
+  const { formData, updateFormField, setTouchedStep } = useProjectFormStore();
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +27,14 @@ const Step0_CompanySelection = memo(({ onNext, onBack }: Step0CompanySelectionPr
   // Check if user is admin
   const isAdmin = React.useMemo(() => {
     const user = tokenManager.getUserData();
-    return user?.role === 'admin' || user?.role === 'super_admin';
+    const adminStatus = user?.role === 'admin' || user?.role === 'super_admin';
+    console.log('Step0_CompanySelection: isAdmin check:', { user, adminStatus });
+    return adminStatus;
+  }, []);
+
+  // Log component mount
+  React.useEffect(() => {
+    console.log('Step0_CompanySelection: Component mounted');
   }, []);
 
   // Fetch companies on component mount
@@ -74,6 +81,8 @@ const Step0_CompanySelection = memo(({ onNext, onBack }: Step0CompanySelectionPr
     const companyId = value ? parseInt(value, 10) : undefined;
     console.log('Step0_CompanySelection: parsed company_id:', companyId);
     updateFormField('company_id', companyId);
+    // Mark step as touched when user interacts with it
+    setTouchedStep(0, true);
   };
 
   const handleNext = () => {
@@ -91,7 +100,12 @@ const Step0_CompanySelection = memo(({ onNext, onBack }: Step0CompanySelectionPr
     setError(null);
     
     console.log('Step0_CompanySelection: Company selected, calling onNext');
-    onNext();
+    try {
+      onNext();
+      console.log('Step0_CompanySelection: onNext called successfully');
+    } catch (error) {
+      console.error('Step0_CompanySelection: Error calling onNext:', error);
+    }
   };
 
   // If user is not admin, don't render this step

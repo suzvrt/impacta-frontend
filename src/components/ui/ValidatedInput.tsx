@@ -98,16 +98,10 @@ export const ValidatedInput = forwardRef<
     
     // Apply error state
     if (error) {
-      baseClasses += ` ${designSystem.input.error}`;
+      baseClasses = baseClasses.replace('border-gray-300', 'border-red-300');
+      baseClasses = baseClasses.replace('focus:ring-navy-500', 'focus:ring-red-500');
+      baseClasses = baseClasses.replace('focus:border-navy-500', 'focus:border-red-300');
     }
-    
-    // Add micro-interactions and touch optimizations
-    baseClasses += ` ${designSystem.microInteractions.inputFocus}`;
-    baseClasses += ` ${designSystem.touchOptimization.touchMinimum}`;
-    baseClasses += ` touch-manipulation`;
-    
-    // Responsive compaction on mobile
-    baseClasses += ' rounded-lg sm:rounded-xl py-3 sm:py-4 min-h-[40px] sm:min-h-[48px]';
     
     // Adjust padding for icons
     if (leftIcon) {

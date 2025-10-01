@@ -145,7 +145,7 @@ const Step2_Objectives = memo(({ onNext, onBack }: Step2ObjectivesProps) => {
                 variant="outline"
                 size="small"
                 onClick={() => handleRemoveObjective(index)}
-                className="mt-2 px-3 py-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                className="text-red-600 hover:text-red-700 hover:bg-red-50 flex-shrink-0"
               >
                 Remover
               </Button>

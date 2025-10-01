@@ -41,6 +41,9 @@ const ProjectRegistration = () => {
   
   // Alert modal
   const { modalProps, showError, showWarning } = useAlertModal();
+  
+  // State to track if step initialization has been done
+  const [stepInitialized, setStepInitialized] = React.useState(false);
 
   // Check if user is admin
   const isAdmin = React.useMemo(() => {
@@ -114,10 +117,10 @@ const ProjectRegistration = () => {
     };
   }, [formData]);
 
-  // Auto-save draft functionality (only for draft projects)
+  // Auto-save draft functionality (disabled for admin users and submitted projects)
   const { isAutoSaving: autoSavingStatus, lastSaved, createdDraftId, resetCreatedDraftId } = useAutoSaveDraft(
-    isEditingSubmittedProject ? {} : apiFormData,
-    isDraftMode && !isEditingSubmittedProject ? currentDraftId : null,
+    (isAdmin || isEditingSubmittedProject) ? {} : apiFormData,
+    (isAdmin || !isDraftMode || isEditingSubmittedProject) ? null : currentDraftId,
     updateDraft,
     createDraft,
     3000
@@ -144,10 +147,10 @@ const ProjectRegistration = () => {
     }
   }, [createdDraftId, currentDraftId, resetCreatedDraftId, isEditingSubmittedProject, setCurrentDraftId, setIsDraftMode]);
 
-  // Initialize step based on user role
+  // Initialize step based on user role - only once on mount
   useEffect(() => {
-    if (!id && !isEditingSubmittedProject && !isDraftMode) {
-      // Only set initial step if we're not editing an existing project
+    if (!id && !isEditingSubmittedProject && !isDraftMode && !stepInitialized) {
+      // Only set initial step if we're starting fresh and not in draft mode and haven't initialized yet
       const targetStep = isAdmin ? 0 : 1;
       console.log('ProjectRegistration: Step initialization:', { 
         id, 
@@ -155,14 +158,19 @@ const ProjectRegistration = () => {
         isDraftMode, 
         isAdmin, 
         currentStep, 
-        targetStep 
+        targetStep,
+        stepInitialized
       });
-      if (currentStep !== targetStep) {
+      // Only set if we're at step 1 (default) and need to go to 0 for admin
+      if (currentStep === 1 && isAdmin) {
         console.log('ProjectRegistration: Setting step to:', targetStep);
         setCurrentStep(targetStep);
       }
+      
+      // Mark as initialized to prevent further runs
+      setStepInitialized(true);
     }
-  }, [id, isAdmin, currentStep, setCurrentStep, isEditingSubmittedProject, isDraftMode]);
+  }, [id, isAdmin, isEditingSubmittedProject, isDraftMode, stepInitialized, currentStep, setCurrentStep]);
 
   // Load project data when component mounts
   const loadProjectData = useCallback(async (projectId: number) => {
@@ -291,8 +299,9 @@ const ProjectRegistration = () => {
         }
       } else {
         // Starting fresh project registration - clear any persisted draft data
-        resetForm();
-        console.log('Starting fresh project registration - cleared persisted data');
+        const initialStep = isAdmin ? 0 : 1;
+        resetForm(initialStep);
+        console.log('Starting fresh project registration - cleared persisted data, initial step:', initialStep);
       }
     }
   }, [id, searchParams, loadProjectData, navigate, resetForm]);
@@ -301,20 +310,26 @@ const ProjectRegistration = () => {
   const handleNext = useCallback(() => {
     console.log('ProjectRegistration: handleNext called, currentStep:', currentStep, 'totalSteps:', totalSteps);
     console.log('ProjectRegistration: isAdmin:', isAdmin);
+    
     if (currentStep < totalSteps) {
       console.log('ProjectRegistration: moving to step:', currentStep + 1);
+      // Mark current step as touched before moving to next
+      setTouchedStep(currentStep, true);
       setCurrentStep(currentStep + 1);
+      console.log('ProjectRegistration: setCurrentStep called successfully');
     } else {
       console.log('ProjectRegistration: Already at last step, cannot advance');
     }
-  }, [currentStep, totalSteps, setCurrentStep, isAdmin]);
+  }, [currentStep, totalSteps, setCurrentStep, setTouchedStep, isAdmin]);
 
   const handlePrevious = useCallback(() => {
     const minStep = isAdmin ? 0 : 1;
     if (currentStep > minStep) {
+      // Mark current step as touched before moving to previous
+      setTouchedStep(currentStep, true);
       setCurrentStep(currentStep - 1);
     }
-  }, [currentStep, setCurrentStep, isAdmin]);
+  }, [currentStep, setCurrentStep, setTouchedStep, isAdmin]);
 
   const handleStepClick = useCallback((stepNumber: number) => {
     setCurrentStep(stepNumber);
@@ -584,7 +599,7 @@ const ProjectRegistration = () => {
           <div className="flex items-center justify-center min-w-fit px-2 py-2">
             {steps.map((stepName, index) => {
               const stepNumber = isAdmin ? index : index + 1;
-              const stepValidationStatus = stepNumber === 0 ? 'neutral' : getStepStatus(stepNumber);
+              const stepValidationStatus = getStepStatus(stepNumber);
               const isCurrentStep = stepNumber === currentStep;
               const isPastStep = stepNumber < currentStep;
               

@@ -1,4 +1,5 @@
 import { forwardRef, ReactNode } from 'react';
+import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { designSystem } from '../../styles/components';
 
 interface SelectOption {
@@ -46,7 +47,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
   placeholder,
   leftIcon
 }, ref) => {
-  const baseClasses = `${designSystem.select.base} rounded-lg sm:rounded-xl py-3 sm:py-4 min-h-[40px] sm:min-h-[48px]`;
+  // Use the same base classes as inputs but with appearance-none and proper padding for arrow
+  const baseClasses = designSystem.select.base;
   const stateClasses = error 
     ? 'border-error-300 focus:ring-error-500' 
     : success 
@@ -89,16 +91,19 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
     </select>
   );
 
-  if (leftIcon) {
-    return (
-      <div className={`relative ${fullWidth ? 'w-full' : ''}`}>
+  // Always wrap in relative container for custom arrow
+  return (
+    <div className={`relative ${fullWidth ? 'w-full' : ''}`}>
+      {leftIcon && (
         <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-secondary-400 pointer-events-none">
           {leftIcon}
         </div>
-        {selectElement}
+      )}
+      {selectElement}
+      {/* Custom dropdown arrow */}
+      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center justify-center pr-3">
+        <ChevronDownIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
       </div>
-    );
-  }
-
-  return selectElement;
+    </div>
+  );
 }); 

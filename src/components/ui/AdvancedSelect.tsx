@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { designSystem } from '../../styles/components';
 
 interface AdvancedSelectProps {
@@ -99,9 +100,10 @@ export const SelectTrigger: React.FC<SelectTriggerProps> = ({
       className={`${designSystem.select.base} ${className} flex items-center justify-between`}
     >
       <span>{selectedLabel}</span>
-      <span className={`transform transition-transform ${isOpen ? 'rotate-180' : ''}`}>
-        ▼
-      </span>
+      <ChevronDownIcon 
+        className={`h-4 w-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} 
+        aria-hidden="true"
+      />
     </button>
   );
 };

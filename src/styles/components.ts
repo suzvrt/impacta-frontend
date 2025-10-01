@@ -1053,7 +1053,7 @@ export const designSystem = {
       warning: 'min-h-[44px] px-6 py-3 bg-amber-500 text-white rounded-xl font-medium hover:bg-amber-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
       danger: 'min-h-[44px] px-6 py-3 bg-red-600 text-white rounded-xl font-medium hover:bg-red-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
       large: 'min-h-[52px] px-8 py-4 text-base sm:text-lg font-semibold text-center whitespace-nowrap',
-      small: 'min-h-[36px] px-4 py-2 text-xs sm:text-sm font-medium text-center whitespace-nowrap',
+      small: 'px-4 py-2 text-sm font-medium text-center whitespace-nowrap', // Matches input height (38px)
       cta: 'w-full sm:w-auto bg-cyan-accent-500 hover:opacity-90 text-divino-500 font-bold py-4 px-8 rounded-lg text-lg transition-opacity transform hover:scale-105 touch-manipulation text-center whitespace-nowrap', // Landing page CTA style
       ctaSecondary: 'w-full sm:w-auto bg-transparent border-2 border-white/50 hover:bg-white/10 hover:border-white text-white font-medium py-4 px-8 rounded-lg text-lg transition-colors touch-manipulation text-center whitespace-nowrap' // Landing page secondary CTA
     },
@@ -1085,16 +1085,19 @@ export const designSystem = {
 
     // Form elements - Enhanced with better touch support
     input: {
-      base: 'w-full px-4 py-4 rounded-xl border border-divino-500/20 bg-white focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:border-transparent transition-all duration-200 placeholder:text-gray-400 text-base min-h-[48px] touch-manipulation',
+      base: 'w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition-all duration-200 placeholder-gray-400 touch-manipulation hover:border-gray-400',
       error: 'border-red-300 focus:ring-red-500 focus:border-red-300',
       success: 'border-green-300 focus:ring-green-500 focus:border-green-300',
-      dark: 'bg-divino-500/10 border-divino-500/30 text-white placeholder:text-gray-300 focus:bg-divino-500/20', // For dark themes
-      large: 'px-6 py-5 text-lg min-h-[56px]' // Larger form inputs
+      dark: 'bg-divino-500/10 border-divino-500/30 text-white placeholder:text-gray-300 focus:bg-divino-500/20',
+      large: 'px-6 py-5 text-lg' // Larger form inputs
     },
     
     select: {
-      base: 'w-full px-4 py-4 rounded-xl border border-divino-500/20 bg-white focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:border-transparent transition-all duration-200 text-base min-h-[48px] touch-manipulation',
-      dark: 'bg-divino-500/10 border-divino-500/30 text-white focus:bg-divino-500/20'
+      base: 'w-full pl-3 pr-10 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition-all duration-200 touch-manipulation appearance-none cursor-pointer hover:border-gray-400',
+      dark: 'bg-divino-500/10 border-divino-500/30 text-white focus:bg-divino-500/20',
+      // Wrapper for custom dropdown arrow
+      wrapper: 'relative',
+      arrow: 'pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400'
     },
     
     // Navigation - Enhanced with landing page styles
