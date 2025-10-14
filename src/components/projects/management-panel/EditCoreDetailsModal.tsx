@@ -8,6 +8,7 @@ import { Label } from '../../ui/Label';
 import { useToast } from '../../../hooks/useToast';
 import { projectManagementApi } from '../../../services/projectManagementApi';
 import { Project } from '../../../interfaces/Project';
+import { IMPACT_AREAS } from '../../../constants/impact-areas';
 
 interface EditCoreDetailsModalProps {
   isOpen: boolean;
@@ -16,16 +17,6 @@ interface EditCoreDetailsModalProps {
   onSuccess: () => void;
 }
 
-const IMPACT_AREAS = [
-  { value: 'education', label: 'Educação' },
-  { value: 'health', label: 'Saúde' },
-  { value: 'environment', label: 'Meio Ambiente' },
-  { value: 'social', label: 'Social' },
-  { value: 'technology', label: 'Tecnologia' },
-  { value: 'culture', label: 'Cultura' },
-  { value: 'sports', label: 'Esportes' },
-  { value: 'other', label: 'Outro' },
-];
 
 const BRAZILIAN_STATES = [
   { value: 'AC', label: 'Acre' },

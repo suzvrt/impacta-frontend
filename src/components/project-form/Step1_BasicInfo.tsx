@@ -5,18 +5,7 @@ import { designSystem } from '../../styles/components';
 import { messages } from '../../i18n/messages';
 import { useProjectFormStore } from '../../stores/project-form-store';
 import { useFormValidation } from '../../hooks/useFormValidation';
-
-// Constants for impact areas and Brazilian states
-const IMPACT_AREAS = [
-  { value: 'social', label: 'Social' },
-  { value: 'environment', label: 'Ambiental' },
-  { value: 'economic', label: 'Econômico' },
-  { value: 'education', label: 'Educação' },
-  { value: 'health', label: 'Saúde' },
-  { value: 'culture', label: 'Cultura' },
-  { value: 'technology', label: 'Tecnologia' },
-  { value: 'infrastructure', label: 'Infraestrutura' }
-];
+import { IMPACT_AREAS } from '../../constants/impact-areas';
 
 const BRAZILIAN_STATES = [
   { value: 'Acre', label: 'Acre' },

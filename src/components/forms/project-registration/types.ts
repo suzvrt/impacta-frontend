@@ -126,29 +126,8 @@ export interface DocumentStepProps extends StepComponentProps {
   onRemoveDocument: (index: number) => void;
 }
 
-// Constants
-export const IMPACT_AREAS = [
-  { value: 'education', label: 'Educação' },
-  { value: 'health', label: 'Saúde' },
-  { value: 'environment', label: 'Meio Ambiente' },
-  { value: 'social_inclusion', label: 'Inclusão Social' },
-  { value: 'entrepreneurship', label: 'Empreendedorismo' },
-  { value: 'culture', label: 'Cultura' },
-  { value: 'sports', label: 'Esportes' },
-  { value: 'technology', label: 'Tecnologia' },
-  { value: 'human_rights', label: 'Direitos Humanos' },
-  { value: 'gender_equality', label: 'Igualdade de Gênero' },
-  { value: 'poverty_reduction', label: 'Redução da Pobreza' },
-  { value: 'rural_development', label: 'Desenvolvimento Rural' },
-  { value: 'urban_development', label: 'Desenvolvimento Urbano' },
-  { value: 'disaster_relief', label: 'Assistência a Desastres' },
-  { value: 'food_security', label: 'Segurança Alimentar' },
-  { value: 'water_sanitation', label: 'Água e Saneamento' },
-  { value: 'renewable_energy', label: 'Energia Renovável' },
-  { value: 'economic_development', label: 'Desenvolvimento Econômico' },
-  { value: 'infrastructure', label: 'Infraestrutura' },
-  { value: 'capacity_building', label: 'Fortalecimento de Capacidades' }
-];
+// Re-export from centralized constants
+export { IMPACT_AREAS } from '../../../constants/impact-areas';
 
 export const DISBURSEMENT_METHODS = [
   { value: 'lump_sum', label: 'Valor Integral' },
