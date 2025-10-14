@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button, Input, Alert, Card } from '../ui';
-import { ConsentModal } from '../modals/ConsentModal';
+// import { ConsentModal } from '../modals/ConsentModal'; // TEMPORARILY DISABLED
 import { authService, tokenManager } from '../../services/authApi';
 import { messages } from '../../i18n/messages';
-import { ROLE_CONFIGS, type LoginCredentials, type AuthError, type ConsentStatus } from '../../interfaces/Auth';
+import { ROLE_CONFIGS, type LoginCredentials, type AuthError } from '../../interfaces/Auth';
+// import { type ConsentStatus } from '../../interfaces/Auth'; // TEMPORARILY DISABLED
 import { useAuth } from './AuthContext';
 
 interface LoginFormProps {
@@ -28,10 +29,10 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
   const [error, setError] = useState<AuthError | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   
-  // Consent management state
-  const [showConsentModal, setShowConsentModal] = useState(false);
-  const [consentStatus, setConsentStatus] = useState<ConsentStatus | null>(null);
-  const [pendingRedirect, setPendingRedirect] = useState<string | null>(null);
+  // Consent management state - TEMPORARILY DISABLED
+  // const [showConsentModal, setShowConsentModal] = useState(false);
+  // const [consentStatus, setConsentStatus] = useState<ConsentStatus | null>(null);
+  // const [pendingRedirect, setPendingRedirect] = useState<string | null>(null);
   
   // Form validation
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -72,6 +73,9 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
     }
   };
 
+  // TEMPORARILY DISABLED - Consent completion handler
+  // Uncomment to re-enable consent validation on login
+  /*
   const handleConsentComplete = (updatedConsentStatus: ConsentStatus) => {
     setConsentStatus(updatedConsentStatus);
     setShowConsentModal(false);
@@ -87,6 +91,7 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
       setShowConsentModal(true);
     }
   };
+  */
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,7 +115,9 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
       // Success callback
       onSuccess?.();
       
-      // Check consent status
+      // Check consent status - TEMPORARILY DISABLED
+      // Uncomment to re-enable consent validation on login
+      /*
       if (response.consentStatus && !response.consentStatus.isValid) {
         // User has missing consents, show consent modal
         setConsentStatus(response.consentStatus);
@@ -125,8 +132,9 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
         setIsLoading(false);
         return;
       }
+      */
       
-      // All consents are valid or not required, proceed with redirect
+      // Consent validation disabled - proceed with redirect
       const targetPath = redirectTo || 
                         location.state?.from?.pathname || 
                         ROLE_CONFIGS[response.user.role].redirectPath;
@@ -297,7 +305,9 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
         </div>
       </Card>
 
-      {/* LGPD Consent Modal */}
+      {/* LGPD Consent Modal - TEMPORARILY DISABLED */}
+      {/* Uncomment to re-enable consent modal on login */}
+      {/*
       <ConsentModal
         isOpen={showConsentModal}
         missingConsents={consentStatus?.missingConsents || []}
@@ -308,6 +318,7 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
           tokenManager.removeTokens();
         }}
       />
+      */}
     </>
   );
 }; 
