@@ -20,6 +20,7 @@ import Maintenance from './pages/Maintenance';
 // Lazy load heavy components
 const ProjectRegistration = lazy(() => import('./pages/ProjectRegistration'));
 const Landing = lazy(() => import('./pages/Landing').then(m => ({ default: m.Landing })));
+const About = lazy(() => import('./pages/About').then(m => ({ default: m.About })));
 const MyDrafts = lazy(() => import('./pages/MyDrafts'));
 const ProjectDetails = lazy(() => import('./pages/ProjectDetails').then(m => ({ default: m.ProjectDetails })));
 const ProjectsMarketplace = lazy(() => import('./pages/ProjectsMarketplace').then(m => ({ default: m.ProjectsMarketplace })));
@@ -43,6 +44,7 @@ function App() {
           <Routes>
           {/* Public Routes - accessible to everyone, without the global layout */}
           <Route path="/" element={<PublicRoute><Landing /></PublicRoute>} />
+          <Route path="/about" element={<PublicRoute><About /></PublicRoute>} />
           <Route path="/maintenance" element={<PublicRoute><Maintenance /></PublicRoute>} />
           
           {/* Routes with Layout */}
@@ -77,7 +79,6 @@ function App() {
                 <Route path="/my-drafts" element={<ProtectedRoute><MyDrafts /></ProtectedRoute>} />
                 <Route path="/investor/dashboard" element={<ProtectedRoute><InvestorDashboard /></ProtectedRoute>} />
                 <Route path="/beneficiary/dashboard" element={<ProtectedRoute><BeneficiaryCompanyDashboard /></ProtectedRoute>} />
-                <Route path="/about" element={<ProtectedRoute><NotImplemented /></ProtectedRoute>} />
                 <Route path="/invest" element={<ProtectedRoute><NotImplemented /></ProtectedRoute>} />
                 <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                 <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />

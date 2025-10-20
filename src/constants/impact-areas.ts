@@ -52,3 +52,9 @@ export const getImpactAreaLabel = (value: string): string | undefined => {
   return area?.label;
 };
 
+
+
+
+
+
+

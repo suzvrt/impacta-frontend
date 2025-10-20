@@ -325,6 +325,12 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
               ) : (
                 <>
                   <div><Link
+                    to="/about"
+                    className={`${navTextBase} font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
+                  >
+                    Quem Somos
+                  </Link></div>
+                  <div><Link
                     to="/login"
                     className={`${navTextBase} font-medium transition-colors ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.textUnderline} ${designSystem.touchOptimization.touchMinimum} rounded-md px-2 py-1`}
                   >
@@ -527,6 +533,13 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
               </>
             ) : (
               <>
+                <Link
+                  to="/about"
+                  className={`block text-lg text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.touchOptimization.touchLarge} ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.listItemHover} rounded-lg px-3 py-2`}
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Quem Somos
+                </Link>
                 <Link
                   to="/login"
                   className={`block text-lg text-gray-600 hover:text-navy font-medium transition-colors ${designSystem.touchOptimization.touchLarge} ${designSystem.microInteractions.textHighlight} ${designSystem.microInteractions.listItemHover} rounded-lg px-3 py-2`}
