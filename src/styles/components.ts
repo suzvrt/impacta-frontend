@@ -225,6 +225,7 @@ export const designSystem = {
       cardTilt: 'hover:rotate-1 transition-transform duration-200',
       cardFlip: 'hover:animate-card-flip-y transition-all duration-500',
       cardPulse: 'hover:animate-pulse-subtle transition-all duration-200',
+      cardExpandable: 'cursor-pointer hover:shadow-lg transition-all duration-300',
       
       // Icon interactions
       iconSpin: 'hover:animate-spin-once transition-transform duration-500',

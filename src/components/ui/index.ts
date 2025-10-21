@@ -2,7 +2,7 @@ export { ActionMenu, type ActionMenuItem } from './ActionMenu';
 export { Alert } from './Alert';
 export { Badge } from './Badge';
 export { Button } from './Button';
-export { Card } from './Card';
+export { Card, ExpandableCardContent } from './Card';
 export { Checkbox } from './Checkbox';
 export { DashboardStatsGrid } from './DashboardStatsGrid';
 export { ImpactScoreBar } from './ImpactScoreBar';

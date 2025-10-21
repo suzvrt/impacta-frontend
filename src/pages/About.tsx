@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Navbar, Footer } from '../components/layout';
+import { Card, ExpandableCardContent } from '../components/ui';
 
 export const About = () => {
   const teamMembers = [
@@ -101,7 +102,7 @@ export const About = () => {
                   <p className="text-gray-500 font-medium mb-4">
                     {member.role}
                   </p>
-                  <p className="text-gray-600 leading-relaxed">
+                  <p className="text-gray-600 leading-relaxed whitespace-pre-line">
                     {member.bio}
                   </p>
                 </div>
@@ -109,48 +110,42 @@ export const About = () => {
             </div>
 
             {/* Desktop Layout - cards expansíveis */}
-            <div className="hidden lg:grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="hidden lg:grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
               {teamMembers.map((member) => {
                 const [isExpanded, setIsExpanded] = useState(false);
 
                 return (
-                  <div
+                  <Card
                     key={member.id}
-                    className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer"
-                    onClick={() => setIsExpanded(!isExpanded)}
+                    variant="expandable"
+                    className="h-auto"
                   >
-                    <div className="p-6">
-                      <div className="flex items-center space-x-4 mb-4">
-                        <img
-                          src={member.image}
-                          alt={member.name}
-                          className="w-16 h-16 object-cover rounded-full shadow-md"
-                        />
-                        <div className="flex-1">
-                          <h3 className="text-lg font-bold text-navy">
-                            {member.name}
-                          </h3>
-                          <p className="text-sm text-gray-500 font-medium">
-                            {member.role}
-                          </p>
+                    <ExpandableCardContent
+                      isExpanded={isExpanded}
+                      onToggle={() => setIsExpanded(!isExpanded)}
+                      header={
+                        <div className="flex items-center space-x-4">
+                          <img
+                            src={member.image}
+                            alt={member.name}
+                            className="w-16 h-16 object-cover rounded-full shadow-md"
+                          />
+                          <div>
+                            <h3 className="text-lg font-bold text-navy">
+                              {member.name}
+                            </h3>
+                            <p className="text-sm text-gray-500 font-medium">
+                              {member.role}
+                            </p>
+                          </div>
                         </div>
-                        <div className={`transform transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}>
-                          <svg className="w-5 h-5 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                          </svg>
-                        </div>
-                      </div>
-
-                      {/* Bio expandida */}
-                      <div className={`transition-all duration-300 overflow-hidden ${
-                        isExpanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
-                      }`}>
-                        <p className="text-gray-600 leading-relaxed pt-4 border-t border-gray-100">
-                          {member.bio}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                      }
+                    >
+                      <p className="text-gray-600 leading-relaxed whitespace-pre-line">
+                        {member.bio}
+                      </p>
+                    </ExpandableCardContent>
+                  </Card>
                 );
               })}
             </div>
