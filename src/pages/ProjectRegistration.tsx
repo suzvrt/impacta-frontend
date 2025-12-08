@@ -90,6 +90,9 @@ const ProjectRegistration = () => {
   
   // Draft functionality
   const { createDraft, updateDraft, submitDraft } = useDrafts();
+
+  // Redirect flag to avoid multiple navigations
+  const [redirectedToManagement, setRedirectedToManagement] = React.useState(false);
   
   // Convert formData to API format for auto-save
   const apiFormData = useMemo(() => {
@@ -134,6 +137,14 @@ const ProjectRegistration = () => {
     originalProject,
     apiFormData
   );
+
+  // For submitted/approved projects, redirect to management panel (single source of truth)
+  useEffect(() => {
+    if (isEditingSubmittedProject && id && !redirectedToManagement) {
+      setRedirectedToManagement(true);
+      navigate(`/projects/${id}/management`, { replace: true });
+    }
+  }, [isEditingSubmittedProject, id, navigate, redirectedToManagement]);
 
   // Update store with auto-save status
   useEffect(() => {

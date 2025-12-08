@@ -162,7 +162,63 @@ export const EditCoreDetailsModal: React.FC<EditCoreDetailsModalProps> = ({
     setLoading(true);
 
     try {
-      await projectManagementApi.updateProjectCoreDetails(project.id, formData);
+      const sanitizeArray = (arr: string[]) =>
+        (Array.isArray(arr) ? arr : [])
+          .map(item => item.trim())
+          .filter(item => item.length > 0);
+
+      const trimmedObjectives = sanitizeArray(formData.specific_objectives);
+      if (!trimmedObjectives.length) {
+        showToast('Adicione pelo menos um objetivo específico.', 'error');
+        return;
+      }
+
+      const minDesc = formData.full_description.trim().length;
+      if (minDesc < 100) {
+        showToast('A descrição completa precisa de pelo menos 100 caracteres.', 'error');
+        return;
+      }
+
+      const minTarget = formData.target_audience_profile.trim().length;
+      if (minTarget < 30) {
+        showToast('O perfil do público-alvo precisa de pelo menos 30 caracteres.', 'error');
+        return;
+      }
+
+      const minMethod = formData.methodology.trim().length;
+      if (minMethod < 50) {
+        showToast('A metodologia precisa de pelo menos 50 caracteres.', 'error');
+        return;
+      }
+
+      const payload = {
+        ...formData,
+        project_name: formData.project_name.trim(),
+        executive_summary: formData.executive_summary.trim(),
+        general_objective: formData.general_objective.trim(),
+        specific_objectives: trimmedObjectives,
+        full_description: formData.full_description.trim(),
+        target_audience_profile: formData.target_audience_profile.trim(),
+        methodology: formData.methodology.trim(),
+        project_city: formData.project_city.trim(),
+        project_state: formData.project_state.trim(),
+        project_country: formData.project_country?.trim() || 'Brasil',
+        project_region: formData.project_region?.trim() || undefined,
+        success_indicators: sanitizeArray(formData.success_indicators),
+        timeline_description: formData.timeline_description?.trim() || undefined,
+        estimated_beneficiaries: Number(formData.estimated_beneficiaries) || 0,
+        total_amount_requested: Number(formData.total_amount_requested) || 0,
+        other_funding_description: formData.has_other_funding_sources
+          ? formData.other_funding_description?.trim() || undefined
+          : undefined,
+        other_funding_amount: formData.has_other_funding_sources
+          ? formData.other_funding_amount !== undefined
+            ? Number(formData.other_funding_amount)
+            : undefined
+          : undefined,
+      };
+
+      await projectManagementApi.updateProjectCoreDetails(project.id, payload);
       showToast('Dados do projeto atualizados com sucesso!', 'success');
       onSuccess();
       onClose();

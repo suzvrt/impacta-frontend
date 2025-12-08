@@ -51,10 +51,3 @@ export const getImpactAreaLabel = (value: string): string | undefined => {
   const area = IMPACT_AREAS.find(area => area.value === value);
   return area?.label;
 };
-
-
-
-
-
-
-
