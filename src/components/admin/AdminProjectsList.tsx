@@ -247,7 +247,7 @@ export const AdminProjectsList: React.FC = () => {
           navigate(`/projects/${projectId}`);
           break;
         case 'manage':
-          navigate(`/projects/${projectId}/management-panel`);
+          navigate(`/projects/${projectId}/management`);
           break;
         // no featured toggle currently
         case 'approve':
