@@ -28,17 +28,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(false);
 
   const checkAuth = async () => {
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    console.log('🔍 AuthContext: Starting auth check...', { isIOS });
+    if (isCheckingAuth) {
+      console.log('🔍 AuthContext: Auth check already in progress, skipping');
+      return;
+    }
+
+    console.log('🔍 AuthContext: Starting auth check...');
+    setIsCheckingAuth(true);
 
     try {
-      // Always verify authentication status via API call
-      // This ensures we have the most up-to-date authentication state
       console.log('🔍 AuthContext: Checking auth status via API...');
       const isAuth = await authService.checkAuthStatus();
-      console.log('🔍 AuthContext: API auth check result:', isAuth, { isIOS });
+      console.log('🔍 AuthContext: API auth check result:', isAuth);
       
       let userData = tokenManager.getUserData();
       console.log('🔍 AuthContext: Cached user data:', userData ? 'exists' : 'none');
@@ -94,6 +98,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setUser(null);
       tokenManager.removeTokens();
     } finally {
+      setIsCheckingAuth(false);
       setIsLoading(false);
       console.log('🔍 AuthContext: Auth check completed');
     }
@@ -132,9 +137,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   useEffect(() => {
-    // Always check authentication status using secure HttpOnly cookies
+    // Always check authentication status
     // This ensures consistent auth state across all pages
     checkAuth();
+  }, []);
+
+  // Listen for auth state changes (when tokens are cleared)
+  useEffect(() => {
+    const handleAuthStateChange = () => {
+      console.log('🔄 AuthContext: Auth state changed, rechecking auth');
+      checkAuth();
+    };
+
+    window.addEventListener('auth-state-changed', handleAuthStateChange);
+    return () => window.removeEventListener('auth-state-changed', handleAuthStateChange);
   }, []);
 
   // Debug function to test logout manually

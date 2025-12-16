@@ -40,16 +40,26 @@ interface ProfileResponse {
   } | null;
 }
 
+// Create base axios instance for auth endpoints (no interceptors to avoid loops)
+const authApiBase = axios.create({
+  baseURL: API_CONFIG.baseURL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Create main axios instance with interceptors for protected endpoints
 const authApi = axios.create({
   baseURL: API_CONFIG.baseURL,
   headers: {
     'Content-Type': 'application/json',
   },
-  withCredentials: true, // Include cookies in all requests
 });
 
-// LocalStorage keys for user data (tokens are now in HttpOnly cookies)
+// LocalStorage keys for user data and tokens
 const USER_KEY = 'user_data';
+const TOKEN_KEY = 'access_token';
+const REFRESH_TOKEN_KEY = 'refresh_token';
 const COMPANY_KEY = 'company_data';
 const CONSENT_STATUS_KEY = 'consent_status';
 const SESSION_TIMEOUT_KEY = 'session_timeout';
@@ -61,34 +71,34 @@ const SESSION_TIMEOUT_MINUTES = sessionConfig.TIMEOUT_MINUTES;
 const WARNING_BEFORE_TIMEOUT_MINUTES = sessionConfig.WARNING_MINUTES;
 
 export const tokenManager = {
-  // Tokens are now managed via HttpOnly cookies, so these methods are no-ops
   getToken: (): string | null => {
-    // Tokens are now in HttpOnly cookies and cannot be accessed by JavaScript
-    return null;
+    return localStorage.getItem(TOKEN_KEY);
   },
-  
-  setToken: (): void => {
-    // Tokens are set by the server via HttpOnly cookies
+
+  setToken: (token: string): void => {
+    localStorage.setItem(TOKEN_KEY, token);
   },
-  
+
   getRefreshToken: (): string | null => {
-    // Refresh tokens are now in HttpOnly cookies and cannot be accessed by JavaScript
-    return null;
+    return localStorage.getItem(REFRESH_TOKEN_KEY);
   },
-  
-  setRefreshToken: (): void => {
-    // Refresh tokens are set by the server via HttpOnly cookies
+
+  setRefreshToken: (token: string): void => {
+    localStorage.setItem(REFRESH_TOKEN_KEY, token);
   },
   
   removeTokens: (): void => {
-    // Tokens are cleared by the server on logout
-    // Only clear localStorage data that we manage
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     localStorage.removeItem(COMPANY_KEY);
     localStorage.removeItem(CONSENT_STATUS_KEY);
     localStorage.removeItem(SESSION_TIMEOUT_KEY);
     localStorage.removeItem(LAST_ACTIVITY_KEY);
     localStorage.removeItem('auth_failed_attempts');
+
+    // Dispatch custom event to notify AuthContext of auth state change
+    window.dispatchEvent(new CustomEvent('auth-state-changed'));
   },
   
   getUserData: (): User | null => {
@@ -189,11 +199,13 @@ export const tokenManager = {
   }
 };
 
-// Request interceptor - tokens are now handled via HttpOnly cookies
+// Request interceptor - attach JWT token to requests
 authApi.interceptors.request.use(
   (config) => {
-    // Ensure credentials (cookies) are included in requests
-    config.withCredentials = true;
+    const token = tokenManager.getToken();
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
 
     // Attach CSRF token for mutating auth requests except login/refresh
     const method = (config.method || '').toLowerCase();
@@ -201,12 +213,9 @@ authApi.interceptors.request.use(
     const url = config.url || '';
     const skip = url.includes('/auth/login') || url.includes('/auth/refresh');
     if (isMutating && !skip) {
-      const token = csrfService.getToken();
-      if (token) {
-        config.headers = {
-          ...config.headers,
-          'X-CSRF-Token': token,
-        } as any;
+      const csrfToken = csrfService.getToken();
+      if (csrfToken && config.headers) {
+        config.headers['X-CSRF-Token'] = csrfToken;
       }
     }
     return config;
@@ -220,87 +229,52 @@ authApi.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config || {};
 
-    // If unauthorized, decide whether we should try a refresh
+    // If unauthorized, try to refresh token
     if (error.response?.status === 401 && !originalRequest._retry) {
       const url: string = originalRequest.url || '';
 
-      const isLoginRequest = url.includes('/auth/login');
-      const isLogoutRequest = url.includes('/auth/logout');
-      const isRefreshRequest = url.includes('/auth/refresh');
-      const isVerifyRequest = url.includes('/auth/verify-token');
-      const isConsentRequest = url.includes('/consent/');
-      // const isAuthRequest = url.includes('/auth/');
-
-      const isOnPublicPage =
-        window.location.pathname === '/' ||
-        window.location.pathname.includes('/login') ||
-        window.location.pathname.includes('/register');
-
-      // Never attempt refresh for these cases to avoid loops and wrong UX,
-      // EXCEPT allow refresh for consent endpoints even on public pages (login flow shows modal there)
+      // Don't refresh for auth endpoints to avoid loops
       if (
-        isLoginRequest ||
-        isLogoutRequest ||
-        isRefreshRequest ||
-        isVerifyRequest ||
-        (isOnPublicPage && !isConsentRequest)
+        url.includes('/auth/login') ||
+        url.includes('/auth/logout') ||
+        url.includes('/auth/refresh') ||
+        url.includes('/auth/verify-token')
       ) {
         return Promise.reject(error);
       }
 
-      // Optional: only attempt refresh for authenticated endpoints (not strictly necessary)
-      // if (!isAuthRequest) { /* allow refresh for any request that 401s */ }
-
-  // Check if we should attempt authentication (rate-limit attempts)
-  if (!tokenManager.shouldAttemptAuth()) {
-    console.warn('Too many failed auth attempts, skipping refresh');
-    return Promise.reject(error);
-  }
-
-  // Additional Safari-specific check: if we're on iOS and have user data,
-  // don't attempt refresh to prevent loops
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-  const hasUserData = tokenManager.getUserData();
-
-  if (isIOS) {
-    console.log('🔄 iOS device detected during refresh attempt', {
-      hasUserData: !!hasUserData,
-      userAgent: navigator.userAgent.substring(0, 50),
-      url: originalRequest.url,
-      willSkip: !!hasUserData
-    });
-  }
-
-  if (isIOS && hasUserData) {
-    console.warn('🚫 iOS detected with user data, skipping refresh to prevent loop');
-    return Promise.reject(error);
-  }
+      const refreshToken = tokenManager.getRefreshToken();
+      if (!refreshToken) {
+        // No refresh token available, clear auth and let app handle redirect
+        tokenManager.removeTokens();
+        // Don't redirect here - let the app's routing handle it naturally
+        return Promise.reject(error);
+      }
 
       originalRequest._retry = true;
 
       try {
-        // Try to refresh token using HttpOnly cookies
-        await authApi.post('/auth/refresh');
+        // Use base API (no interceptors) to avoid circular calls
+        const response = await authApiBase.post('/auth/refresh', { refreshToken });
+        const data = response.data as { tokens: { accessToken: string; refreshToken: string } };
 
-        // Reset session timeout on token refresh
+        // Update tokens with new ones
+        tokenManager.setToken(data.tokens.accessToken);
+        tokenManager.setRefreshToken(data.tokens.refreshToken);
+
+        // Update session activity
         tokenManager.updateLastActivity();
 
-        // Retry the original request (cookies will be sent automatically)
+        // Retry the original request with new token
+        if (originalRequest.headers) {
+          originalRequest.headers.Authorization = `Bearer ${data.tokens.accessToken}`;
+        }
         return authApi(originalRequest);
       } catch (refreshError) {
-        // Refresh failed - likely no/invalid refresh token
         console.warn('Token refresh failed:', refreshError);
 
-        // Record failed attempt
-        tokenManager.recordFailedAuthAttempt();
-
-        // Clear user data since authentication is invalid
+        // Clear tokens - let the app's routing handle redirect naturally
         tokenManager.removeTokens();
-
-        // Only redirect to login if we're not already there
-        if (!window.location.pathname.includes('/login')) {
-          window.location.href = '/login';
-        }
 
         return Promise.reject(refreshError);
       }
@@ -313,20 +287,27 @@ authApi.interceptors.response.use(
 export const authService = {
   login: async (credentials: LoginCredentials): Promise<LoginResponse> => {
     try {
-      const response = await authApi.post<LoginResponse>('/auth/login', credentials);
-      const { user, company, consentStatus } = response.data;
-      
-      // Tokens are now set by the server as HttpOnly cookies
+      // Use base API (no interceptors) for login
+      const response = await authApiBase.post<LoginResponse>('/auth/login', credentials);
+      const data = response.data;
+      const { user, company, tokens, consentStatus } = data;
+
+      // Store tokens
+      if (tokens) {
+        tokenManager.setToken(tokens.accessToken);
+        tokenManager.setRefreshToken(tokens.refreshToken);
+      }
+
       // Initialize session timeout
       tokenManager.updateLastActivity();
-      
+
       // Convert backend user format to frontend User interface
       const frontendUser: User = {
         id: user.id,
         email: user.email,
         name: user.name,
         role: user.role,
-        companyId: user.companyId, // Optional - admin users may not have a company
+        companyId: user.companyId,
         profileImage: user.profileImage,
         isVerified: user.isVerified,
         documentVerificationStatus: user.documentVerificationStatus,
@@ -334,13 +315,16 @@ export const authService = {
         privacyPolicyAccepted: user.privacyPolicyAccepted,
         dataProcessingConsent: user.dataProcessingConsent,
         marketingConsent: user.marketingConsent,
-        createdAt: new Date().toISOString(), // Backend doesn't return this in login
+        createdAt: new Date().toISOString(),
         lastLogin: new Date().toISOString(),
       };
-      
+
       tokenManager.setUserData(frontendUser);
 
-      // Fetch CSRF token after successful login to prepare for mutating requests
+      // Notify auth state change
+      window.dispatchEvent(new CustomEvent('auth-state-changed'));
+
+      // Fetch CSRF token after successful login
       try { await csrfService.fetchToken(); } catch {}
 
       // Store consent status
@@ -350,7 +334,6 @@ export const authService = {
 
       // Store company data if available
       if (company) {
-        // Convert backend company format to frontend format
         if (company.type === 'investor') {
           const investorCompany: InvestorCompany = {
             id: company.id,
@@ -401,26 +384,42 @@ export const authService = {
   logout: async (): Promise<void> => {
     try {
       console.log('🚪 Starting logout process...');
-      const response = await authApi.post('/auth/logout');
-      console.log('✅ Logout API call successful:', response.data);
+      // Optional: call logout endpoint to invalidate server-side session
+      const token = tokenManager.getToken();
+      if (token) {
+        await authApiBase.post('/auth/logout', {}, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+      }
+      console.log('✅ Logout API call successful');
     } catch (error) {
-      console.error('❌ Logout API call failed:', error);
+      console.warn('⚠️ Logout API call failed, but proceeding with local cleanup:', error);
     } finally {
-      console.log('🧹 Clearing local storage and CSRF token...');
+      console.log('🧹 Clearing local storage...');
       tokenManager.removeTokens();
       csrfService.clear();
       console.log('✅ Local cleanup completed');
     }
   },
 
-  refreshToken: async (): Promise<{ message: string }> => {
-    // Refresh tokens are now handled via HttpOnly cookies
-    const response = await authApi.post<{ message: string }>('/auth/refresh');
-    
-    // Reset session timeout on token refresh
+  refreshToken: async (): Promise<{ tokens: { accessToken: string; refreshToken: string } }> => {
+    const refreshToken = tokenManager.getRefreshToken();
+    if (!refreshToken) {
+      throw new Error('No refresh token available');
+    }
+
+    // Use base API (no interceptors) for refresh
+    const response = await authApiBase.post('/auth/refresh', { refreshToken });
+    const data = response.data as { tokens: { accessToken: string; refreshToken: string } };
+
+    // Store new tokens
+    tokenManager.setToken(data.tokens.accessToken);
+    tokenManager.setRefreshToken(data.tokens.refreshToken);
+
+    // Reset session timeout
     tokenManager.updateLastActivity();
 
-    return response.data;
+    return data;
   },
 
   getProfile: async (): Promise<ProfileResponse> => {
@@ -470,22 +469,22 @@ export const authService = {
     await authApi.post('/consent/request-deletion', { reason });
   },
 
-  // Authentication status - now relies on cached user data
+  // Authentication status - check for valid token and user data
   isAuthenticated: (): boolean => {
-    // Since tokens are in HttpOnly cookies, we can't directly check them
-    // But we can check if we have cached user data as an indicator
+    const token = tokenManager.getToken();
     const userData = tokenManager.getUserData();
-    return userData !== null;
+    const result = token !== null && userData !== null;
+    console.log('🔐 isAuthenticated check:', { hasToken: !!token, hasUserData: !!userData, result });
+    return result;
   },
 
-  // New method to check authentication status via API call
+  // Check authentication status via API call
   checkAuthStatus: async (): Promise<boolean> => {
     try {
-      const response = await authApi.get('/auth/verify-token');
-      console.log('✅ Auth status check successful:', response.data);
+      await authApi.get('/auth/verify-token');
       return true;
     } catch (error) {
-      console.log('❌ Auth status check failed:', error);
+      console.warn('Auth status check failed:', error);
       return false;
     }
   },

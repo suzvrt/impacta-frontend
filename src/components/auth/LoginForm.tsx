@@ -95,9 +95,7 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    console.log('🔐 Login attempt', { isIOS, email: formData.email });
+    console.log('🔐 Login attempt', { email: formData.email });
 
     if (!validateForm()) {
       return;
@@ -107,9 +105,9 @@ export const LoginForm = ({ onSuccess, redirectTo }: LoginFormProps) => {
     setError(null);
 
     try {
-      console.log('🔐 Calling authService.login...', { isIOS });
+      console.log('🔐 Calling authService.login...');
       const response = await authService.login(formData);
-      console.log('✅ Login successful', { isIOS, hasTokens: !!response.tokens });
+      console.log('✅ Login successful', { hasTokens: !!response.tokens });
       
       // Clear any failed auth attempts on successful login
       tokenManager.clearFailedAuthAttempts();
