@@ -71,10 +71,21 @@ export const useSessionTimeout = (config: SessionTimeoutConfig = {}) => {
 
     // Update activity on user interactions
     const events = sessionConfig.ACTIVITY_EVENTS;
-    
+
     events.forEach(event => {
       document.addEventListener(event, handleActivity, true);
     });
+
+    // Handle visibility changes (important for mobile/iOS background tabs)
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        // Tab became visible - check session immediately and update activity
+        updateActivity();
+        checkSession();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     // Initial activity update
     updateActivity();
@@ -83,8 +94,9 @@ export const useSessionTimeout = (config: SessionTimeoutConfig = {}) => {
       events.forEach(event => {
         document.removeEventListener(event, handleActivity, true);
       });
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [updateActivity]);
+  }, [updateActivity, checkSession]);
 
   // Set up session monitoring
   useEffect(() => {

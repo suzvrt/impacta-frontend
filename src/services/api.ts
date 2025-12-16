@@ -52,18 +52,20 @@ api.interceptors.response.use(
     
     // Only try to refresh token if this is not already a refresh token request
     // and if we're not on a public page (login, register, etc.)
-    // Skip refresh on iOS to prevent loops
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    if (error.response?.status === 401 && 
-        !originalRequest._retry && 
+    const { tokenManager } = await import('./authApi');
+    const hasUserData = tokenManager.getUserData();
+
+    if (error.response?.status === 401 &&
+        !originalRequest._retry &&
         !originalRequest.url?.includes('/auth/refresh') &&
         !originalRequest.url?.includes('/auth/logout') &&
         !window.location.pathname.includes('/login') &&
         !window.location.pathname.includes('/register') &&
-        !isIOS) {
+        // Only block refresh on iOS if there's user data (indicates potential loop)
+        !(isIOS && hasUserData)) {
       
       // Check if we should attempt authentication
-      const { tokenManager } = await import('./authApi');
       if (!tokenManager.shouldAttemptAuth()) {
         console.warn('Too many failed auth attempts, skipping refresh');
         return Promise.reject(error);

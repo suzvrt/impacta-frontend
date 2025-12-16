@@ -30,13 +30,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   const checkAuth = async () => {
-    console.log('🔍 AuthContext: Starting auth check...');
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    console.log('🔍 AuthContext: Starting auth check...', { isIOS });
+
     try {
       // Always verify authentication status via API call
       // This ensures we have the most up-to-date authentication state
       console.log('🔍 AuthContext: Checking auth status via API...');
       const isAuth = await authService.checkAuthStatus();
-      console.log('🔍 AuthContext: API auth check result:', isAuth);
+      console.log('🔍 AuthContext: API auth check result:', isAuth, { isIOS });
       
       let userData = tokenManager.getUserData();
       console.log('🔍 AuthContext: Cached user data:', userData ? 'exists' : 'none');

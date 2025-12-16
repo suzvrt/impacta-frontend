@@ -257,12 +257,22 @@ authApi.interceptors.response.use(
     return Promise.reject(error);
   }
 
-  // Additional Safari-specific check: if we're on iOS and have user data, 
+  // Additional Safari-specific check: if we're on iOS and have user data,
   // don't attempt refresh to prevent loops
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
   const hasUserData = tokenManager.getUserData();
+
+  if (isIOS) {
+    console.log('🔄 iOS device detected during refresh attempt', {
+      hasUserData: !!hasUserData,
+      userAgent: navigator.userAgent.substring(0, 50),
+      url: originalRequest.url,
+      willSkip: !!hasUserData
+    });
+  }
+
   if (isIOS && hasUserData) {
-    console.warn('iOS detected with user data, skipping refresh to prevent loop');
+    console.warn('🚫 iOS detected with user data, skipping refresh to prevent loop');
     return Promise.reject(error);
   }
 
