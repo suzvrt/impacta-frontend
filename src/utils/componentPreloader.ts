@@ -112,14 +112,14 @@ export const heavyComponents = {
     'ModerationDashboard'
   ),
 
-  // Component-level preloads
-  DocumentStep: createPreloadableComponent(
-    () => import('../components/forms/project-registration/DocumentStep').then(m => ({ default: m.DocumentStep })),
-    'DocumentStep'
+  // Project registration wizard steps (project-form/ — used by ProjectRegistration page)
+  Step7_Documents: createPreloadableComponent(
+    () => import('../components/project-form/Step7_Documents'),
+    'Step7_Documents'
   ),
-  ImageUploadStep: createPreloadableComponent(
-    () => import('../components/forms/project-registration/ImageUploadStep').then(m => ({ default: m.ImageUploadStep })),
-    'ImageUploadStep'
+  Step8_Images: createPreloadableComponent(
+    () => import('../components/project-form/Step8_Images'),
+    'Step8_Images'
   ),
 
   // Additional components
@@ -227,7 +227,7 @@ export const roleBasedPreloads: Record<string, string[]> = {
 export const routeBasedPreloads: Record<string, string[]> = {
   '/': ['ProjectsMarketplace', 'InvestorCompanyRegistrationForm'],
   '/projects': ['ProjectDetails', 'ProjectRegistration'],
-  '/projects/register': ['DocumentStep', 'ImageUploadStep'],
+  '/project-registration': ['Step7_Documents', 'Step8_Images'],
   '/investor/dashboard': ['ProjectsMarketplace', 'ProjectDetails'],
   '/beneficiary/dashboard': ['ProjectRegistration', 'MyDrafts'],
   '/moderation': ['ModerationQueue', 'ProjectReview'],

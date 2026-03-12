@@ -135,8 +135,8 @@ const InvestmentConfirmation: React.FC = () => {
     try {
       setShareError(null);
       const shareData = {
-        title: 'Investimento Confirmado - É Divino',
-        text: `Acabei de investir no projeto "${confirmation?.projectName}" pela É Divino!` ,
+        title: 'Investimento Confirmado - Impacta Brasil',
+        text: `Acabei de investir no projeto "${confirmation?.projectName}" pela Impacta Brasil!` ,
         url: window.location.href
       };
       if (navigator.share) {
@@ -201,7 +201,7 @@ const InvestmentConfirmation: React.FC = () => {
         
         {/* Investment Details Card */}
         <div>
-          <Card className={designSystem.card.variants.divino}>
+          <Card className={designSystem.card.variants.impacta}>
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <h3 className={designSystem.heading.h3}>Detalhes do Investimento</h3>
@@ -211,37 +211,37 @@ const InvestmentConfirmation: React.FC = () => {
               </div>
 
               {/* Project Info */}
-              <div className="border-b border-divino-500/20 pb-4">
-                <h4 className="text-sm font-semibold text-divino-500 mb-2">Projeto</h4>
-                <p className="text-lg font-medium text-divino-500">{confirmation.projectName}</p>
+              <div className="border-b border-impacta-500/20 pb-4">
+                <h4 className="text-sm font-semibold text-impacta-500 mb-2">Projeto</h4>
+                <p className="text-lg font-medium text-impacta-500">{confirmation.projectName}</p>
               </div>
 
               {/* Investment Amount */}
-              <div className="border-b border-divino-500/20 pb-4">
-                <h4 className="text-sm font-semibold text-divino-500 mb-2">Valor</h4>
-                <p className="text-2xl font-bold text-divino-500">{formatCurrency(confirmation.amount)}</p>
+              <div className="border-b border-impacta-500/20 pb-4">
+                <h4 className="text-sm font-semibold text-impacta-500 mb-2">Valor</h4>
+                <p className="text-2xl font-bold text-impacta-500">{formatCurrency(confirmation.amount)}</p>
               </div>
 
               {/* Payment Method */}
-              <div className="border-b border-divino-500/20 pb-4">
-                <h4 className="text-sm font-semibold text-divino-500 mb-2">Método de Pagamento</h4>
-                <p className="text-lg text-divino-500">{getPaymentMethodLabel(confirmation.paymentMethod)}</p>
+              <div className="border-b border-impacta-500/20 pb-4">
+                <h4 className="text-sm font-semibold text-impacta-500 mb-2">Método de Pagamento</h4>
+                <p className="text-lg text-impacta-500">{getPaymentMethodLabel(confirmation.paymentMethod)}</p>
               </div>
 
               {/* Impact */}
-              <div className="border-b border-divino-500/20 pb-4">
-                <h4 className="text-sm font-semibold text-divino-500 mb-2">Impacto Social</h4>
-                <p className="text-lg text-divino-500">{confirmation.socialImpact}</p>
-                <p className="text-sm text-divino-500/70">
+              <div className="border-b border-impacta-500/20 pb-4">
+                <h4 className="text-sm font-semibold text-impacta-500 mb-2">Impacto Social</h4>
+                <p className="text-lg text-impacta-500">{confirmation.socialImpact}</p>
+                <p className="text-sm text-impacta-500/70">
                   Data estimada: {formatDate(confirmation.estimatedImpactDate)}
                 </p>
               </div>
 
               {/* Transaction ID */}
               <div className="space-y-2">
-                <h4 className="text-sm font-semibold text-divino-500">ID da Transação</h4>
+                <h4 className="text-sm font-semibold text-impacta-500">ID da Transação</h4>
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-mono text-divino-500/80 bg-divino-500/5 p-2 rounded select-all">
+                  <p className="text-sm font-mono text-impacta-500/80 bg-impacta-500/5 p-2 rounded select-all">
                     {confirmation.transactionId}
                   </p>
                   <Button
@@ -269,41 +269,41 @@ const InvestmentConfirmation: React.FC = () => {
 
         {/* Next Steps / Share / Support */}
         <div className="space-y-6">
-          <Card className={designSystem.card.variants.divino}>
+          <Card className={designSystem.card.variants.impacta}>
             <div className="space-y-6">
               <h3 className={designSystem.heading.h3}>Próximos Passos</h3>
 
               <div className="flex items-start space-x-4">
-                <div className="w-8 h-8 bg-divino-500 text-white rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0">
+                <div className="w-8 h-8 bg-impacta-500 text-white rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0">
                   1
                 </div>
                 <div>
-                  <h4 className="font-semibold text-divino-500 mb-1">Confirmação por Email</h4>
-                  <p className="text-sm text-divino-500/70">
+                  <h4 className="font-semibold text-impacta-500 mb-1">Confirmação por Email</h4>
+                  <p className="text-sm text-impacta-500/70">
                     Você receberá um email com os detalhes do investimento e o recibo.
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start space-x-4">
-                <div className="w-8 h-8 bg-divino-500 text-white rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0">
+                <div className="w-8 h-8 bg-impacta-500 text-white rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0">
                   2
                 </div>
                 <div>
-                  <h4 className="font-semibold text-divino-500 mb-1">Acompanhe o Projeto</h4>
-                  <p className="text-sm text-divino-500/70">
+                  <h4 className="font-semibold text-impacta-500 mb-1">Acompanhe o Projeto</h4>
+                  <p className="text-sm text-impacta-500/70">
                     Veja o progresso do projeto e suas atualizações no seu dashboard.
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start space-x-4">
-                <div className="w-8 h-8 bg-divino-500 text-white rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0">
+                <div className="w-8 h-8 bg-impacta-500 text-white rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0">
                   3
                 </div>
                 <div>
-                  <h4 className="font-semibold text-divino-500 mb-1">Relatórios Periódicos</h4>
-                  <p className="text-sm text-divino-500/70">
+                  <h4 className="font-semibold text-impacta-500 mb-1">Relatórios Periódicos</h4>
+                  <p className="text-sm text-impacta-500/70">
                     Receba relatórios de impacto e resultados do projeto.
                   </p>
                 </div>
@@ -312,10 +312,10 @@ const InvestmentConfirmation: React.FC = () => {
           </Card>
 
           {/* Share section */}
-          <Card className={designSystem.card.variants.divino}>
+          <Card className={designSystem.card.variants.impacta}>
             <div className="space-y-3">
               <h3 className={designSystem.heading.h4}>Compartilhar</h3>
-              <p className="text-sm text-divino-500/70">Conte para seus amigos sobre este investimento de impacto.</p>
+              <p className="text-sm text-impacta-500/70">Conte para seus amigos sobre este investimento de impacto.</p>
               <div className="flex flex-col sm:flex-row gap-3">
                 <Button variant="primary" onClick={handleShare} aria-label="Compartilhar">
                   Compartilhar Agora
@@ -325,16 +325,16 @@ const InvestmentConfirmation: React.FC = () => {
                 </Button>
               </div>
               {shareError && (
-                <p className="text-xs text-divino-500/70">{shareError}</p>
+                <p className="text-xs text-impacta-500/70">{shareError}</p>
               )}
             </div>
           </Card>
 
           {/* Support Card */}
-          <Card className={designSystem.card.variants.divino}>
+          <Card className={designSystem.card.variants.impacta}>
             <div className="space-y-4">
               <h3 className={designSystem.heading.h4}>Precisa de Ajuda?</h3>
-              <p className="text-sm text-divino-500/70">
+              <p className="text-sm text-impacta-500/70">
                 Nossa equipe está disponível para ajudar com qualquer dúvida sobre seu investimento.
               </p>
               
@@ -342,24 +342,24 @@ const InvestmentConfirmation: React.FC = () => {
                 <div className="flex items-center space-x-3">
                   <span className="text-xl" aria-hidden>📧</span>
                   <div>
-                    <p className="text-sm font-medium text-divino-500">Email</p>
-                    <p className="text-sm text-divino-500/70">suporte@edivino.com.br</p>
+                    <p className="text-sm font-medium text-impacta-500">Email</p>
+                    <p className="text-sm text-impacta-500/70">suporte@impactabrasil.org</p>
                   </div>
                 </div>
                 
                 <div className="flex items-center space-x-3">
                   <span className="text-xl" aria-hidden>📞</span>
                   <div>
-                    <p className="text-sm font-medium text-divino-500">Telefone</p>
-                    <p className="text-sm text-divino-500/70">(11) 99999-9999</p>
+                    <p className="text-sm font-medium text-impacta-500">Telefone</p>
+                    <p className="text-sm text-impacta-500/70">(11) 99999-9999</p>
                   </div>
                 </div>
                 
                 <div className="flex items-center space-x-3">
                   <span className="text-xl" aria-hidden>💬</span>
                   <div>
-                    <p className="text-sm font-medium text-divino-500">Chat</p>
-                    <p className="text-sm text-divino-500/70">Disponível 24/7</p>
+                    <p className="text-sm font-medium text-impacta-500">Chat</p>
+                    <p className="text-sm text-impacta-500/70">Disponível 24/7</p>
                   </div>
                 </div>
               </div>

@@ -1,7 +1,6 @@
 export const messages = {
   app: {
-    name: 'É Divino',
-    nameWithHash: '#édivino',
+    name: 'Impacta Brasil',
     tagline: 'Investimentos que transformam',
   },
   common: {
@@ -28,9 +27,9 @@ export const messages = {
   },
   landing: {
     hero: {
-      title: 'É Divino',
+      title: 'Impacta Brasil',
       subtitle: 'Conectamos sonhos para transformar realidades',
-      description: 'É Divino é uma plataforma que une o poder do investimento social com impacto mensurável. Facilitamos o encontro entre investidores e projetos transformadores, criando um ecossistema onde o retorno financeiro caminha junto com o impacto social positivo.',
+      description: 'Impacta Brasil é uma plataforma que une o poder do investimento social com impacto mensurável. Facilitamos o encontro entre investidores e projetos transformadores, criando um ecossistema onde o retorno financeiro caminha junto com o impacto social positivo.',
       exploreProjects: 'Explorar Projetos',
       registerProject: 'Cadastrar Projeto',
       joinCommunity: 'Faça parte da nossa comunidade',
@@ -830,7 +829,7 @@ export const messages = {
       loginHere: 'Faça login aqui'
     },
     features: {
-      title: 'Por que escolher o É Divino?',
+      title: 'Por que escolher a Impacta Brasil?',
       subtitle: 'Junte-se à nossa comunidade de empresas investidoras e beneficiárias focadas em impacto',
       verifiedImpact: {
         title: 'Impacto Verificado',

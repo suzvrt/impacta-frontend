@@ -1,4 +1,5 @@
 // Common/Utility Components
+export { BrandName } from './BrandName';
 export { LoadingSpinner } from './LoadingSpinner';
 export { PageLoader } from './PageLoader';
 export { ComponentLoader } from './ComponentLoader';

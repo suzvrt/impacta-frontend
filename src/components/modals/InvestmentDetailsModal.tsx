@@ -54,39 +54,39 @@ export const InvestmentDetailsModal: React.FC<Props> = ({ isOpen, onClose, data 
           </button>
         </div>
         <div className={designSystem.modal.body}>
-          <Card className={designSystem.card.variants.divino}>
+          <Card className={designSystem.card.variants.impacta}>
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-divino-500/70">Projeto</p>
-                  <p className="text-divino-500 font-semibold">{data.projectName}</p>
+                  <p className="text-sm text-impacta-500/70">Projeto</p>
+                  <p className="text-impacta-500 font-semibold">{data.projectName}</p>
                 </div>
                 {getStatusBadge(data.status)}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <p className="text-sm text-divino-500/70">Valor</p>
-                  <p className="font-semibold text-divino-500">{formatCurrency(data.amount)}</p>
+                  <p className="text-sm text-impacta-500/70">Valor</p>
+                  <p className="font-semibold text-impacta-500">{formatCurrency(data.amount)}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-divino-500/70">Data</p>
-                  <p className="font-semibold text-divino-500">{formatDate(data.date)}</p>
+                  <p className="text-sm text-impacta-500/70">Data</p>
+                  <p className="font-semibold text-impacta-500">{formatDate(data.date)}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-divino-500/70">Método</p>
-                  <p className="font-semibold text-divino-500">{paymentLabel}</p>
+                  <p className="text-sm text-impacta-500/70">Método</p>
+                  <p className="font-semibold text-impacta-500">{paymentLabel}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-divino-500/70">Pagamento</p>
-                  <p className="font-semibold text-divino-500">{data.maskedPayment}</p>
+                  <p className="text-sm text-impacta-500/70">Pagamento</p>
+                  <p className="font-semibold text-impacta-500">{data.maskedPayment}</p>
                 </div>
               </div>
 
               {data.transactionId && (
                 <div>
-                  <p className="text-sm text-divino-500/70">ID da Transação</p>
-                  <p className="font-mono text-sm bg-divino-500/5 inline-block px-2 py-1 rounded">
+                  <p className="text-sm text-impacta-500/70">ID da Transação</p>
+                  <p className="font-mono text-sm bg-impacta-500/5 inline-block px-2 py-1 rounded">
                     {data.transactionId}
                   </p>
                 </div>

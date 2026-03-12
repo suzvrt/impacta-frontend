@@ -482,7 +482,7 @@ export const ProjectDetails = () => {
                     size="default"
                     className="flex items-center gap-2"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
                     Tentar Novamente
@@ -674,16 +674,16 @@ export const ProjectDetails = () => {
       {/* Key Metrics */}
       {basicInfoLoaded ? (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
-          <div className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
-            <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.investmentTarget}</p>
-            <p className="text-2xl font-bold text-divino-500">
+          <div className="bg-white rounded-xl p-4 border-2 border-impacta-500/10 shadow-sm">
+            <p className="text-sm text-impacta-500/80 font-medium mb-1">{messages.projectDetails.investmentTarget}</p>
+            <p className="text-2xl font-bold text-impacta-500">
               {formatCurrency(project!.totalAmountRequested)}
             </p>
           </div>
 
           {project!.estimatedBeneficiaries && (
-            <div className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
-              <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.estimatedBeneficiaries}</p>
+            <div className="bg-white rounded-xl p-4 border-2 border-impacta-500/10 shadow-sm">
+              <p className="text-sm text-impacta-500/80 font-medium mb-1">{messages.projectDetails.estimatedBeneficiaries}</p>
               <p className="text-2xl font-bold text-blue-600">
                 {formatNumber(project!.estimatedBeneficiaries)}
               </p>
@@ -691,16 +691,16 @@ export const ProjectDetails = () => {
           )}
 
           {project!.durationMonths && (
-            <div className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
-              <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.duration}</p>
+            <div className="bg-white rounded-xl p-4 border-2 border-impacta-500/10 shadow-sm">
+              <p className="text-sm text-impacta-500/80 font-medium mb-1">{messages.projectDetails.duration}</p>
               <p className="text-2xl font-bold text-blue-600">
                 {project!.durationMonths} {messages.projectDetails.months}
               </p>
             </div>
           )}
 
-          <div className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
-            <p className="text-sm text-divino-500/80 font-medium mb-1">{messages.projectDetails.disbursementMethod}</p>
+          <div className="bg-white rounded-xl p-4 border-2 border-impacta-500/10 shadow-sm">
+            <p className="text-sm text-impacta-500/80 font-medium mb-1">{messages.projectDetails.disbursementMethod}</p>
             <p className="text-2xl font-bold text-blue-600">
               {formatDisbursementMethod(project!.preferredDisbursementMethod)}
             </p>
@@ -716,8 +716,8 @@ export const ProjectDetails = () => {
           <div className="flex items-center justify-between gap-4">
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-divino-500/10 rounded-lg flex items-center justify-center">
-                  <svg className="w-5 h-5 text-divino-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="w-10 h-10 bg-impacta-500/10 rounded-lg flex items-center justify-center">
+                  <svg className="w-5 h-5 text-impacta-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
                 </div>
@@ -892,7 +892,7 @@ export const ProjectDetails = () => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <h3 className={`${designSystem.heading.h3} text-divino-500 mb-2`}>
+              <h3 className={`${designSystem.heading.h3} text-impacta-500 mb-2`}>
                 Investir neste Projeto
               </h3>
               <p className={`${designSystem.heading.body} text-gray-600 max-w-2xl mx-auto`}>
@@ -939,24 +939,24 @@ export const ProjectDetails = () => {
               <p className="font-medium mb-3">Por que investir neste projeto?</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
                 <div className="flex flex-col items-center space-y-2">
-                  <div className="w-8 h-8 bg-divino-500/10 rounded-full flex items-center justify-center" aria-hidden>
-                    <svg className="w-4 h-4 text-divino-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="w-8 h-8 bg-impacta-500/10 rounded-full flex items-center justify-center" aria-hidden>
+                    <svg className="w-4 h-4 text-impacta-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
                   <span className="text-center">Projeto Aprovado</span>
                 </div>
                 <div className="flex flex-col items-center space-y-2">
-                  <div className="w-8 h-8 bg-divino-500/10 rounded-full flex items-center justify-center" aria-hidden>
-                    <svg className="w-4 h-4 text-divino-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="w-8 h-8 bg-impacta-500/10 rounded-full flex items-center justify-center" aria-hidden>
+                    <svg className="w-4 h-4 text-impacta-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
                   </div>
                   <span className="text-center">Impacto Social</span>
                 </div>
                 <div className="flex flex-col items-center space-y-2">
-                  <div className="w-8 h-8 bg-divino-500/10 rounded-full flex items-center justify-center" aria-hidden>
-                    <svg className="w-4 h-4 text-divino-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="w-8 h-8 bg-impacta-500/10 rounded-full flex items-center justify-center" aria-hidden>
+                    <svg className="w-4 h-4 text-impacta-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
@@ -982,7 +982,7 @@ export const ProjectDetails = () => {
             onInfoClick={() => setShowImpactInfo(true)}
           />
           <div className="flex items-center justify-between">
-            <span className="text-lg font-semibold text-divino-500">
+            <span className="text-lg font-semibold text-impacta-500">
               Pontuação Total: {Math.round(impactScore)}/100
             </span>
             <Badge
@@ -1233,7 +1233,7 @@ export const ProjectDetails = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to={`/projects/${project?.id}/tracking`}>
                 <Button variant="secondary" size="large" className="flex-1 sm:flex-none">
-                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                   </svg>
                   Acompanhamento
@@ -1241,7 +1241,7 @@ export const ProjectDetails = () => {
               </Link>
               <Link to={`/projects/${project?.id}/investments`}>
                 <Button variant="secondary" size="large" className="flex-1 sm:flex-none">
-                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
                   </svg>
                   Investimentos
@@ -1250,9 +1250,9 @@ export const ProjectDetails = () => {
               {canEditProject() && (
                 <Link to={`/projects/${project?.id}/management`}>
                   <Button variant="secondary" size="large" className="flex-1 sm:flex-none">
-                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
+<svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
                     Gerenciar Projeto
                   </Button>
                 </Link>

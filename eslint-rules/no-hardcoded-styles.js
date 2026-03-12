@@ -56,7 +56,7 @@ export default {
   create(context) {
     const options = context.options[0] || {};
     const allowedColors = options.allowedColors || [
-      '#001b52', '#00bfb2', '#001541', // É Divino brand colors
+      '#12130F', '#5B9279', '#8FCB9B', '#EAE6E5', '#8F8073', // impacta palette
       '#ffffff', '#000000', '#fff', '#000', // Common colors
       'transparent', 'currentColor', 'inherit'
     ];

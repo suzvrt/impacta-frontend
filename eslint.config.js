@@ -68,7 +68,7 @@ export default [{
     // Design System Rules
     'design-system/no-hardcoded-styles': ['warn', {
       allowedColors: [
-        '#001b52', '#00bfb2', '#001541', // É Divino brand colors
+        '#12130F', '#5B9279', '#8FCB9B', '#EAE6E5', '#8F8073', // impacta palette
         '#ffffff', '#000000', '#fff', '#000', 
         'transparent', 'currentColor', 'inherit'
       ],

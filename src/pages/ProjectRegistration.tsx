@@ -12,7 +12,7 @@ import { useProjectFormStore } from '../stores/project-form-store';
 import { validateAllSteps } from '../lib/validators/project-schema';
 import { AlertModal, useAlertModal } from '../components/modals';
 import { useStepValidation } from '../hooks/useStepValidation';
-import { tokenManager } from '../services/authApi';
+import { useProjectWizardSteps } from '../hooks/useProjectWizardSteps';
 
 // Lazy load step components with code-splitting
 const Step0_CompanySelection = lazy(() => import('../components/project-form/Step0_CompanySelection'));
@@ -45,27 +45,11 @@ const ProjectRegistration = () => {
   // Alert modal
   const { modalProps, showError, showWarning } = useAlertModal();
   
-  // State to track if step initialization has been done
-  const [stepInitialized, setStepInitialized] = React.useState(false);
-
-  // Check if user is admin
-  const isAdmin = React.useMemo(() => {
-    const user = tokenManager.getUserData();
-    const adminStatus = user?.role === 'admin' || user?.role === 'super_admin';
-    console.log('ProjectRegistration: isAdmin check:', { user, adminStatus });
-    return adminStatus;
-  }, []);
-  
-  // Step validation
-  const { getStepStatus, getStepErrors, allRequiredStepsValid } = useStepValidation();
-  
-  // Zustand store
+  // Zustand store (needed before wizard steps for isDraftMode, isEditingSubmittedProject, id)
   const { 
     formData, 
     setFormData, 
-    currentStep, 
-    setCurrentStep, 
-    totalSteps: baseTotalSteps,
+    currentStep,
     isDraftMode, 
     setIsDraftMode,
     isEditingSubmittedProject, 
@@ -80,13 +64,18 @@ const ProjectRegistration = () => {
     setIsSaving,
     isAutoSaving, 
     setIsAutoSaving,
-    setTouchedStep,
     resetForm
   } = useProjectFormStore();
 
-  // Adjust total steps based on user role
-  const totalSteps = isAdmin ? baseTotalSteps + 1 : baseTotalSteps; // Admin: 10 steps (0-9), Regular: 9 steps (1-9)
-  console.log('ProjectRegistration: totalSteps calculation:', { isAdmin, baseTotalSteps, totalSteps });
+  // Wizard step navigation and total steps (encapsulates admin vs regular, handleNext/Previous/StepClick)
+  const { totalSteps, isAdmin, handleNext, handlePrevious, handleStepClick } = useProjectWizardSteps({
+    isEditingSubmittedProject,
+    isDraftMode,
+    id,
+  });
+  
+  // Step validation
+  const { getStepStatus, getStepErrors, allRequiredStepsValid } = useStepValidation();
   
   // Draft functionality
   const { createDraft, updateDraft, submitDraft } = useDrafts();
@@ -160,31 +149,6 @@ const ProjectRegistration = () => {
       resetCreatedDraftId();
     }
   }, [createdDraftId, currentDraftId, resetCreatedDraftId, isEditingSubmittedProject, setCurrentDraftId, setIsDraftMode]);
-
-  // Initialize step based on user role - only once on mount
-  useEffect(() => {
-    if (!id && !isEditingSubmittedProject && !isDraftMode && !stepInitialized) {
-      // Only set initial step if we're starting fresh and not in draft mode and haven't initialized yet
-      const targetStep = isAdmin ? 0 : 1;
-      console.log('ProjectRegistration: Step initialization:', { 
-        id, 
-        isEditingSubmittedProject, 
-        isDraftMode, 
-        isAdmin, 
-        currentStep, 
-        targetStep,
-        stepInitialized
-      });
-      // Only set if we're at step 1 (default) and need to go to 0 for admin
-      if (currentStep === 1 && isAdmin) {
-        console.log('ProjectRegistration: Setting step to:', targetStep);
-        setCurrentStep(targetStep);
-      }
-      
-      // Mark as initialized to prevent further runs
-      setStepInitialized(true);
-    }
-  }, [id, isAdmin, isEditingSubmittedProject, isDraftMode, stepInitialized, currentStep, setCurrentStep]);
 
   // Load project data when component mounts
   const loadProjectData = useCallback(async (projectId: number) => {
@@ -319,40 +283,6 @@ const ProjectRegistration = () => {
       }
     }
   }, [id, searchParams, loadProjectData, navigate, resetForm]);
-
-  // Navigation handlers
-  const handleNext = useCallback(() => {
-    console.log('ProjectRegistration: handleNext called, currentStep:', currentStep, 'totalSteps:', totalSteps);
-    console.log('ProjectRegistration: isAdmin:', isAdmin);
-    
-    // For admin: last step is 9 (totalSteps - 1), for regular users: last step is 9 (totalSteps)
-    const lastStep = isAdmin ? totalSteps - 1 : totalSteps;
-    
-    if (currentStep < lastStep) {
-      console.log('ProjectRegistration: moving to step:', currentStep + 1);
-      // Mark current step as touched before moving to next
-      setTouchedStep(currentStep, true);
-      setCurrentStep(currentStep + 1);
-      console.log('ProjectRegistration: setCurrentStep called successfully');
-    } else {
-      console.log('ProjectRegistration: Already at last step, cannot advance');
-    }
-  }, [currentStep, totalSteps, setCurrentStep, setTouchedStep, isAdmin]);
-
-  const handlePrevious = useCallback(() => {
-    const minStep = isAdmin ? 0 : 1;
-    if (currentStep > minStep) {
-      // Mark current step as touched before moving to previous
-      setTouchedStep(currentStep, true);
-      setCurrentStep(currentStep - 1);
-    }
-  }, [currentStep, setCurrentStep, setTouchedStep, isAdmin]);
-
-  const handleStepClick = useCallback((stepNumber: number) => {
-    setCurrentStep(stepNumber);
-    // Mark the step as touched when user navigates to it
-    setTouchedStep(stepNumber, true);
-  }, [setCurrentStep, setTouchedStep]);
 
   const handleGoBack = async () => {
     if (isEditingSubmittedProject) {
@@ -724,10 +654,10 @@ const ProjectRegistration = () => {
     return (
       <div className="mb-8">
         <div className="text-center mb-6">
-          <h3 className="text-lg font-semibold text-divino-500">
+          <h3 className="text-lg font-semibold text-impacta-500">
             {steps[isAdmin ? currentStep : currentStep - 1]}
           </h3>
-          <p className="text-sm text-divino-500/60 mt-1">
+          <p className="text-sm text-impacta-500/60 mt-1">
             Passo {isAdmin ? currentStep + 1 : currentStep} de {totalSteps}
           </p>
         </div>
@@ -954,7 +884,7 @@ const ProjectRegistration = () => {
                 onClick={handleGoBack}
                 className="flex items-center space-x-2 text-primary-600 hover:text-primary-700"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                 </svg>
                 <span>Voltar</span>

@@ -37,9 +37,9 @@ export const ComponentLoader = memo(({
     return (
       <div className={containerClasses}>
         <div className="w-full space-y-3 animate-pulse">
-          <div className="h-4 bg-divino-500/10 rounded-lg w-3/4"></div>
-          <div className="h-4 bg-divino-500/10 rounded-lg w-1/2"></div>
-          <div className="h-4 bg-divino-500/10 rounded-lg w-5/6"></div>
+          <div className="h-4 bg-impacta-500/10 rounded-lg w-3/4"></div>
+          <div className="h-4 bg-impacta-500/10 rounded-lg w-1/2"></div>
+          <div className="h-4 bg-impacta-500/10 rounded-lg w-5/6"></div>
         </div>
       </div>
     );
@@ -60,7 +60,7 @@ export const ComponentLoader = memo(({
       <div className="flex flex-col items-center justify-center space-y-3">
         <LoadingSpinner size={size} variant="minimal" />
         {showMessage && (
-          <p className="text-divino-500/70 text-sm font-medium text-center">
+          <p className="text-impacta-500/70 text-sm font-medium text-center">
             {message}
           </p>
         )}

@@ -37,7 +37,7 @@ export const Login = () => {
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}>
           <h1 className={`${designSystem.heading.heroDark} mb-4`}>
-            É Divino
+            Impacta Brasil
           </h1>
           <p className={`${designSystem.heading.subtitle} max-w-sm mx-auto`}>
             Plataforma de investimento de impacto conectando investidores a projetos sustentáveis
@@ -98,7 +98,7 @@ export const Login = () => {
 
             {/* Feature 3 */}
             <div className="text-center group cursor-pointer">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-divino-500/10 text-divino-500 mb-4 group-hover:scale-110 transition-transform duration-300">
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-impacta-500/10 text-impacta-500 mb-4 group-hover:scale-110 transition-transform duration-300">
                 <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
@@ -120,19 +120,19 @@ export const Login = () => {
           <div className="flex justify-center space-x-6 text-sm">
             <Link 
               to="/projects" 
-              className="text-divino-500/70 hover:text-divino-500 transition-colors"
+              className="text-impacta-500/70 hover:text-impacta-500 transition-colors"
             >
               Explorar Projetos
             </Link>
             <Link 
               to="/companies" 
-              className="text-divino-500/70 hover:text-divino-500 transition-colors"
+              className="text-impacta-500/70 hover:text-impacta-500 transition-colors"
             >
               Empresas
             </Link>
             <Link 
               to="/auth/register/beneficiary" 
-              className="text-divino-500/70 hover:text-divino-500 transition-colors"
+              className="text-impacta-500/70 hover:text-impacta-500 transition-colors"
             >
               Cadastrar Empresa
             </Link>

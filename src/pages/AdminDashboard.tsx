@@ -1347,8 +1347,8 @@ export const AdminDashboard: React.FC = () => {
     return (
       <Portal>
         <div className="fixed inset-0 z-[9999] bg-navy/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-divino-500/20">
-            <div className="flex justify-between items-center p-6 border-b border-divino-500/20">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-impacta-500/20">
+            <div className="flex justify-between items-center p-6 border-b border-impacta-500/20">
               <h3 className="text-xl font-bold text-navy">Novo Usuário</h3>
               <button
                 onClick={() => setNewAdminOpen(false)}
@@ -1377,7 +1377,7 @@ export const AdminDashboard: React.FC = () => {
                 <ValidatedInput
                   label="E-mail"
                   type="email"
-                  placeholder="admin@edivino.com.br"
+                  placeholder="admin@impacta.com"
                   value={newAdmin.email}
                   onChange={(e) => setNewAdmin((s) => ({ ...s, email: e.target.value }))}
                   onBlur={(e) => userValidation.handleFieldBlur('email', e.target.value, 'user')}
@@ -1401,7 +1401,7 @@ export const AdminDashboard: React.FC = () => {
                 />
               </form>
             </div>
-            <div className="flex justify-end gap-3 p-6 border-t border-divino-500/20">
+            <div className="flex justify-end gap-3 p-6 border-t border-impacta-500/20">
               <Button type="button" variant="ghost" onClick={() => setNewAdminOpen(false)}>Cancelar</Button>
               <Button type="submit" loading={creatingAdmin} onClick={handleCreateAdmin}>Salvar</Button>
             </div>
@@ -1416,8 +1416,8 @@ export const AdminDashboard: React.FC = () => {
     return (
       <Portal>
         <div className="fixed inset-0 z-[9999] bg-navy/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-divino-500/20">
-            <div className="flex justify-between items-center p-6 border-b border-divino-500/20">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-impacta-500/20">
+            <div className="flex justify-between items-center p-6 border-b border-impacta-500/20">
               <h3 className="text-xl font-bold text-navy">
                 {editingCompany ? 'Editar Empresa' : 'Nova Empresa'}
               </h3>
@@ -1700,7 +1700,7 @@ export const AdminDashboard: React.FC = () => {
               />
             </form>
             </div>
-            <div className="flex justify-end gap-3 p-6 border-t border-divino-500/20">
+            <div className="flex justify-end gap-3 p-6 border-t border-impacta-500/20">
               <Button type="button" variant="ghost" onClick={() => setCompanyModalOpen(false)}>
                 Cancelar
               </Button>
@@ -1767,8 +1767,8 @@ export const AdminDashboard: React.FC = () => {
     return (
       <Portal>
         <div className="fixed inset-0 z-[9999] bg-navy/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-divino-500/20">
-            <div className="flex justify-between items-center p-6 border-b border-divino-500/20">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-impacta-500/20">
+            <div className="flex justify-between items-center p-6 border-b border-impacta-500/20">
               <h3 className="text-xl font-bold text-navy">Aprovar Empresa</h3>
               <button
                 onClick={() => setApprovalModalOpen(false)}
@@ -1801,7 +1801,7 @@ export const AdminDashboard: React.FC = () => {
               </div>
             </div>
             
-            <div className="flex justify-end gap-3 p-6 border-t border-divino-500/20">
+            <div className="flex justify-end gap-3 p-6 border-t border-impacta-500/20">
               <Button 
                 type="button" 
                 variant="ghost" 
@@ -1832,8 +1832,8 @@ export const AdminDashboard: React.FC = () => {
     return (
       <Portal>
         <div className="fixed inset-0 z-[9999] bg-navy/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-divino-500/20">
-            <div className="flex justify-between items-center p-6 border-b border-divino-500/20">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-impacta-500/20">
+            <div className="flex justify-between items-center p-6 border-b border-impacta-500/20">
               <h3 className="text-xl font-bold text-navy">Rejeitar Empresa</h3>
               <button
                 onClick={() => setRejectionModalOpen(false)}
@@ -1879,7 +1879,7 @@ export const AdminDashboard: React.FC = () => {
               </div>
             </div>
             
-            <div className="flex justify-end gap-3 p-6 border-t border-divino-500/20">
+            <div className="flex justify-end gap-3 p-6 border-t border-impacta-500/20">
               <Button 
                 type="button" 
                 variant="ghost" 

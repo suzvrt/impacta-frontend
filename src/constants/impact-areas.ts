@@ -2,7 +2,7 @@
  * Impact Areas Constants
  * 
  * These values must match exactly with the ImpactArea enum in the backend:
- * ehdivino-backend/src/projects/entities/project.entity.ts
+ * impacta-backend/src/projects/entities/project.entity.ts
  */
 
 export interface ImpactAreaOption {

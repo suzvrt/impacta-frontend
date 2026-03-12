@@ -2,7 +2,7 @@
  * SCROLL-TO-TOP DESIGN SYSTEM IMPLEMENTATION
  * ==========================================
  * 
- * This file is part of a comprehensive scroll-to-top solution for the É Divino platform.
+ * This file is part of a comprehensive scroll-to-top solution for the Impacta Brasil platform.
  * The solution addresses the issue where users navigate from one page to another and 
  * the new page starts at the same scroll position as the previous page.
  * 

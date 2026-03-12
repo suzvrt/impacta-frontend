@@ -1,6 +1,7 @@
-// É Divino Design System - Updated with new divino-blue color scheme
-// Mobile-First Optimized with new brand colors: divino-blue (#001b52), divino-cyan (#00bfb2)
-// Aligned with Astro landing page design patterns
+// Impacta Brasil Design System - Palette: onyx (#12130F), jungle teal (#5B9279), celadon (#8FCB9B), alabaster (#EAE6E5), taupe (#8F8073)
+// Mobile-First Optimized with nature-inspired greens and neutral tones
+
+import { card, layout, loading, button, heading, brand } from './ds';
 
 // Mobile touch utilities for inline styles
 export const mobileStyles = {
@@ -13,36 +14,8 @@ export const mobileStyles = {
 };
 
 export const designSystem = {
-    // Cards - Clean white backgrounds for consistent design language
-    card: {
-      base: 'rounded-lg border transition-all duration-200',
-      interactive: 'bg-white border-gray-200 shadow-sm hover:shadow-md cursor-pointer hover:shadow-lg hover:scale-[1.02] transform transition-all duration-200',
-      elevated: 'bg-white border-gray-200 shadow-lg hover:shadow-xl transition-shadow duration-200',
-      glass: 'bg-white border-gray-200 shadow-lg',
-      darkGlass: 'bg-white border-gray-200 shadow-lg',
-      padding: {
-        sm: 'p-4',
-        md: 'p-6',
-        lg: 'p-8',
-      },
-      variants: {
-        default: 'bg-white border-gray-200 shadow-sm hover:shadow-md',
-        accent: 'bg-white border-divino-cyan/20 shadow-sm hover:shadow-md',
-        subtle: 'bg-white border-gray-100 shadow-sm hover:shadow-md',
-        divino: 'bg-white border-divino-blue/20 shadow-sm hover:shadow-md',
-        navy: 'bg-white border-navy/20 shadow-sm hover:shadow-md',
-        success: 'bg-white border-green-200 shadow-sm hover:shadow-md',
-        warning: 'bg-white border-yellow-200 shadow-sm hover:shadow-md',
-        danger: 'bg-white border-red-200 shadow-sm hover:shadow-md',
-        info: 'bg-white border-blue-200 shadow-sm hover:shadow-md',
-        dark: 'bg-white border-gray-700 text-gray-900 shadow-sm hover:shadow-md',
-        light: 'bg-white border-gray-100 shadow-sm hover:shadow-md',
-        interactive: 'hover:bg-gray-50 hover:border-gray-300 cursor-pointer',
-        stats: 'bg-white border-gray-200 shadow-sm hover:shadow-md',
-        hero: 'bg-white border-divino-blue/30 shadow-lg hover:shadow-xl',
-        feature: 'bg-white border-gray-200 shadow-md hover:shadow-lg hover:border-divino-blue/30 transition-all duration-300',
-      },
-    },
+    card,
+    brand,
 
     // Touch utilities - Enhanced with more interaction patterns
     touch: {
@@ -51,7 +24,7 @@ export const designSystem = {
       panX: 'touch-pan-x',
       panY: 'touch-pan-y',
       pinchZoom: 'touch-pinch-zoom',
-      menuButton: 'p-3 rounded-lg hover:bg-divino-500/10 transition-colors duration-200 touch-manipulation',
+      menuButton: 'p-3 rounded-lg hover:bg-impacta-500/10 transition-colors duration-200 touch-manipulation',
       interactive: 'touch-manipulation cursor-pointer select-none',
       hover: 'touch-manipulation hover:scale-105 transition-transform duration-200'
     },
@@ -66,34 +39,14 @@ export const designSystem = {
       },
       variants: {
         default: 'text-navy-600 focus:ring-navy-500 border-gray-300',
-        divino: 'text-divino-600 focus:ring-divino-500 border-gray-300',
+        impacta: 'text-impacta-600 focus:ring-impacta-500 border-gray-300',
         navy: 'text-navy-600 focus:ring-navy-500 border-gray-300'
       }
     },
 
-    // Layout utilities - Enhanced with responsive patterns
-    container: 'w-full max-w-7xl mx-auto px-0 sm:px-6 lg:px-8',
-    section: 'py-6 sm:py-8 lg:py-10',
-    sectionHero: 'py-20 sm:py-28 lg:py-32', // For hero sections
-    sectionCompact: 'py-4 sm:py-6',
+    ...layout,
 
-    // Loading states - Enhanced with new animation patterns
-    loading: {
-      spinner: 'animate-spin rounded-full h-8 w-8 border-b-2 border-divino-500',
-      skeleton: 'animate-pulse bg-divino-500/10 rounded',
-      overlay: 'fixed inset-0 bg-white/95 backdrop-blur-sm flex items-center justify-center z-[9999] transition-all duration-300',
-      container: 'flex items-center justify-center p-8',
-      text: 'text-divino-500/70 text-sm mt-2',
-      pageContainer: 'min-h-screen flex items-center justify-center bg-gray-50',
-      card: 'bg-white rounded-2xl shadow-xl border border-divino-500/20 p-8 max-w-sm w-full mx-4',
-      cardMinimal: 'bg-white rounded-xl shadow-lg border border-divino-500/20 p-6',
-      dots: 'flex items-center justify-center space-x-1',
-      dot: 'w-2 h-2 bg-divino-500/40 rounded-full animate-bounce',
-      message: 'text-divino-500/80 text-base font-medium text-center',
-      brand: 'flex items-center space-x-3 mb-2',
-      brandIcon: 'w-8 h-8 rounded-full bg-divino-500 flex items-center justify-center',
-      brandText: 'text-xl font-bold text-divino-500'
-    },
+    loading,
 
     // Skeleton Loading - Comprehensive patterns for loading states
     skeleton: {
@@ -131,7 +84,7 @@ export const designSystem = {
       buttonLarge: 'h-12 bg-gray-200 rounded-lg animate-shimmer',
       
       // Card patterns
-      card: 'bg-white rounded-xl p-6 shadow-sm border border-gray-200 animate-pulse',
+      card: 'bg-white rounded-xl p-6 shadow-sm border border-taupe/30 animate-pulse',
       cardHeader: 'flex items-center space-x-4 mb-4',
       cardTitle: 'h-6 bg-gray-200 rounded animate-shimmer flex-1',
       cardSubtitle: 'h-4 bg-gray-200 rounded animate-shimmer flex-1 mt-2',
@@ -145,20 +98,20 @@ export const designSystem = {
       label: 'h-4 bg-gray-200 rounded animate-shimmer w-24 mb-2',
       
       // List patterns
-      listItem: 'flex items-center space-x-4 p-4 bg-white rounded-lg border border-gray-200 animate-pulse',
+      listItem: 'flex items-center space-x-4 p-4 bg-white rounded-lg border border-taupe/30 animate-pulse',
       listItemContent: 'flex-1 space-y-2',
       listItemTitle: 'h-5 bg-gray-200 rounded animate-shimmer',
       listItemSubtitle: 'h-4 bg-gray-200 rounded animate-shimmer w-3/4',
       
       // Table patterns
-      table: 'bg-white rounded-lg border border-gray-200 animate-pulse',
-      tableHeader: 'bg-gray-50 px-6 py-4 border-b border-gray-200',
+      table: 'bg-white rounded-lg border border-taupe/30 animate-pulse',
+      tableHeader: 'bg-alabaster px-6 py-4 border-b border-taupe/30',
       tableHeaderCell: 'h-4 bg-gray-200 rounded animate-shimmer',
-      tableRow: 'px-6 py-4 border-b border-gray-200 last:border-0',
+      tableRow: 'px-6 py-4 border-b border-taupe/30 last:border-0',
       tableCell: 'h-4 bg-gray-200 rounded animate-shimmer',
       
       // Dashboard patterns
-      metric: 'bg-white rounded-lg p-6 shadow-sm border border-gray-200 animate-pulse',
+      metric: 'bg-white rounded-lg p-6 shadow-sm border border-taupe/30 animate-pulse',
       metricTitle: 'h-4 bg-gray-200 rounded animate-shimmer w-24 mb-3',
       metricValue: 'h-8 bg-gray-200 rounded animate-shimmer w-16',
       
@@ -179,7 +132,7 @@ export const designSystem = {
       imageWide: 'bg-gray-200 rounded-lg animate-shimmer aspect-video',
       
       // Project specific patterns
-      projectCard: 'bg-white rounded-xl p-6 shadow-sm border border-gray-200 animate-pulse space-y-4',
+      projectCard: 'bg-white rounded-xl p-6 shadow-sm border border-taupe/30 animate-pulse space-y-4',
       projectHeader: 'flex items-start space-x-4',
       projectTitle: 'h-6 bg-gray-200 rounded animate-shimmer flex-1',
       projectBadge: 'h-6 bg-gray-200 rounded-full animate-shimmer w-20',
@@ -188,11 +141,11 @@ export const designSystem = {
       projectMetric: 'h-4 bg-gray-200 rounded animate-shimmer w-16',
       
       // Modal patterns
-      modal: 'bg-white rounded-xl p-6 shadow-xl border border-gray-200 animate-pulse',
-      modalHeader: 'flex items-center justify-between pb-4 border-b border-gray-200',
+      modal: 'bg-white rounded-xl p-6 shadow-xl border border-taupe/30 animate-pulse',
+      modalHeader: 'flex items-center justify-between pb-4 border-b border-taupe/30',
       modalTitle: 'h-6 bg-gray-200 rounded animate-shimmer flex-1',
       modalContent: 'py-4 space-y-4',
-      modalFooter: 'flex items-center justify-end space-x-3 pt-4 border-t border-gray-200',
+      modalFooter: 'flex items-center justify-end space-x-3 pt-4 border-t border-taupe/30',
       
       // Responsive patterns
       mobileOnly: 'block sm:hidden',
@@ -210,18 +163,18 @@ export const designSystem = {
       // Button interactions
       buttonClick: 'active:scale-95 transition-transform duration-100',
       buttonHover: 'hover:scale-[1.02] transition-all duration-200',
-      buttonFocus: 'focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 transition-all duration-200',
+      buttonFocus: 'focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-2 transition-all duration-200',
       buttonPulse: 'animate-pulse-once hover:animate-none',
-      buttonGlow: 'hover:shadow-lg hover:shadow-divino-500/25 transition-all duration-300',
+      buttonGlow: 'hover:shadow-lg hover:shadow-impacta-500/25 transition-all duration-300',
       buttonBounce: 'hover:animate-bounce-once transition-all duration-200',
       buttonSuccess: 'animate-button-success bg-green-600',
       buttonError: 'animate-button-error bg-red-600',
       
       // Card interactions
-      cardHover: 'hover:scale-[1.02] hover:shadow-lg hover:border-divino-500/30 transition-all duration-200',
+      cardHover: 'hover:scale-[1.02] hover:shadow-lg hover:border-impacta-500/30 transition-all duration-200',
       cardClick: 'active:scale-[0.98] transition-transform duration-100',
       cardFloat: 'hover:-translate-y-1 hover:shadow-xl transition-all duration-300',
-      cardGlow: 'hover:shadow-xl hover:shadow-divino-500/20 transition-all duration-300',
+      cardGlow: 'hover:shadow-xl hover:shadow-impacta-500/20 transition-all duration-300',
       cardTilt: 'hover:rotate-1 transition-transform duration-200',
       cardFlip: 'hover:animate-card-flip-y transition-all duration-500',
       cardPulse: 'hover:animate-pulse-subtle transition-all duration-200',
@@ -231,33 +184,33 @@ export const designSystem = {
       iconSpin: 'hover:animate-spin-once transition-transform duration-500',
       iconBounce: 'hover:animate-bounce-in-place transition-all duration-400',
       iconFloat: 'hover:-translate-y-0.5 transition-transform duration-200',
-      iconGlow: 'hover:text-divino-500 hover:drop-shadow-lg transition-all duration-200',
+      iconGlow: 'hover:text-impacta-500 hover:drop-shadow-lg transition-all duration-200',
       iconScale: 'hover:scale-110 active:scale-95 transition-transform duration-200',
       iconRotate: 'hover:rotate-12 transition-transform duration-200',
       iconPulse: 'hover:animate-pulse-once transition-all duration-200',
       iconShake: 'hover:animate-shake-subtle transition-all duration-200',
       
       // Text interactions
-      textHighlight: 'hover:bg-divino-500/10 hover:text-divino-600 transition-all duration-200 rounded px-1',
-      textGlow: 'hover:text-divino-500 hover:drop-shadow-sm transition-all duration-200',
+      textHighlight: 'hover:bg-impacta-500/10 hover:text-impacta-600 transition-all duration-200 rounded px-1',
+      textGlow: 'hover:text-impacta-500 hover:drop-shadow-sm transition-all duration-200',
       textScale: 'hover:scale-105 transition-transform duration-200',
-      textUnderline: 'hover:underline hover:decoration-divino-500 hover:decoration-2 transition-all duration-200',
+      textUnderline: 'hover:underline hover:decoration-impacta-500 hover:decoration-2 transition-all duration-200',
       textFade: 'hover:opacity-70 transition-opacity duration-200',
-      textBright: 'hover:text-divino-600 hover:font-semibold transition-all duration-200',
+      textBright: 'hover:text-impacta-600 hover:font-semibold transition-all duration-200',
       textSlide: 'hover:translate-x-1 transition-transform duration-200',
       
       // Border interactions
-      borderGlow: 'hover:border-divino-500/50 hover:shadow-lg hover:shadow-divino-500/20 transition-all duration-300',
-      borderPulse: 'hover:border-divino-500 hover:animate-pulse-once transition-all duration-200',
-      borderScale: 'hover:border-2 hover:border-divino-500 transition-all duration-200',
-      borderSlide: 'relative hover:border-divino-500 transition-all duration-200 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-divino-500 hover:after:w-full after:transition-all after:duration-300',
-      borderRipple: 'relative overflow-hidden hover:border-divino-500 after:absolute after:top-1/2 after:left-1/2 after:w-0 after:h-0 after:bg-divino-500/20 after:rounded-full hover:after:w-full hover:after:h-full after:-translate-x-1/2 after:-translate-y-1/2 after:transition-all after:duration-500',
+      borderGlow: 'hover:border-impacta-500/50 hover:shadow-lg hover:shadow-impacta-500/20 transition-all duration-300',
+      borderPulse: 'hover:border-impacta-500 hover:animate-pulse-once transition-all duration-200',
+      borderScale: 'hover:border-2 hover:border-impacta-500 transition-all duration-200',
+      borderSlide: 'relative hover:border-impacta-500 transition-all duration-200 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-impacta-500 hover:after:w-full after:transition-all after:duration-300',
+      borderRipple: 'relative overflow-hidden hover:border-impacta-500 after:absolute after:top-1/2 after:left-1/2 after:w-0 after:h-0 after:bg-impacta-500/20 after:rounded-full hover:after:w-full hover:after:h-full after:-translate-x-1/2 after:-translate-y-1/2 after:transition-all after:duration-500',
       
       // Input interactions
-      inputFocus: 'focus:border-divino-500 focus:ring-2 focus:ring-divino-500/20 transition-all duration-200',
+      inputFocus: 'focus:border-impacta-500 focus:ring-2 focus:ring-impacta-500/20 transition-all duration-200',
       inputError: 'border-red-300 focus:border-red-500 focus:ring-red-500/20 animate-shake-subtle',
       inputSuccess: 'border-green-300 focus:border-green-500 focus:ring-green-500/20',
-      inputGlow: 'focus:shadow-lg focus:shadow-divino-500/10 transition-all duration-200',
+      inputGlow: 'focus:shadow-lg focus:shadow-impacta-500/10 transition-all duration-200',
       inputFloat: 'focus:-translate-y-0.5 transition-transform duration-200',
       
       // Loading interactions
@@ -268,14 +221,14 @@ export const designSystem = {
       loadingGlow: 'animate-pulse-glow',
       
       // Navigation interactions
-      navHover: 'hover:bg-divino-500/10 hover:text-divino-600 transition-all duration-200',
-      navActive: 'bg-divino-500/15 text-divino-600 border-r-2 border-divino-500',
+      navHover: 'hover:bg-impacta-500/10 hover:text-impacta-600 transition-all duration-200',
+      navActive: 'bg-impacta-500/15 text-impacta-600 border-r-2 border-impacta-500',
       navSlide: 'hover:translate-x-1 transition-transform duration-200',
-      navGlow: 'hover:shadow-md hover:shadow-divino-500/20 transition-all duration-200',
+      navGlow: 'hover:shadow-md hover:shadow-impacta-500/20 transition-all duration-200',
       
       // Form interactions
-      formFieldHover: 'hover:border-divino-500/40 transition-all duration-200',
-      formFieldFocus: 'focus-within:border-divino-500 focus-within:ring-2 focus-within:ring-divino-500/20 transition-all duration-200',
+      formFieldHover: 'hover:border-impacta-500/40 transition-all duration-200',
+      formFieldFocus: 'focus-within:border-impacta-500 focus-within:ring-2 focus-within:ring-impacta-500/20 transition-all duration-200',
       formFieldError: 'border-red-300 focus-within:border-red-500 focus-within:ring-red-500/20',
       formFieldSuccess: 'border-green-300 focus-within:border-green-500 focus-within:ring-green-500/20',
       
@@ -293,10 +246,10 @@ export const designSystem = {
       toastFadeOut: 'animate-toast-fade-out',
       
       // List interactions
-      listItemHover: 'hover:bg-divino-500/5 hover:border-divino-500/20 transition-all duration-200',
+      listItemHover: 'hover:bg-impacta-500/5 hover:border-impacta-500/20 transition-all duration-200',
       listItemClick: 'active:scale-[0.99] transition-transform duration-100',
       listItemSlide: 'hover:translate-x-2 transition-transform duration-200',
-      listItemGlow: 'hover:shadow-md hover:shadow-divino-500/10 transition-all duration-200',
+      listItemGlow: 'hover:shadow-md hover:shadow-impacta-500/10 transition-all duration-200',
       
       // Progress interactions
       progressPulse: 'animate-pulse-subtle',
@@ -304,9 +257,9 @@ export const designSystem = {
       progressSlide: 'animate-progress',
       
       // Tab interactions
-      tabHover: 'hover:bg-divino-500/10 hover:text-divino-600 transition-all duration-200',
-      tabActive: 'bg-divino-500 text-white shadow-md',
-      tabSlide: 'relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-divino-500 hover:after:w-full after:transition-all after:duration-300',
+      tabHover: 'hover:bg-impacta-500/10 hover:text-impacta-600 transition-all duration-200',
+      tabActive: 'bg-impacta-500 text-white shadow-md',
+      tabSlide: 'relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-impacta-500 hover:after:w-full after:transition-all after:duration-300',
       
       // Badge interactions
       badgeHover: 'hover:scale-105 transition-transform duration-200',
@@ -349,7 +302,7 @@ export const designSystem = {
       parallaxFloat: 'transform-gpu hover:translate-z-0 hover:-translate-y-2 transition-transform duration-300',
       
       // Accessibility
-      focusVisible: 'focus-visible:ring-2 focus-visible:ring-divino-500/50 focus-visible:ring-offset-2',
+      focusVisible: 'focus-visible:ring-2 focus-visible:ring-impacta-500/50 focus-visible:ring-offset-2',
       reducedMotion: 'motion-reduce:transition-none motion-reduce:animate-none',
       highContrast: 'contrast-more:border-2 contrast-more:border-black',
       
@@ -363,10 +316,10 @@ export const designSystem = {
     progressIndicators: {
       // Progress Bar Base
       barContainer: 'w-full bg-gray-200 rounded-full h-2.5 overflow-hidden',
-      barFill: 'h-full bg-divino-500 transition-all duration-300 ease-out',
+      barFill: 'h-full bg-impacta-500 transition-all duration-300 ease-out',
       barAnimated: 'animate-progress-fill',
-      barGlow: 'shadow-lg shadow-divino-500/30',
-      barStriped: 'bg-gradient-to-r from-divino-500 to-divino-600 bg-striped animate-progress-stripes',
+      barGlow: 'shadow-lg shadow-impacta-500/30',
+      barStriped: 'bg-gradient-to-r from-impacta-500 to-impacta-600 bg-striped animate-progress-stripes',
       barPulse: 'animate-pulse-glow',
       
       // Progress Bar Sizes
@@ -382,14 +335,14 @@ export const designSystem = {
       barError: 'bg-red-500',
       barInfo: 'bg-blue-500',
       barSecondary: 'bg-gray-500',
-      barGradient: 'bg-gradient-to-r from-divino-500 to-cyan-accent-500',
+      barGradient: 'bg-gradient-to-r from-impacta-500 to-cyan-accent-500',
       
       // Circular Progress
       circularContainer: 'relative inline-flex items-center justify-center',
       circularSvg: 'transform -rotate-90',
       circularBackground: 'text-gray-200',
-      circularFill: 'text-divino-500 transition-all duration-300 ease-out',
-      circularGlow: 'filter drop-shadow-lg drop-shadow-divino-500/30',
+      circularFill: 'text-impacta-500 transition-all duration-300 ease-out',
+      circularGlow: 'filter drop-shadow-lg drop-shadow-impacta-500/30',
       circularAnimated: 'animate-progress-circle',
       
       // Circular Progress Sizes
@@ -408,14 +361,14 @@ export const designSystem = {
       
       // Step States
       stepPending: 'border-gray-300 bg-white text-gray-500',
-      stepCurrent: 'border-divino-500 bg-divino-500 text-white',
+      stepCurrent: 'border-impacta-500 bg-impacta-500 text-white',
       stepCompleted: 'border-green-500 bg-green-500 text-white',
       stepError: 'border-red-500 bg-red-500 text-white',
       stepSkipped: 'border-gray-300 bg-gray-100 text-gray-400',
       
       // Step Labels
       stepLabelPending: 'text-gray-500',
-      stepLabelCurrent: 'text-divino-500 font-semibold',
+      stepLabelCurrent: 'text-impacta-500 font-semibold',
       stepLabelCompleted: 'text-green-600',
       stepLabelError: 'text-red-600',
       stepLabelSkipped: 'text-gray-400',
@@ -424,7 +377,7 @@ export const designSystem = {
       stepConnectorPending: 'bg-gray-200',
       stepConnectorCompleted: 'bg-green-500',
       stepConnectorError: 'bg-red-500',
-      stepConnectorCurrent: 'bg-divino-500',
+      stepConnectorCurrent: 'bg-impacta-500',
       
       // Vertical Steps
       verticalStepContainer: 'flex flex-col',
@@ -443,7 +396,7 @@ export const designSystem = {
       
       // Loading Dots
       dotsContainer: 'flex space-x-2',
-      dot: 'w-2 h-2 bg-divino-500 rounded-full',
+      dot: 'w-2 h-2 bg-impacta-500 rounded-full',
       dotAnimated: 'animate-bounce',
       dotDelay1: 'animation-delay-100',
       dotDelay2: 'animation-delay-200',
@@ -451,7 +404,7 @@ export const designSystem = {
       
       // Loading Bars
       loadingBarContainer: 'w-full h-1 bg-gray-200 rounded-full overflow-hidden',
-      loadingBar: 'h-full bg-divino-500 animate-loading-bar',
+      loadingBar: 'h-full bg-impacta-500 animate-loading-bar',
       loadingBarIndeterminate: 'animate-loading-bar-indeterminate',
       
       // Progress Text
@@ -465,7 +418,7 @@ export const designSystem = {
       // Progress Labels
       progressLabel: 'block text-sm font-medium text-gray-700 mb-2',
       progressLabelInline: 'inline-block text-sm font-medium text-gray-700 mr-2',
-      progressValue: 'text-sm font-semibold text-divino-500',
+      progressValue: 'text-sm font-semibold text-impacta-500',
       progressPercentage: 'text-xs text-gray-500',
       
       // Multi-step Progress
@@ -474,7 +427,7 @@ export const designSystem = {
       multiStepTitle: 'text-lg font-semibold text-gray-800',
       multiStepProgress: 'text-sm text-gray-600',
       multiStepBar: 'w-full bg-gray-200 rounded-full h-2 mb-6',
-      multiStepFill: 'h-full bg-divino-500 rounded-full transition-all duration-500',
+      multiStepFill: 'h-full bg-impacta-500 rounded-full transition-all duration-500',
       multiStepSteps: 'flex justify-between',
       multiStepStep: 'flex flex-col items-center',
       multiStepStepNumber: 'flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold mb-2',
@@ -486,7 +439,7 @@ export const designSystem = {
       uploadFilename: 'text-sm font-medium text-gray-700 truncate',
       uploadSize: 'text-xs text-gray-500',
       uploadProgress: 'w-full bg-gray-200 rounded-full h-2 mb-2',
-      uploadFill: 'h-full bg-divino-500 rounded-full transition-all duration-300',
+      uploadFill: 'h-full bg-impacta-500 rounded-full transition-all duration-300',
       uploadStatus: 'text-xs text-gray-600',
       uploadComplete: 'text-green-600',
       uploadError: 'text-red-600',
@@ -499,7 +452,7 @@ export const designSystem = {
       // Interactive Progress
       interactiveContainer: 'cursor-pointer hover:bg-gray-50 transition-colors duration-200',
       interactiveProgress: 'hover:shadow-lg transition-shadow duration-200',
-      interactiveLabel: 'hover:text-divino-600 transition-colors duration-200',
+      interactiveLabel: 'hover:text-impacta-600 transition-colors duration-200',
       
       // Responsive Progress
       responsiveContainer: 'w-full',
@@ -518,13 +471,13 @@ export const designSystem = {
       iconContainer: 'flex items-center',
       iconProgress: 'flex-1 mx-3',
       iconStart: 'w-5 h-5 text-gray-400',
-      iconEnd: 'w-5 h-5 text-divino-500',
+      iconEnd: 'w-5 h-5 text-impacta-500',
       iconCompleted: 'w-5 h-5 text-green-500',
       
       // Milestone Progress
       milestoneContainer: 'relative',
       milestoneTrack: 'absolute top-1/2 left-0 right-0 h-0.5 bg-gray-200 transform -translate-y-1/2',
-      milestoneProgress: 'absolute top-1/2 left-0 h-0.5 bg-divino-500 transform -translate-y-1/2 transition-all duration-500',
+      milestoneProgress: 'absolute top-1/2 left-0 h-0.5 bg-impacta-500 transform -translate-y-1/2 transition-all duration-500',
       milestonePoints: 'relative flex justify-between',
       milestonePoint: 'flex flex-col items-center',
       milestoneMarker: 'w-4 h-4 rounded-full border-2 bg-white transition-all duration-200',
@@ -533,7 +486,7 @@ export const designSystem = {
       
       // Milestone States
       milestoneCompleted: 'border-green-500 bg-green-500',
-      milestoneCurrent: 'border-divino-500 bg-divino-500',
+      milestoneCurrent: 'border-impacta-500 bg-impacta-500',
       milestonePending: 'border-gray-300 bg-white',
       milestoneOverdue: 'border-red-500 bg-red-500',
       
@@ -563,13 +516,13 @@ export const designSystem = {
       easeInOut: 'transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1)',
       
       // Focus States
-      focusVisible: 'focus-visible:ring-2 focus-visible:ring-divino-500/50 focus-visible:ring-offset-2',
-      focusWithin: 'focus-within:ring-2 focus-within:ring-divino-500/50',
+      focusVisible: 'focus-visible:ring-2 focus-visible:ring-impacta-500/50 focus-visible:ring-offset-2',
+      focusWithin: 'focus-within:ring-2 focus-within:ring-impacta-500/50',
       
       // Hover States
-      hoverProgress: 'hover:shadow-md hover:shadow-divino-500/20 transition-shadow duration-200',
+      hoverProgress: 'hover:shadow-md hover:shadow-impacta-500/20 transition-shadow duration-200',
       hoverScale: 'hover:scale-105 transition-transform duration-200',
-      hoverGlow: 'hover:shadow-lg hover:shadow-divino-500/30 transition-shadow duration-200',
+      hoverGlow: 'hover:shadow-lg hover:shadow-impacta-500/30 transition-shadow duration-200',
     },
 
     // Touch Optimization - Mobile-first touch target patterns for better usability
@@ -663,14 +616,14 @@ export const designSystem = {
       touchFeedbackSubtle: 'active:scale-98 transition-transform duration-100', // Subtle feedback
       touchFeedbackStrong: 'active:scale-90 transition-transform duration-100', // Strong feedback
       touchRipple: 'relative overflow-hidden active:after:animate-ripple', // Ripple effect
-      touchGlow: 'active:shadow-lg active:shadow-divino-500/25 transition-shadow duration-150', // Glow feedback
+      touchGlow: 'active:shadow-lg active:shadow-impacta-500/25 transition-shadow duration-150', // Glow feedback
       
       // Touch States
       touchEnabled: 'cursor-pointer touch-manipulation', // Touch-enabled element
       touchDisabled: 'pointer-events-none opacity-50 cursor-not-allowed', // Disabled touch
       touchLoading: 'pointer-events-none opacity-75 cursor-wait', // Loading state
-      touchActive: 'bg-divino-500/10 text-divino-600', // Active touch state
-      touchPressed: 'bg-divino-500/20 text-divino-700', // Pressed state
+      touchActive: 'bg-impacta-500/10 text-impacta-600', // Active touch state
+      touchPressed: 'bg-impacta-500/20 text-impacta-700', // Pressed state
       
       // Thumb-Friendly Zones (bottom and right edges for single-hand use)
       thumbZoneBottom: 'mb-safe-bottom pb-4', // Bottom thumb zone
@@ -686,7 +639,7 @@ export const designSystem = {
       safeInset: 'p-safe', // All safe areas
       
       // Touch Accessibility
-      touchA11y: 'focus-visible:ring-2 focus-visible:ring-divino-500/50 focus-visible:ring-offset-2', // Keyboard focus
+      touchA11y: 'focus-visible:ring-2 focus-visible:ring-impacta-500/50 focus-visible:ring-offset-2', // Keyboard focus
       touchContrast: 'contrast-more:border-2 contrast-more:border-black', // High contrast
       touchMotion: 'motion-reduce:transition-none motion-reduce:transform-none', // Reduced motion
       touchScreen: 'sr-only', // Screen reader only
@@ -972,7 +925,7 @@ export const designSystem = {
       
       // Accessibility Patterns - Responsive accessibility
       screenReader: 'sr-only sm:not-sr-only', // Screen reader responsive
-      focusVisible: 'focus-visible:ring-2 focus-visible:ring-divino-500/50', // Focus visible
+      focusVisible: 'focus-visible:ring-2 focus-visible:ring-impacta-500/50', // Focus visible
       reducedMotion: 'motion-reduce:transition-none motion-reduce:transform-none', // Reduced motion
       highContrast: 'contrast-more:border-2 contrast-more:border-black', // High contrast
 
@@ -990,9 +943,9 @@ export const designSystem = {
     // Empty states - Enhanced styling
     empty: {
       container: 'flex flex-col items-center justify-center p-8 text-center',
-      icon: 'w-12 h-12 text-divino-500/40 mb-4',
-      title: 'text-lg font-semibold text-divino-500 mb-2',
-      description: 'text-divino-500/70 max-w-md leading-relaxed',
+      icon: 'w-12 h-12 text-impacta-500/40 mb-4',
+      title: 'text-lg font-semibold text-impacta-500 mb-2',
+      description: 'text-impacta-500/70 max-w-md leading-relaxed',
       action: 'mt-6'
     },
 
@@ -1000,16 +953,16 @@ export const designSystem = {
     dashboard: {
       container: 'space-y-6',
       header: 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6',
-      title: 'text-2xl font-bold text-divino-500',
-      subtitle: 'text-divino-500/70 leading-relaxed',
-      section: 'bg-white rounded-xl p-6 shadow-sm border border-divino-500/20 hover:shadow-md transition-shadow',
+      title: 'text-2xl font-bold text-impacta-500',
+      subtitle: 'text-impacta-500/70 leading-relaxed',
+      section: 'bg-white rounded-xl p-6 shadow-sm border border-impacta-500/20 hover:shadow-md transition-shadow',
       grid: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6',
-      card: 'bg-white rounded-xl p-6 shadow-sm border border-divino-500/20 hover:shadow-md hover:border-divino-500/30 transition-all',
+      card: 'bg-white rounded-xl p-6 shadow-sm border border-impacta-500/20 hover:shadow-md hover:border-impacta-500/30 transition-all',
       stat: 'flex items-center justify-between',
-      statValue: 'text-2xl font-bold text-divino-500',
-      statLabel: 'text-sm text-divino-500/70',
-      statIcon: 'w-8 h-8 text-divino-500',
-      statCard: 'bg-white rounded-xl p-6 shadow-sm border border-divino-500/20 hover:shadow-md transition-shadow'
+      statValue: 'text-2xl font-bold text-impacta-500',
+      statLabel: 'text-sm text-impacta-500/70',
+      statIcon: 'w-8 h-8 text-impacta-500',
+      statCard: 'bg-white rounded-xl p-6 shadow-sm border border-impacta-500/20 hover:shadow-md transition-shadow'
     },
 
     // Dropdown Menu - Standardized dropdown component
@@ -1027,75 +980,34 @@ export const designSystem = {
     // Moderation specific styles - Enhanced consistency
     moderation: {
       queue: 'space-y-4',
-      item: 'bg-white rounded-xl p-6 shadow-sm border border-divino-500/20 hover:shadow-md transition-shadow',
+      item: 'bg-white rounded-xl p-6 shadow-sm border border-impacta-500/20 hover:shadow-md transition-shadow',
       header: 'flex items-center justify-between mb-4',
-      title: 'text-lg font-semibold text-divino-500',
-      meta: 'text-sm text-divino-500/60',
-      content: 'mb-4 text-divino-500/80',
+      title: 'text-lg font-semibold text-impacta-500',
+      meta: 'text-sm text-impacta-500/60',
+      content: 'mb-4 text-impacta-500/80',
       actions: 'flex items-center space-x-2',
       priority: 'px-2 py-1 rounded-full text-xs font-medium',
       status: 'px-3 py-1 rounded-full text-sm font-medium',
-      workloadCard: 'bg-white rounded-xl p-6 shadow-sm border border-divino-500/20',
-      filterPanel: 'bg-divino-500/5 p-4 rounded-lg border border-divino-500/20',
-      actionButton: 'px-4 py-2 text-sm font-medium rounded-lg border border-divino-500/20 hover:bg-divino-500/5 hover:border-divino-500/30 transition-all'
+      workloadCard: 'bg-white rounded-xl p-6 shadow-sm border border-impacta-500/20',
+      filterPanel: 'bg-impacta-500/5 p-4 rounded-lg border border-impacta-500/20',
+      actionButton: 'px-4 py-2 text-sm font-medium rounded-lg border border-impacta-500/20 hover:bg-impacta-500/5 hover:border-impacta-500/30 transition-all'
     },
     
-    // Buttons - Enhanced with better landing page alignment and proper text centering
-    button: {
-      primary: 'min-h-[44px] px-6 py-3 bg-divino-500 text-white border-2 border-divino-500 rounded-xl font-medium hover:bg-divino-600 hover:border-divino-600 hover:shadow-lg hover:scale-[1.02] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
-      secondary: 'min-h-[44px] px-6 py-3 border-2 border-divino-500 text-divino-500 bg-transparent rounded-xl font-medium hover:bg-divino-500/5 hover:scale-[1.02] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
-      tertiary: 'min-h-[44px] px-6 py-3 bg-divino-500/10 text-divino-500 rounded-xl font-medium hover:bg-divino-500/15 hover:scale-[1.02] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
-      ghost: 'min-h-[44px] px-4 py-2 text-divino-500 hover:bg-divino-500/5 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
-      outline: 'min-h-[44px] px-6 py-3 border-2 border-divino-500/30 text-divino-500 bg-transparent rounded-xl font-medium hover:bg-divino-500/5 hover:border-divino-500/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap', // For light backgrounds (default)
-      outlineDark: 'min-h-[44px] px-6 py-3 border-2 border-white/50 text-white bg-transparent rounded-xl font-medium hover:bg-white/10 hover:border-white transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap', // For dark backgrounds
-      accent: 'min-h-[44px] px-6 py-3 bg-cyan-accent-500 text-divino-500 rounded-xl font-bold hover:opacity-90 hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-cyan-accent-500/50 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap', // Landing page style
-      impact: 'min-h-[44px] px-6 py-3 bg-impact-500 text-white rounded-xl font-medium hover:bg-impact-600 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-impact-400 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
-      success: 'min-h-[44px] px-6 py-3 bg-green-600 text-white rounded-xl font-medium hover:bg-green-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
-      warning: 'min-h-[44px] px-6 py-3 bg-amber-500 text-white rounded-xl font-medium hover:bg-amber-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
-      danger: 'min-h-[44px] px-6 py-3 bg-red-600 text-white rounded-xl font-medium hover:bg-red-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 touch-manipulation text-sm sm:text-base text-center whitespace-nowrap',
-      large: 'min-h-[52px] px-8 py-4 text-base sm:text-lg font-semibold text-center whitespace-nowrap',
-      small: 'px-4 py-2 text-sm font-medium text-center whitespace-nowrap', // Matches input height (38px)
-      cta: 'w-full sm:w-auto bg-cyan-accent-500 hover:opacity-90 text-divino-500 font-bold py-4 px-8 rounded-lg text-lg transition-opacity transform hover:scale-105 touch-manipulation text-center whitespace-nowrap', // Landing page CTA style
-      ctaSecondary: 'w-full sm:w-auto bg-transparent border-2 border-white/50 hover:bg-white/10 hover:border-white text-white font-medium py-4 px-8 rounded-lg text-lg transition-colors touch-manipulation text-center whitespace-nowrap' // Landing page secondary CTA
-    },
-    
-    // Typography - Enhanced hierarchy aligned with landing page
-    heading: {
-      hero: 'text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight md:leading-tight text-white',
-      heroDark: 'text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight md:leading-tight text-divino-500', // For light backgrounds
-      heroAccent: 'text-cyan-accent-500', // For highlighted text in hero
-      h1: 'text-2xl sm:text-3xl md:text-4xl font-extrabold text-divino-500',
-      h2: 'text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-divino-500',
-      h3: 'text-lg sm:text-xl md:text-2xl font-semibold text-divino-500/90',
-      h4: 'text-base sm:text-lg font-semibold text-divino-500/80',
-      h5: 'text-sm sm:text-base font-semibold text-divino-500/70',
-      subtitle: 'text-divino-500/70 leading-relaxed text-base sm:text-lg md:text-xl',
-      subtitleLight: 'text-white/90 leading-relaxed text-base sm:text-lg md:text-xl', // For dark backgrounds
-      lead: 'max-w-2xl mx-auto text-lg md:text-xl text-gray-300 leading-relaxed', // Landing page hero subtitle
-      body: 'text-gray-600 leading-relaxed text-sm sm:text-base',
-      bodyLarge: 'text-gray-600 leading-relaxed text-base sm:text-lg',
-      bodyLight: 'text-gray-300 leading-relaxed', // For dark backgrounds
-      bodyDark: 'text-divino-500/80 leading-relaxed text-sm sm:text-base', // For light backgrounds with divino text
-      caption: 'text-xs sm:text-sm text-gray-500',
-      captionDark: 'text-xs sm:text-sm text-divino-500/60', // For light backgrounds
-      small: 'text-xs text-gray-400',
-      smallDark: 'text-xs text-divino-500/50', // For light backgrounds
-      landingSection: 'text-3xl lg:text-4xl font-extrabold', // For landing page sections
-      landingSubtitle: 'mt-4 max-w-3xl mx-auto text-lg text-gray-300 leading-relaxed' // For landing page section subtitles
-    },
+    button,
+    heading,
 
     // Form elements - Enhanced with better touch support
     input: {
       base: 'w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition-all duration-200 placeholder-gray-400 touch-manipulation hover:border-gray-400',
       error: 'border-red-300 focus:ring-red-500 focus:border-red-300',
       success: 'border-green-300 focus:ring-green-500 focus:border-green-300',
-      dark: 'bg-divino-500/10 border-divino-500/30 text-white placeholder:text-gray-300 focus:bg-divino-500/20',
+      dark: 'bg-impacta-500/10 border-impacta-500/30 text-white placeholder:text-gray-300 focus:bg-impacta-500/20',
       large: 'px-6 py-5 text-lg' // Larger form inputs
     },
     
     select: {
       base: 'w-full pl-3 pr-10 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition-all duration-200 touch-manipulation appearance-none cursor-pointer hover:border-gray-400',
-      dark: 'bg-divino-500/10 border-divino-500/30 text-white focus:bg-divino-500/20',
+      dark: 'bg-impacta-500/10 border-impacta-500/30 text-white focus:bg-impacta-500/20',
       // Wrapper for custom dropdown arrow
       wrapper: 'relative',
       arrow: 'pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400'
@@ -1103,16 +1015,16 @@ export const designSystem = {
     
     // Navigation - Enhanced with landing page styles
     nav: {
-      link: 'text-divino-500 hover:text-divino-600 transition-colors duration-200 font-medium py-2 px-3 rounded-lg min-h-[44px] flex items-center touch-manipulation ' +
-            'hover:scale-[1.02] hover:bg-divino-500/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-divino-500/50 ' +
-            'hover:shadow-divino-500/10 shadow-sm',
+      link: 'text-impacta-500 hover:text-impacta-600 transition-colors duration-200 font-medium py-2 px-3 rounded-lg min-h-[44px] flex items-center touch-manipulation ' +
+            'hover:scale-[1.02] hover:bg-impacta-500/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-impacta-500/50 ' +
+            'hover:shadow-impacta-500/10 shadow-sm',
       linkLight: 'text-white/80 hover:text-cyan-accent-500 transition-colors duration-200 font-medium touch-manipulation', // For dark backgrounds (landing page)
-      activeLink: 'text-divino-500 font-semibold',
+      activeLink: 'text-impacta-500 font-semibold',
       activeLinkLight: 'text-cyan-accent-500 font-semibold', // For dark backgrounds
-      breadcrumb: 'text-gray-600 hover:text-divino-500/70 transition-colors duration-200',
+      breadcrumb: 'text-gray-600 hover:text-impacta-500/70 transition-colors duration-200',
       mobileMenu: 'text-xl font-medium text-white hover:text-cyan-accent-500 transition-colors touch-manipulation', // Mobile menu links
-      header: 'bg-divino-500/70 backdrop-blur-md fixed top-0 left-0 right-0 z-30 shadow-lg', // Landing page header style
-      footer: 'bg-divino-500 py-12 text-gray-400' // Landing page footer style
+      header: 'bg-impacta-500/70 backdrop-blur-md fixed top-0 left-0 right-0 z-30 shadow-lg', // Landing page header style
+      footer: 'bg-impacta-500 py-12 text-gray-400' // Landing page footer style
     },
     
     // Status badges - Consistent styling for all badges
@@ -1122,7 +1034,7 @@ export const designSystem = {
       warning: 'bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1 rounded-full text-xs font-medium min-h-[24px] inline-flex items-center',
       error: 'bg-red-100 text-red-800 border border-red-200 px-3 py-1 rounded-full text-xs font-medium min-h-[24px] inline-flex items-center',
       info: 'bg-blue-100 text-blue-800 border border-blue-200 px-3 py-1 rounded-full text-xs font-medium min-h-[24px] inline-flex items-center',
-      primary: 'bg-divino-100 text-divino-800 border border-divino-200 px-3 py-1 rounded-full text-xs font-medium min-h-[24px] inline-flex items-center', // Better contrast
+      primary: 'bg-impacta-100 text-impacta-800 border border-impacta-200 px-3 py-1 rounded-full text-xs font-medium min-h-[24px] inline-flex items-center', // Better contrast
       secondary: 'bg-gray-100 text-gray-800 border border-gray-200 px-3 py-1 rounded-full text-xs font-medium min-h-[24px] inline-flex items-center',
       impact: 'bg-impact-100 text-impact-800 border border-impact-200 px-3 py-1 rounded-full text-xs font-medium min-h-[24px] inline-flex items-center',
       accent: 'bg-cyan-accent-100 text-cyan-accent-800 border border-cyan-accent-200 px-3 py-1 rounded-full text-xs font-medium min-h-[24px] inline-flex items-center',
@@ -1174,15 +1086,15 @@ export const designSystem = {
       urgent: 'bg-red-100 text-red-700 border border-red-200 px-3 py-2 rounded-full text-sm min-h-[32px] flex items-center'
     },
     
-    // Progress indicators - New divino-blue system
+    // Progress indicators - New impacta-blue system
     progress: {
-      bar: 'w-full h-3 bg-divino-500/10 rounded-full overflow-hidden',
-      fill: 'h-full bg-divino-500 rounded-full transition-all duration-300',
-      fillPrimary: 'h-full bg-divino-600 rounded-full transition-all duration-300',
+      bar: 'w-full h-3 bg-impacta-500/10 rounded-full overflow-hidden',
+      fill: 'h-full bg-impacta-500 rounded-full transition-all duration-300',
+      fillPrimary: 'h-full bg-impacta-600 rounded-full transition-all duration-300',
       fillAccent: 'h-full bg-cyan-accent-500 rounded-full transition-all duration-300', // New accent fill
       fillSuccess: 'h-full bg-green-500 rounded-full transition-all duration-300',
       fillImpact: 'h-full bg-impact-500 rounded-full transition-all duration-300',
-      text: 'text-sm font-medium text-divino-500'
+      text: 'text-sm font-medium text-impacta-500'
     },
     
     // Impact Score Bar - Complete progress bar system
@@ -1228,7 +1140,7 @@ export const designSystem = {
       },
       
       // Label styling
-      label: 'font-medium text-divino-700',
+      label: 'font-medium text-impacta-700',
       
       // Layout spacing
       spacing: {
@@ -1240,8 +1152,8 @@ export const designSystem = {
     
     // Dividers
     divider: {
-      horizontal: 'w-full h-px bg-divino-500/20',
-      vertical: 'w-px h-full bg-divino-500/20'
+      horizontal: 'w-full h-px bg-impacta-500/20',
+      vertical: 'w-px h-full bg-impacta-500/20'
     },
     
     // Icons
@@ -1256,12 +1168,12 @@ export const designSystem = {
     // Modal/Dialog System
     modal: {
       overlay: 'fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[9999] p-4',
-      content: 'bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-divino-500/20',
-      header: 'flex justify-between items-center p-6 border-b border-divino-500/20',
+      content: 'bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-impacta-500/20',
+      header: 'flex justify-between items-center p-6 border-b border-impacta-500/20',
       body: 'p-6',
-      footer: 'flex justify-end gap-3 p-6 border-t border-divino-500/20',
+      footer: 'flex justify-end gap-3 p-6 border-t border-impacta-500/20',
       closeButton: 'text-gray-400 hover:text-gray-600 transition-colors duration-200',
-      title: 'text-lg font-semibold text-divino-500',
+      title: 'text-lg font-semibold text-impacta-500',
       
       // Report Modal Variants
       report: {
@@ -1282,21 +1194,21 @@ export const designSystem = {
 
     // Tables - Updated to match Card component styling with white background
     table: {
-      container: 'bg-white rounded-xl shadow-sm border border-divino-500/20 overflow-hidden overflow-x-auto',
-      table: 'min-w-full divide-y divide-divino-500/20',
-      header: 'bg-divino-500/5',
-      headerCell: 'px-6 py-3 text-left text-xs font-medium text-divino-700 uppercase tracking-wider',
-      body: 'bg-white divide-y divide-divino-500/10',
-      row: 'hover:bg-divino-500/5 transition-colors duration-200',
+      container: 'bg-white rounded-xl shadow-sm border border-impacta-500/20 overflow-hidden overflow-x-auto',
+      table: 'min-w-full divide-y divide-impacta-500/20',
+      header: 'bg-impacta-500/5',
+      headerCell: 'px-6 py-3 text-left text-xs font-medium text-impacta-700 uppercase tracking-wider',
+      body: 'bg-white divide-y divide-impacta-500/10',
+      row: 'hover:bg-impacta-500/5 transition-colors duration-200',
       cell: 'px-6 py-4 whitespace-nowrap text-sm text-gray-900'
     },
 
     // Tabs
     tabs: {
       container: 'w-full',
-      list: 'border-b border-divino-500/20',
-      tab: 'inline-block px-4 py-2 text-sm font-medium text-divino-500/70 hover:text-divino-500 border-b-2 border-transparent hover:border-divino-500/30 transition-colors duration-200',
-      activeTab: 'text-divino-500 border-divino-500',
+      list: 'border-b border-impacta-500/20',
+      tab: 'inline-block px-4 py-2 text-sm font-medium text-impacta-500/70 hover:text-impacta-500 border-b-2 border-transparent hover:border-impacta-500/30 transition-colors duration-200',
+      activeTab: 'text-impacta-500 border-impacta-500',
       panel: 'py-4'
     },
 
@@ -1307,7 +1219,7 @@ export const designSystem = {
       warning: 'bg-amber-50 border-amber-200 text-amber-800',
       error: 'bg-red-50 border-red-200 text-red-800',
       info: 'bg-blue-50 border-blue-200 text-blue-800',
-      primary: 'bg-divino-50 border-divino-200 text-divino-800', // Updated with new colors
+      primary: 'bg-impacta-50 border-impacta-200 text-impacta-800', // Updated with new colors
       icon: 'w-5 h-5 flex-shrink-0 mt-0.5'
     },
 
@@ -1380,21 +1292,21 @@ export const designSystem = {
 
     // Video components
     video: {
-      container: 'bg-white rounded-xl shadow-lg overflow-hidden border border-divino-500/20',
-      header: 'p-6 border-b border-divino-500/20',
-      title: 'text-lg font-semibold text-divino-500 mb-2',
+      container: 'bg-white rounded-xl shadow-lg overflow-hidden border border-impacta-500/20',
+      header: 'p-6 border-b border-impacta-500/20',
+      title: 'text-lg font-semibold text-impacta-500 mb-2',
       description: 'text-gray-600 text-sm',
       embedContainer: 'relative bg-gray-100',
       iframe: 'w-full h-full',
       badge: 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium',
       youtubeBadge: 'bg-red-100 text-red-800',
       tiktokBadge: 'bg-gray-100 text-gray-800',
-      footer: 'p-4 bg-gray-50 border-t border-divino-500/20',
-      link: 'text-divino-500 hover:text-divino-600 text-sm font-medium',
-      // Video components - Enhanced with divino colors
+      footer: 'p-4 bg-gray-50 border-t border-impacta-500/20',
+      link: 'text-impacta-500 hover:text-impacta-600 text-sm font-medium',
+      // Video components - Enhanced with impacta colors
       icons: {
         play: 'w-6 h-6 text-white',
-        external: 'w-4 h-4 text-divino-500',
+        external: 'w-4 h-4 text-impacta-500',
         default: '🎬',
         youtube: '📺',
         tiktok: '🎵'
@@ -1402,15 +1314,15 @@ export const designSystem = {
       embed: {
         youtube: 'aspect-video w-full',
         tiktok: 'aspect-[9/16] w-full max-w-sm mx-auto',
-        container: 'relative bg-divino-500/5 rounded-lg overflow-hidden',
-        fallback: 'flex flex-col items-center justify-center p-8 bg-divino-500/5 rounded-lg'
+        container: 'relative bg-impacta-500/5 rounded-lg overflow-hidden',
+        fallback: 'flex flex-col items-center justify-center p-8 bg-impacta-500/5 rounded-lg'
       },
       metadata: {
-        container: 'flex items-center justify-between text-sm text-divino-500/70',
+        container: 'flex items-center justify-between text-sm text-impacta-500/70',
         platform: 'font-medium',
-        duration: 'text-divino-500/60',
-        label: 'text-lg font-semibold text-divino-500 mb-2',
-        link: 'text-divino-500 hover:text-divino-600 text-sm font-medium'
+        duration: 'text-impacta-500/60',
+        label: 'text-lg font-semibold text-impacta-500 mb-2',
+        link: 'text-impacta-500 hover:text-impacta-600 text-sm font-medium'
       }
     },
 
@@ -1431,8 +1343,8 @@ export const designSystem = {
     sections: {
       default: 'py-20 sm:py-28',
       compact: 'py-12 sm:py-16',
-      dark: 'bg-divino-500 text-white',
-      darkBlue: 'bg-divino-dark text-white', // Uses divino-dark-blue
+      dark: 'bg-impacta-500 text-white',
+      darkBlue: 'bg-impacta-dark-blue text-white',
       light: 'bg-gray-50',
       content: 'container mx-auto px-4 sm:px-6 lg:px-8',
       header: 'text-center mb-16',
@@ -1443,11 +1355,11 @@ export const designSystem = {
     // Feature cards - Landing page style
     feature: {
       card: 'bg-white/5 p-8 rounded-xl border border-white/10 hover:border-white/20 transition-colors',
-      cardLight: 'bg-white p-8 rounded-xl border border-divino-500/10 hover:border-divino-500/20 transition-colors',
+      cardLight: 'bg-white p-8 rounded-xl border border-impacta-500/10 hover:border-impacta-500/20 transition-colors',
       icon: 'bg-cyan-accent-500/10 inline-flex p-3 rounded-lg',
-      iconLight: 'bg-divino-500/10 inline-flex p-3 rounded-lg',
+      iconLight: 'bg-impacta-500/10 inline-flex p-3 rounded-lg',
       title: 'mt-6 text-xl font-bold text-white',
-      titleLight: 'mt-6 text-xl font-bold text-divino-500',
+      titleLight: 'mt-6 text-xl font-bold text-impacta-500',
       description: 'mt-2 text-gray-300 leading-relaxed',
       descriptionLight: 'mt-2 text-gray-600 leading-relaxed'
     },
@@ -1455,7 +1367,7 @@ export const designSystem = {
     // Stats/metrics - Landing page style
     stats: {
       container: 'mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 max-w-4xl mx-auto',
-      card: 'bg-divino-500/80 p-4 rounded-lg text-center',
+      card: 'bg-impacta-500/80 p-4 rounded-lg text-center',
       value: 'text-3xl font-bold text-cyan-accent-500',
       label: 'text-sm text-gray-300'
     },
@@ -1470,7 +1382,7 @@ export const designSystem = {
     // Scrollbar utilities
     scrollbar: {
       hide: 'scrollbar-hide',
-      thin: 'scrollbar-thin scrollbar-track-gray-100 scrollbar-thumb-divino-500/20 hover:scrollbar-thumb-divino-500/40'
+      thin: 'scrollbar-thin scrollbar-track-gray-100 scrollbar-thumb-impacta-500/20 hover:scrollbar-thumb-impacta-500/40'
     },
 
     // Responsive utilities (merged into main responsive patterns section above)
@@ -1484,25 +1396,25 @@ export const designSystem = {
         
         // Form section with header and content
         withHeader: 'space-y-6',
-        header: 'pb-4 border-b border-divino-500/20',
-        title: 'text-lg font-semibold text-divino-500 mb-2',
-        subtitle: 'text-sm text-divino-500/70 leading-relaxed',
+        header: 'pb-4 border-b border-impacta-500/20',
+        title: 'text-lg font-semibold text-impacta-500 mb-2',
+        subtitle: 'text-sm text-impacta-500/70 leading-relaxed',
         content: 'space-y-4',
         
         // Form section with background
-        highlighted: 'bg-divino-500/5 p-6 rounded-xl border border-divino-500/15 space-y-4',
+        highlighted: 'bg-impacta-500/5 p-6 rounded-xl border border-impacta-500/15 space-y-4',
         
         // Nested form section
-        nested: 'ml-6 pl-6 border-l-2 border-divino-500/20 space-y-4',
+        nested: 'ml-6 pl-6 border-l-2 border-impacta-500/20 space-y-4',
         
         // Compact form section
         compact: 'space-y-3',
         
         // Form section with divider
-        divided: 'border-t border-divino-500/15 pt-6 space-y-4',
+        divided: 'border-t border-impacta-500/15 pt-6 space-y-4',
         
         // Form summary section
-        summary: 'bg-gradient-to-br from-divino-500/5 to-cyan-accent-500/5 p-6 rounded-xl border border-divino-500/15 space-y-4'
+        summary: 'bg-gradient-to-br from-impacta-500/5 to-cyan-accent-500/5 p-6 rounded-xl border border-impacta-500/15 space-y-4'
       },
       
       // Field group patterns
@@ -1542,31 +1454,31 @@ export const designSystem = {
       // Label patterns
       label: {
         // Base label styling
-        base: 'block text-sm font-medium text-divino-500 mb-2',
+        base: 'block text-sm font-medium text-impacta-500 mb-2',
         
         // Label with required indicator
-        required: 'block text-sm font-medium text-divino-500 mb-2',
+        required: 'block text-sm font-medium text-impacta-500 mb-2',
         
         // Label for large inputs
-        large: 'block text-base font-medium text-divino-500 mb-3',
+        large: 'block text-base font-medium text-impacta-500 mb-3',
         
         // Label for small inputs
-        small: 'block text-xs font-medium text-divino-500 mb-1',
+        small: 'block text-xs font-medium text-impacta-500 mb-1',
         
         // Inline label (for checkboxes/radios)
-        inline: 'text-sm font-medium text-divino-500 cursor-pointer',
+        inline: 'text-sm font-medium text-impacta-500 cursor-pointer',
         
         // Label with description
-        withDescription: 'block text-sm font-medium text-divino-500 mb-1',
+        withDescription: 'block text-sm font-medium text-impacta-500 mb-1',
         
         // Label for form sections
-        section: 'text-base font-semibold text-divino-500 mb-3',
+        section: 'text-base font-semibold text-impacta-500 mb-3',
         
         // Label for form groups
-        group: 'text-sm font-semibold text-divino-500 mb-2',
+        group: 'text-sm font-semibold text-impacta-500 mb-2',
         
         // Disabled label
-        disabled: 'block text-sm font-medium text-divino-500/50 mb-2 cursor-not-allowed',
+        disabled: 'block text-sm font-medium text-impacta-500/50 mb-2 cursor-not-allowed',
         
         // Error state label
         error: 'block text-sm font-medium text-red-600 mb-2',
@@ -1596,10 +1508,10 @@ export const designSystem = {
       // Help text patterns
       help: {
         // Base help text
-        base: 'text-sm text-divino-500/70 mt-1 leading-relaxed',
+        base: 'text-sm text-impacta-500/70 mt-1 leading-relaxed',
         
         // Help text with icon
-        withIcon: 'flex items-start space-x-2 text-sm text-divino-500/70 mt-1',
+        withIcon: 'flex items-start space-x-2 text-sm text-impacta-500/70 mt-1',
         
         // Help text for errors
         error: 'text-sm text-red-600 mt-1 leading-relaxed',
@@ -1611,22 +1523,22 @@ export const designSystem = {
         warning: 'text-sm text-amber-600 mt-1 leading-relaxed',
         
         // Inline help text
-        inline: 'text-sm text-divino-500/70 ml-2',
+        inline: 'text-sm text-impacta-500/70 ml-2',
         
         // Help text with background
-        highlighted: 'text-sm text-divino-500/70 mt-1 p-3 bg-divino-500/5 rounded-lg border border-divino-500/15',
+        highlighted: 'text-sm text-impacta-500/70 mt-1 p-3 bg-impacta-500/5 rounded-lg border border-impacta-500/15',
         
         // Character count help text
-        count: 'text-sm text-divino-500/70 mt-1 text-right',
+        count: 'text-sm text-impacta-500/70 mt-1 text-right',
         
         // Help text for descriptions
-        description: 'text-sm text-divino-500/70 mt-1 leading-relaxed',
+        description: 'text-sm text-impacta-500/70 mt-1 leading-relaxed',
         
         // Small help text
-        small: 'text-xs text-divino-500/60 mt-1',
+        small: 'text-xs text-impacta-500/60 mt-1',
         
         // Large help text
-        large: 'text-base text-divino-500/70 mt-2 leading-relaxed'
+        large: 'text-base text-impacta-500/70 mt-2 leading-relaxed'
       },
       
       // Error message patterns
@@ -1739,12 +1651,12 @@ export const designSystem = {
         
         // Input group with left addon
         withLeftAddon: 'flex',
-        leftAddon: 'inline-flex items-center px-3 rounded-l-xl border border-r-0 border-divino-500/20 bg-divino-500/5 text-divino-500 text-sm font-medium',
+        leftAddon: 'inline-flex items-center px-3 rounded-l-xl border border-r-0 border-impacta-500/20 bg-impacta-500/5 text-impacta-500 text-sm font-medium',
         leftInput: 'flex-1 min-w-0 rounded-l-none',
         
         // Input group with right addon
         withRightAddon: 'flex',
-        rightAddon: 'inline-flex items-center px-3 rounded-r-xl border border-l-0 border-divino-500/20 bg-divino-500/5 text-divino-500 text-sm font-medium',
+        rightAddon: 'inline-flex items-center px-3 rounded-r-xl border border-l-0 border-impacta-500/20 bg-impacta-500/5 text-impacta-500 text-sm font-medium',
         rightInput: 'flex-1 min-w-0 rounded-r-none',
         
         // Input group with both addons
@@ -1753,7 +1665,7 @@ export const designSystem = {
         
         // Input group with button
         withButton: 'flex',
-        button: 'inline-flex items-center px-4 py-3 border border-l-0 border-divino-500/20 bg-divino-500 text-white text-sm font-medium rounded-r-xl hover:bg-divino-600 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2'
+        button: 'inline-flex items-center px-4 py-3 border border-l-0 border-impacta-500/20 bg-impacta-500 text-white text-sm font-medium rounded-r-xl hover:bg-impacta-600 focus:outline-none focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-2'
       },
       
       // Checkbox and radio patterns
@@ -1765,13 +1677,13 @@ export const designSystem = {
         item: 'flex items-start space-x-3',
         
         // Choice input
-        input: 'mt-1 h-4 w-4 text-divino-500 border-divino-500/30 rounded focus:ring-divino-500/50 focus:ring-2 focus:ring-offset-2',
+        input: 'mt-1 h-4 w-4 text-impacta-500 border-impacta-500/30 rounded focus:ring-impacta-500/50 focus:ring-2 focus:ring-offset-2',
         
         // Choice label
-        label: 'text-sm font-medium text-divino-500 cursor-pointer',
+        label: 'text-sm font-medium text-impacta-500 cursor-pointer',
         
         // Choice description
-        description: 'text-sm text-divino-500/70 mt-1',
+        description: 'text-sm text-impacta-500/70 mt-1',
         
         // Choice with description
         withDescription: 'flex items-start space-x-3',
@@ -1779,19 +1691,19 @@ export const designSystem = {
         
         // Choice group
         group: 'space-y-4',
-        groupTitle: 'text-sm font-semibold text-divino-500 mb-3',
+        groupTitle: 'text-sm font-semibold text-impacta-500 mb-3',
         
         // Inline choices
         inline: 'flex items-center space-x-6',
         inlineItem: 'flex items-center space-x-2',
         
         // Choice card
-        card: 'border border-divino-500/20 rounded-xl p-4 hover:border-divino-500/30 transition-colors',
-        cardSelected: 'border-divino-500/40 bg-divino-500/5',
+        card: 'border border-impacta-500/20 rounded-xl p-4 hover:border-impacta-500/30 transition-colors',
+        cardSelected: 'border-impacta-500/40 bg-impacta-500/5',
         
         // Choice with icon
         withIcon: 'flex items-start space-x-3',
-        icon: 'w-5 h-5 text-divino-500 mt-0.5 flex-shrink-0'
+        icon: 'w-5 h-5 text-impacta-500 mt-0.5 flex-shrink-0'
       },
       
       // Form validation states
@@ -1821,34 +1733,34 @@ export const designSystem = {
         requiredMarker: 'text-red-500 ml-1',
         
         // Optional field marker
-        optionalMarker: 'text-divino-500/60 ml-1 text-sm',
+        optionalMarker: 'text-impacta-500/60 ml-1 text-sm',
         
         // Character counter
-        charCounter: 'text-sm text-divino-500/70 text-right mt-1',
+        charCounter: 'text-sm text-impacta-500/70 text-right mt-1',
         charCounterError: 'text-sm text-red-600 text-right mt-1',
         
         // Field separator
-        separator: 'border-t border-divino-500/15 my-6',
+        separator: 'border-t border-impacta-500/15 my-6',
         
         // Form actions
-        actions: 'flex justify-end space-x-3 pt-6 border-t border-divino-500/15',
-        actionsLeft: 'flex justify-start space-x-3 pt-6 border-t border-divino-500/15',
-        actionsCenter: 'flex justify-center space-x-3 pt-6 border-t border-divino-500/15',
-        actionsBetween: 'flex justify-between items-center pt-6 border-t border-divino-500/15',
+        actions: 'flex justify-end space-x-3 pt-6 border-t border-impacta-500/15',
+        actionsLeft: 'flex justify-start space-x-3 pt-6 border-t border-impacta-500/15',
+        actionsCenter: 'flex justify-center space-x-3 pt-6 border-t border-impacta-500/15',
+        actionsBetween: 'flex justify-between items-center pt-6 border-t border-impacta-500/15',
         
         // Form progress
-        progress: 'w-full bg-divino-500/10 rounded-full h-2 mb-6',
-        progressBar: 'bg-divino-500 h-2 rounded-full transition-all duration-300',
+        progress: 'w-full bg-impacta-500/10 rounded-full h-2 mb-6',
+        progressBar: 'bg-impacta-500 h-2 rounded-full transition-all duration-300',
         
         // Form steps
         steps: 'flex items-center justify-between mb-8',
         step: 'flex items-center space-x-2',
         stepIcon: 'w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium',
-        stepIconActive: 'bg-divino-500 text-white',
+        stepIconActive: 'bg-impacta-500 text-white',
         stepIconCompleted: 'bg-green-500 text-white',
-        stepIconPending: 'bg-divino-500/20 text-divino-500',
-        stepLabel: 'text-sm font-medium text-divino-500',
-        stepSeparator: 'w-12 h-px bg-divino-500/20 mx-4'
+        stepIconPending: 'bg-impacta-500/20 text-impacta-500',
+        stepLabel: 'text-sm font-medium text-impacta-500',
+        stepSeparator: 'w-12 h-px bg-impacta-500/20 mx-4'
       }
     },
 
@@ -2108,7 +2020,7 @@ export const designSystem = {
         wave: 'animate-wave',
         
         // Skeleton
-        skeleton: 'animate-pulse bg-gradient-to-r from-divino-500/5 via-divino-500/10 to-divino-500/5 bg-[length:200%_100%]',
+        skeleton: 'animate-pulse bg-gradient-to-r from-impacta-500/5 via-impacta-500/10 to-impacta-500/5 bg-[length:200%_100%]',
         
         // Progress
         progress: 'animate-progress',
@@ -2193,7 +2105,7 @@ export const designSystem = {
         hover: 'transition-all duration-200 hover:scale-[1.02] hover:-translate-y-1',
         hoverSubtle: 'transition-all duration-200 hover:scale-[1.01]',
         hoverLift: 'transition-all duration-300 hover:scale-[1.03] hover:-translate-y-2',
-        hoverGlow: 'transition-all duration-200 hover:shadow-lg hover:shadow-divino-500/20',
+        hoverGlow: 'transition-all duration-200 hover:shadow-lg hover:shadow-impacta-500/20',
         
         // Click animations
         click: 'transition-transform duration-100 active:scale-95',
@@ -2260,7 +2172,7 @@ export const designSystem = {
         staggerDelay4: 'animate-stagger-in opacity-0 translate-y-4 delay-300',
         
         // Item hover
-        itemHover: 'transition-all duration-200 hover:translate-x-2 hover:bg-divino-500/5',
+        itemHover: 'transition-all duration-200 hover:translate-x-2 hover:bg-impacta-500/5',
         
         // Item entrance
         itemEnter: 'animate-list-item-enter scale-95 opacity-0',
@@ -2304,22 +2216,22 @@ export const designSystem = {
       // Card interaction patterns
       card: {
         // Basic clickable card
-        base: 'bg-white rounded-2xl shadow-md border border-divino-500/20 transition-all duration-200 cursor-pointer touch-manipulation hover:shadow-lg hover:border-divino-500/30 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2',
+        base: 'bg-white rounded-2xl shadow-md border border-impacta-500/20 transition-all duration-200 cursor-pointer touch-manipulation hover:shadow-lg hover:border-impacta-500/30 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-2',
         
         // Card with subtle hover animation
-        subtle: 'bg-white rounded-xl shadow-sm border border-divino-500/15 transition-all duration-200 cursor-pointer touch-manipulation hover:shadow-md hover:border-divino-500/25 hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2',
+        subtle: 'bg-white rounded-xl shadow-sm border border-impacta-500/15 transition-all duration-200 cursor-pointer touch-manipulation hover:shadow-md hover:border-impacta-500/25 hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-2',
         
         // Card with lift effect
-        lift: 'bg-white rounded-2xl shadow-md border border-divino-500/20 transition-all duration-300 cursor-pointer touch-manipulation hover:shadow-xl hover:border-divino-500/30 hover:-translate-y-2 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2',
+        lift: 'bg-white rounded-2xl shadow-md border border-impacta-500/20 transition-all duration-300 cursor-pointer touch-manipulation hover:shadow-xl hover:border-impacta-500/30 hover:-translate-y-2 focus:outline-none focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-2',
         
         // Card with glow effect
-        glow: 'bg-white rounded-2xl shadow-md border border-divino-500/20 transition-all duration-200 cursor-pointer touch-manipulation hover:shadow-lg hover:shadow-divino-500/20 hover:border-divino-500/40 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2',
+        glow: 'bg-white rounded-2xl shadow-md border border-impacta-500/20 transition-all duration-200 cursor-pointer touch-manipulation hover:shadow-lg hover:shadow-impacta-500/20 hover:border-impacta-500/40 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-2',
         
-        // Card with divino background on hover
-        highlight: 'bg-white rounded-2xl shadow-md border border-divino-500/20 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 hover:shadow-lg hover:border-divino-500/40 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2',
+        // Card with impacta background on hover
+        highlight: 'bg-white rounded-2xl shadow-md border border-impacta-500/20 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 hover:shadow-lg hover:border-impacta-500/40 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-2',
         
         // Selected/active card state
-        active: 'bg-divino-500/5 rounded-2xl shadow-md border-2 border-divino-500/40 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/10 hover:shadow-lg hover:border-divino-500/60 focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2',
+        active: 'bg-impacta-500/5 rounded-2xl shadow-md border-2 border-impacta-500/40 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/10 hover:shadow-lg hover:border-impacta-500/60 focus:outline-none focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-2',
         
         // Disabled card state
         disabled: 'bg-gray-100 rounded-2xl shadow-sm border border-gray-200 cursor-not-allowed opacity-60 touch-manipulation'
@@ -2328,25 +2240,25 @@ export const designSystem = {
       // List item interaction patterns
       listItem: {
         // Basic clickable list item
-        base: 'min-h-[48px] px-4 py-3 flex items-center transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 focus:outline-none focus:bg-divino-500/10 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        base: 'min-h-[48px] px-4 py-3 flex items-center transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 focus:outline-none focus:bg-impacta-500/10 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // List item with border
-        bordered: 'min-h-[48px] px-4 py-3 flex items-center border-b border-divino-500/10 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 hover:border-divino-500/20 focus:outline-none focus:bg-divino-500/10 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        bordered: 'min-h-[48px] px-4 py-3 flex items-center border-b border-impacta-500/10 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 hover:border-impacta-500/20 focus:outline-none focus:bg-impacta-500/10 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // List item with rounded corners
-        rounded: 'min-h-[48px] px-4 py-3 flex items-center rounded-lg transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 hover:shadow-sm focus:outline-none focus:bg-divino-500/10 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        rounded: 'min-h-[48px] px-4 py-3 flex items-center rounded-lg transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 hover:shadow-sm focus:outline-none focus:bg-impacta-500/10 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // List item with indent (for nested lists)
-        indented: 'min-h-[48px] px-4 py-3 ml-6 flex items-center transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 focus:outline-none focus:bg-divino-500/10 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        indented: 'min-h-[48px] px-4 py-3 ml-6 flex items-center transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 focus:outline-none focus:bg-impacta-500/10 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // Selected/active list item
-        active: 'min-h-[48px] px-4 py-3 flex items-center bg-divino-500/10 border-r-4 border-divino-500 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/15 focus:outline-none focus:bg-divino-500/20 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        active: 'min-h-[48px] px-4 py-3 flex items-center bg-impacta-500/10 border-r-4 border-impacta-500 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/15 focus:outline-none focus:bg-impacta-500/20 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // List item with icon support
-        withIcon: 'min-h-[48px] px-4 py-3 flex items-center space-x-3 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 focus:outline-none focus:bg-divino-500/10 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        withIcon: 'min-h-[48px] px-4 py-3 flex items-center space-x-3 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 focus:outline-none focus:bg-impacta-500/10 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // List item with right arrow/chevron
-        withArrow: 'min-h-[48px] px-4 py-3 flex items-center justify-between transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 hover:translate-x-1 focus:outline-none focus:bg-divino-500/10 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        withArrow: 'min-h-[48px] px-4 py-3 flex items-center justify-between transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 hover:translate-x-1 focus:outline-none focus:bg-impacta-500/10 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // Disabled list item
         disabled: 'min-h-[48px] px-4 py-3 flex items-center cursor-not-allowed opacity-60 touch-manipulation'
@@ -2355,43 +2267,43 @@ export const designSystem = {
       // Select item interaction patterns (dropdowns, comboboxes)
       selectItem: {
         // Basic select option
-        base: 'min-h-[44px] px-4 py-3 flex items-center transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 focus:outline-none focus:bg-divino-500/10 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        base: 'min-h-[44px] px-4 py-3 flex items-center transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 focus:outline-none focus:bg-impacta-500/10 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // Select option with icon
-        withIcon: 'min-h-[44px] px-4 py-3 flex items-center space-x-3 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 focus:outline-none focus:bg-divino-500/10 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        withIcon: 'min-h-[44px] px-4 py-3 flex items-center space-x-3 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 focus:outline-none focus:bg-impacta-500/10 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // Select option with checkbox (multi-select)
-        withCheckbox: 'min-h-[44px] px-4 py-3 flex items-center space-x-3 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 focus:outline-none focus:bg-divino-500/10 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        withCheckbox: 'min-h-[44px] px-4 py-3 flex items-center space-x-3 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 focus:outline-none focus:bg-impacta-500/10 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // Selected select option
-        selected: 'min-h-[44px] px-4 py-3 flex items-center bg-divino-500/10 text-divino-700 font-medium transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/15 focus:outline-none focus:bg-divino-500/20 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        selected: 'min-h-[44px] px-4 py-3 flex items-center bg-impacta-500/10 text-impacta-700 font-medium transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/15 focus:outline-none focus:bg-impacta-500/20 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // Select option with badge/tag
-        withBadge: 'min-h-[44px] px-4 py-3 flex items-center justify-between transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 focus:outline-none focus:bg-divino-500/10 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        withBadge: 'min-h-[44px] px-4 py-3 flex items-center justify-between transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 focus:outline-none focus:bg-impacta-500/10 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // Disabled select option
         disabled: 'min-h-[44px] px-4 py-3 flex items-center cursor-not-allowed opacity-60 touch-manipulation text-gray-400',
         
         // Select option with description
-        withDescription: 'min-h-[60px] px-4 py-3 flex flex-col justify-center transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 focus:outline-none focus:bg-divino-500/10 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1'
+        withDescription: 'min-h-[60px] px-4 py-3 flex flex-col justify-center transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 focus:outline-none focus:bg-impacta-500/10 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1'
       },
       
       // Menu item interaction patterns (navigation, context menus)
       menuItem: {
         // Basic menu item
-        base: 'min-h-[48px] px-4 py-3 flex items-center transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 focus:outline-none focus:bg-divino-500/10 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        base: 'min-h-[48px] px-4 py-3 flex items-center transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 focus:outline-none focus:bg-impacta-500/10 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // Menu item with icon
-        withIcon: 'min-h-[48px] px-4 py-3 flex items-center space-x-3 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 focus:outline-none focus:bg-divino-500/10 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        withIcon: 'min-h-[48px] px-4 py-3 flex items-center space-x-3 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 focus:outline-none focus:bg-impacta-500/10 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // Menu item with shortcut key
-        withShortcut: 'min-h-[48px] px-4 py-3 flex items-center justify-between transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 focus:outline-none focus:bg-divino-500/10 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        withShortcut: 'min-h-[48px] px-4 py-3 flex items-center justify-between transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 focus:outline-none focus:bg-impacta-500/10 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // Active/current menu item
-        active: 'min-h-[48px] px-4 py-3 flex items-center bg-divino-500/10 text-divino-700 font-medium border-r-4 border-divino-500 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/15 focus:outline-none focus:bg-divino-500/20 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        active: 'min-h-[48px] px-4 py-3 flex items-center bg-impacta-500/10 text-impacta-700 font-medium border-r-4 border-impacta-500 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/15 focus:outline-none focus:bg-impacta-500/20 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // Menu item with submenu indicator
-        withSubmenu: 'min-h-[48px] px-4 py-3 flex items-center justify-between transition-all duration-200 cursor-pointer touch-manipulation hover:bg-divino-500/5 hover:translate-x-1 focus:outline-none focus:bg-divino-500/10 focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-1',
+        withSubmenu: 'min-h-[48px] px-4 py-3 flex items-center justify-between transition-all duration-200 cursor-pointer touch-manipulation hover:bg-impacta-500/5 hover:translate-x-1 focus:outline-none focus:bg-impacta-500/10 focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-1',
         
         // Dangerous menu item (delete, remove, etc.)
         danger: 'min-h-[48px] px-4 py-3 flex items-center space-x-3 text-red-600 transition-all duration-200 cursor-pointer touch-manipulation hover:bg-red-50 hover:text-red-700 focus:outline-none focus:bg-red-100 focus:ring-2 focus:ring-red-500/50 focus:ring-offset-1',
@@ -2400,16 +2312,16 @@ export const designSystem = {
         disabled: 'min-h-[48px] px-4 py-3 flex items-center cursor-not-allowed opacity-60 touch-manipulation text-gray-400',
         
         // Menu section header (non-interactive)
-        header: 'min-h-[36px] px-4 py-2 flex items-center text-xs font-semibold text-divino-500/70 uppercase tracking-wider bg-divino-500/5 border-b border-divino-500/10'
+        header: 'min-h-[36px] px-4 py-2 flex items-center text-xs font-semibold text-impacta-500/70 uppercase tracking-wider bg-impacta-500/5 border-b border-impacta-500/10'
       },
       
       // Common interaction utilities
       states: {
         // Hover state utility
-        hover: 'hover:bg-divino-500/5 hover:shadow-md hover:border-divino-500/30 transition-all duration-200',
+        hover: 'hover:bg-impacta-500/5 hover:shadow-md hover:border-impacta-500/30 transition-all duration-200',
         
         // Focus state utility  
-        focus: 'focus:outline-none focus:ring-2 focus:ring-divino-500/50 focus:ring-offset-2',
+        focus: 'focus:outline-none focus:ring-2 focus:ring-impacta-500/50 focus:ring-offset-2',
         
         // Active/pressed state utility
         active: 'active:scale-95 active:shadow-sm transition-transform duration-100',
@@ -2421,7 +2333,7 @@ export const designSystem = {
         loading: 'cursor-wait opacity-75 pointer-events-none',
         
         // Selected state utility
-        selected: 'bg-divino-500/10 border-divino-500/40 text-divino-700 font-medium'
+        selected: 'bg-impacta-500/10 border-impacta-500/40 text-impacta-700 font-medium'
       },
       
       // Touch optimization utilities

@@ -1,4 +1,4 @@
-// É Divino Design System - Navy Blue Test Version
+// Impacta Brasil Design System - Navy Blue Test Version
 // Use this file to test the new navy blue design system
 
 export const designSystem = {

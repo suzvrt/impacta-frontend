@@ -30,7 +30,7 @@ const preview: Preview = {
         },
         {
           name: 'dark',
-          value: '#001541',
+          value: '#12130F',
         },
       ],
     },
@@ -68,21 +68,21 @@ const preview: Preview = {
       },
     },
 
-    docs: {
+        docs: {
       toc: true,
       theme: {
         base: 'light',
-        brandTitle: 'É Divino Design System',
+        brandTitle: 'Impacta Brasil Design System',
         brandImage: null,
         brandTarget: '_self',
-        colorPrimary: '#001b52',
-        colorSecondary: '#00bfb2',
+        colorPrimary: '#5B9279',
+        colorSecondary: '#8FCB9B',
         appBg: '#F9FAFB',
         appContentBg: '#FFFFFF',
         appBorderColor: '#E5E7EB',
         appBorderRadius: 8,
         barTextColor: '#374151',
-        barSelectedColor: '#001b52',
+        barSelectedColor: '#5B9279',
         barBg: '#FFFFFF',
         inputBg: '#FFFFFF',
         inputBorder: '#D1D5DB',

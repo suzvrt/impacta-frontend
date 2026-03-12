@@ -10,7 +10,7 @@ export type IconVariant =
   | 'danger'
   | 'info'
   | 'accent'
-  | 'divino'
+  | 'impacta'
   | 'navy';
 
 export interface IconProps {
@@ -27,13 +27,13 @@ export interface IconProps {
 
 const variantMap: Record<IconVariant, { bg: string; text: string }> = {
   default: { bg: 'bg-gray-100', text: 'text-gray-600' },
-  primary: { bg: 'bg-divino-500/10', text: 'text-divino-500' },
+  primary: { bg: 'bg-impacta-500/10', text: 'text-impacta-500' },
   success: { bg: 'bg-green-100', text: 'text-green-600' },
   warning: { bg: 'bg-yellow-100', text: 'text-yellow-600' },
   danger: { bg: 'bg-red-100', text: 'text-red-600' },
   info: { bg: 'bg-blue-100', text: 'text-blue-600' },
-  accent: { bg: 'bg-divino-cyan/10', text: 'text-divino-cyan' },
-  divino: { bg: 'bg-divino-blue/10', text: 'text-divino-blue' },
+  accent: { bg: 'bg-impacta-cyan/10', text: 'text-impacta-cyan' },
+  impacta: { bg: 'bg-impacta-blue/10', text: 'text-impacta-blue' },
   navy: { bg: 'bg-navy/10', text: 'text-navy' },
 };
 
@@ -114,6 +114,6 @@ export const IconVariants: Record<IconVariant, IconVariant> = {
   danger: 'danger',
   info: 'info',
   accent: 'accent',
-  divino: 'divino',
+  impacta: 'impacta',
   navy: 'navy',
 }; 

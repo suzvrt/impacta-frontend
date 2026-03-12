@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { ROLE_CONFIGS } from "../../interfaces/Auth";
 import { useModerationStats } from "../../hooks/useModerationStats";
 import { designSystem, mobileStyles } from "../../styles/components";
-import { PreloadWrapper } from "../common/PreloadWrapper";
+import { PreloadWrapper, BrandName } from "../common";
 import { useAuth } from "../auth";
 
 export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparent?: boolean }) => {
@@ -141,15 +141,10 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
             <div className="flex items-center">
               <a
                 href="/"
-                className="flex items-center gap-1.5 sm:gap-2"
+                className="flex items-center px-3 py-2 rounded-md"
                 onClick={() => setIsMenuOpen(false)}
               >
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-navy flex items-center justify-center shadow-lg">
-                  <span className="text-white font-bold text-lg sm:text-xl">#</span>
-                </div>
-                <span className={`text-lg sm:text-xl font-bold ${brandTextClass}`}>
-                  {messages.app.nameWithHash}
-                </span>
+                <BrandName className={brandTextClass} />
               </a>
             </div>
 
@@ -225,7 +220,7 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
 
                   {/* Create Project Button for companies */}
                   {user.role === 'company' && (
-                    <PreloadWrapper preloadComponents={['ProjectRegistration', 'DocumentStep', 'ImageUploadStep']}>
+                    <PreloadWrapper preloadComponents={['ProjectRegistration', 'Step7_Documents', 'Step8_Images']}>
                       <Link
                         to="/project-registration"
                         className={`${designSystem.touchOptimization.buttonTouchMedium} bg-navy text-white rounded-xl font-medium hover:bg-navy-dark hover:shadow-lg transition-all duration-200 ${designSystem.microInteractions.buttonHover} ${designSystem.microInteractions.buttonClick} ${designSystem.microInteractions.buttonGlow} ${designSystem.microInteractions.focusVisible}`}
@@ -393,13 +388,8 @@ export const Navbar = ({ useLightOnTransparent = false }: { useLightOnTransparen
         <div className="h-full overflow-y-auto">
           {/* Mobile Menu Header */}
           <div className="flex items-center justify-between p-6 border-b border-gray-100">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-navy flex items-center justify-center shadow-lg">
-                <span className="text-white font-bold text-lg">#</span>
-              </div>
-              <span className="text-lg font-bold text-navy">
-                {messages.app.nameWithHash}
-              </span>
+            <div className="flex items-center">
+              <BrandName className="text-navy" />
             </div>
             <button
               onClick={() => setIsMenuOpen(false)}

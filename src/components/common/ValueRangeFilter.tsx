@@ -161,8 +161,8 @@ export const ValueRangeFilter = ({ label, value, onChange }: ValueRangeFilterPro
           onClick={handleToggleActive}
           className={`text-xs px-2 py-1 rounded transition-colors ${
             isActive 
-                              ? 'bg-divino-blue text-white hover:bg-divino-blue/90' 
-                              : 'bg-divino-blue/10 text-divino-blue hover:bg-divino-blue/20'
+                              ? 'bg-impacta-blue text-white hover:bg-impacta-blue/90' 
+                              : 'bg-impacta-blue/10 text-impacta-blue hover:bg-impacta-blue/20'
           }`}
         >
           {isActive ? 'Ativo' : 'Inativo'}
@@ -196,7 +196,7 @@ export const ValueRangeFilter = ({ label, value, onChange }: ValueRangeFilterPro
             
             {/* Active Track */}
             <div
-                              className="absolute h-2 bg-divino-blue rounded-full transition-all duration-150"
+                              className="absolute h-2 bg-impacta-blue rounded-full transition-all duration-150"
               style={{
                 left: `${minPercent}%`,
                 width: `${maxPercent - minPercent}%`,

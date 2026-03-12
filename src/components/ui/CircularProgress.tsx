@@ -47,7 +47,7 @@ const CircularProgress: React.FC<CircularProgressProps> = ({
   };
 
   const variantColors = {
-    default: 'text-divino-500',
+    default: 'text-impacta-500',
     success: 'text-green-500',
     warning: 'text-yellow-500',
     error: 'text-red-500',

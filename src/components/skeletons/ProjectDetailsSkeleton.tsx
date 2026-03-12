@@ -49,7 +49,7 @@ export const ProjectDetailsSkeleton: React.FC<ProjectDetailsSkeletonProps> = ({
   const renderMetricsSkeleton = () => (
     <div className={`grid grid-cols-1 md:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8 ${className}`}>
       {Array.from({ length: 4 }, (_, index) => (
-        <div key={index} className="bg-white rounded-xl p-4 border-2 border-divino-500/10 shadow-sm">
+        <div key={index} className="bg-white rounded-xl p-4 border-2 border-impacta-500/10 shadow-sm">
           <Skeleton variant="text" size="sm" className="mb-1" />
           <Skeleton variant="text" size="lg" className="font-bold" />
         </div>

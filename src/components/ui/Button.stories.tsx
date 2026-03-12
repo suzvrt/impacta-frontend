@@ -44,7 +44,7 @@ const meta: Meta<typeof Button> = {
     docs: {
       description: {
         component: `
-The Button component is a foundational interactive element in the É Divino design system. 
+The Button component is a foundational interactive element in the Impacta Brasil design system. 
 It provides consistent styling, accessibility features, and multiple variants for different use cases.
 
 ## Features
@@ -260,7 +260,7 @@ export const ButtonGroups: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Common button grouping patterns used throughout the É Divino platform.',
+        story: 'Common button grouping patterns used throughout the Impacta Brasil platform.',
       },
     },
   },

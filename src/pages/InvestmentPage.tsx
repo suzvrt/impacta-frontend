@@ -449,7 +449,7 @@ const InvestmentPage: React.FC = () => {
         
         {/* Project Summary Card */}
         <div className="lg:col-span-1">
-          <Card className={designSystem.card.variants.divino}>
+          <Card className={designSystem.card.variants.impacta}>
             <div className="space-y-6">
               {/* Project Image */}
               {(project.primaryImageUrl || (project.images && project.images.length > 0)) && (
@@ -479,17 +479,17 @@ const InvestmentPage: React.FC = () => {
               </div>
 
               {/* Company Info */}
-              <div className="border-t border-divino-500/20 pt-4">
-                <h4 className="text-sm font-semibold text-divino-500 mb-2">Organização Beneficiária</h4>
-                <p className="text-sm text-divino-500/80">{project.beneficiaryCompany.name}</p>
-                <p className="text-xs text-divino-500/60">{project.beneficiaryCompany.sector}</p>
+              <div className="border-t border-impacta-500/20 pt-4">
+                <h4 className="text-sm font-semibold text-impacta-500 mb-2">Organização Beneficiária</h4>
+                <p className="text-sm text-impacta-500/80">{project.beneficiaryCompany.name}</p>
+                <p className="text-xs text-impacta-500/60">{project.beneficiaryCompany.sector}</p>
               </div>
 
               {/* Funding Progress */}
-              <div className="border-t border-divino-500/20 pt-4">
+              <div className="border-t border-impacta-500/20 pt-4">
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm font-medium text-divino-500">Progresso do Financiamento</span>
-                  <span className="text-sm font-semibold text-divino-500">{getFundingPercentage()}%</span>
+                  <span className="text-sm font-medium text-impacta-500">Progresso do Financiamento</span>
+                  <span className="text-sm font-semibold text-impacta-500">{getFundingPercentage()}%</span>
                 </div>
                 <div className={designSystem.progress.bar}>
                   <div 
@@ -497,7 +497,7 @@ const InvestmentPage: React.FC = () => {
                     style={{ width: `${getFundingPercentage()}%` }}
                   />
                 </div>
-                <div className="flex justify-between text-xs text-divino-500/60 mt-1">
+                <div className="flex justify-between text-xs text-impacta-500/60 mt-1">
                   <span>Arrecadado: {formatCurrency(project.currentAmountRaised)}</span>
                   <span>Meta: {formatCurrency(project.totalAmountRequested)}</span>
                 </div>
@@ -505,8 +505,8 @@ const InvestmentPage: React.FC = () => {
 
               {/* SDGs */}
               {project.sdgs && project.sdgs.length > 0 && (
-                <div className="border-t border-divino-500/20 pt-4">
-                  <h4 className="text-sm font-semibold text-divino-500 mb-2">ODS Relacionados</h4>
+                <div className="border-t border-impacta-500/20 pt-4">
+                  <h4 className="text-sm font-semibold text-impacta-500 mb-2">ODS Relacionados</h4>
                   <div className="flex flex-wrap gap-2">
                     {project.sdgs.map((sdg, index) => (
                       <Badge key={index} variant="secondary">
@@ -522,7 +522,7 @@ const InvestmentPage: React.FC = () => {
 
         {/* Investment Form */}
         <div className="lg:col-span-2">
-          <Card className={designSystem.card.variants.divino}>
+          <Card className={designSystem.card.variants.impacta}>
             <form onSubmit={handleSubmit} className="space-y-8">
               
               {/* Investment Amount Section */}
@@ -538,8 +538,8 @@ const InvestmentPage: React.FC = () => {
                   {/* Quick Amount Selection */}
                   {/* Remaining to goal chip */}
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-sm text-divino-500/70">Restante para bater a meta</span>
-                    <span className="px-3 py-1 rounded-full text-xs font-medium bg-divino-500/10 text-divino-600 border border-divino-500/20">
+                    <span className="text-sm text-impacta-500/70">Restante para bater a meta</span>
+                    <span className="px-3 py-1 rounded-full text-xs font-medium bg-impacta-500/10 text-impacta-600 border border-impacta-500/20">
                       {formatCurrency(Math.max(0, project.totalAmountRequested - project.currentAmountRaised))}
                     </span>
                   </div>
@@ -551,13 +551,13 @@ const InvestmentPage: React.FC = () => {
                         onClick={() => handleAmountSelect(option.value)}
                         className={`p-4 rounded-lg border-2 text-center transition-all duration-200 ${
                           selectedAmountOption === option.value
-                            ? 'border-divino-500 bg-divino-500/5 text-divino-500'
-                            : 'border-divino-500/20 hover:border-divino-500/40 hover:bg-divino-500/5'
+                            ? 'border-impacta-500 bg-impacta-500/5 text-impacta-500'
+                            : 'border-impacta-500/20 hover:border-impacta-500/40 hover:bg-impacta-500/5'
                         } ${designSystem.touchOptimization.touchLarge}`}
                         aria-pressed={selectedAmountOption === option.value}
                       >
                         <div className="font-semibold">{option.label}</div>
-                        <div className="text-xs text-divino-500/60">{option.description}</div>
+                        <div className="text-xs text-impacta-500/60">{option.description}</div>
                       </button>
                     ))}
                   </div>
@@ -582,7 +582,7 @@ const InvestmentPage: React.FC = () => {
                       step="0.01"
                       aria-describedby="amount-hint"
                     />
-                    <div id="amount-hint" className="text-xs text-divino-500/60 mt-1">
+                    <div id="amount-hint" className="text-xs text-impacta-500/60 mt-1">
                       Mínimo {formatCurrency(100)} • Máximo {formatCurrency(1000000)} • Restante {formatCurrency(Math.max(0, project.totalAmountRequested - project.currentAmountRaised))}
                     </div>
                   </div>
@@ -742,29 +742,29 @@ const InvestmentPage: React.FC = () => {
               {/* Investment Summary */}
               {form.amount && form.investmentTerm && (
                 <div className={designSystem.form.section.highlighted}>
-                  <h4 className="text-lg font-semibold text-divino-500 mb-4">Resumo do Pagamento</h4>
+                  <h4 className="text-lg font-semibold text-impacta-500 mb-4">Resumo do Pagamento</h4>
                   <div className="space-y-3">
                     <div className="flex justify-between">
-                      <span className="text-divino-500/70">Valor do investimento:</span>
-                      <span className="font-semibold text-divino-500">{formatCurrency(parseFloat(form.amount))}</span>
+                      <span className="text-impacta-500/70">Valor do investimento:</span>
+                      <span className="font-semibold text-impacta-500">{formatCurrency(parseFloat(form.amount))}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-divino-500/70">Método de pagamento:</span>
-                      <span className="font-semibold text-divino-500">
+                      <span className="text-impacta-500/70">Método de pagamento:</span>
+                      <span className="font-semibold text-impacta-500">
                         {PAYMENT_METHODS.find(m => m.value === form.paymentMethod)?.label || 'Não selecionado'}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-divino-500/70">Prazo do investimento:</span>
-                      <span className="font-semibold text-divino-500">{form.investmentTerm} meses</span>
+                      <span className="text-impacta-500/70">Prazo do investimento:</span>
+                      <span className="font-semibold text-impacta-500">{form.investmentTerm} meses</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-divino-500/70">Impacto social estimado:</span>
+                      <span className="text-impacta-500/70">Impacto social estimado:</span>
                       <span className="font-semibold text-green-600">Alto impacto</span>
                     </div>
-                    <div className="border-t border-divino-500/20 pt-3">
+                    <div className="border-t border-impacta-500/20 pt-3">
                       <div className="flex justify-between">
-                        <span className="text-lg font-semibold text-divino-500">Contribuição para o projeto:</span>
+                        <span className="text-lg font-semibold text-impacta-500">Contribuição para o projeto:</span>
                         <span className="text-lg font-bold text-green-600">{((parseFloat(form.amount) / project.totalAmountRequested) * 100).toFixed(1)}%</span>
                       </div>
                     </div>
@@ -792,7 +792,7 @@ const InvestmentPage: React.FC = () => {
                       />
                       <div className={designSystem.form.choice.content}>
                         <div className={designSystem.form.choice.label}>
-                          Aceito os <a href="/terms" target="_blank" className="text-divino-500 hover:underline">Termos e Condições</a> do investimento
+                          Aceito os <a href="/terms" target="_blank" className="text-impacta-500 hover:underline">Termos e Condições</a> do investimento
                         </div>
                       </div>
                     </label>
@@ -806,7 +806,7 @@ const InvestmentPage: React.FC = () => {
                       />
                       <div className={designSystem.form.choice.content}>
                         <div className={designSystem.form.choice.label}>
-                          Aceito a <a href="/risk-disclosure" target="_blank" className="text-divino-500 hover:underline">Declaração de Risco</a> e entendo que investimentos têm riscos
+                          Aceito a <a href="/risk-disclosure" target="_blank" className="text-impacta-500 hover:underline">Declaração de Risco</a> e entendo que investimentos têm riscos
                         </div>
                       </div>
                     </label>
@@ -820,7 +820,7 @@ const InvestmentPage: React.FC = () => {
                       />
                       <div className={designSystem.form.choice.content}>
                         <div className={designSystem.form.choice.label}>
-                          Autorizo o processamento dos meus dados pessoais conforme a <a href="/privacy" target="_blank" className="text-divino-500 hover:underline">Política de Privacidade</a>
+                          Autorizo o processamento dos meus dados pessoais conforme a <a href="/privacy" target="_blank" className="text-impacta-500 hover:underline">Política de Privacidade</a>
                         </div>
                       </div>
                     </label>
@@ -914,22 +914,22 @@ const InvestmentPage: React.FC = () => {
       {/* Payment Processing Status */}
       {submitting && (
         <div className="mt-6">
-          <Card className={designSystem.card.variants.divino}>
+          <Card className={designSystem.card.variants.impacta}>
             <div className="text-center space-y-4">
-              <div className="w-16 h-16 bg-divino-500/10 rounded-full flex items-center justify-center mx-auto">
-                <div className="w-8 h-8 border-2 border-divino-500 border-t-transparent rounded-full animate-spin" />
+              <div className="w-16 h-16 bg-impacta-500/10 rounded-full flex items-center justify-center mx-auto">
+                <div className="w-8 h-8 border-2 border-impacta-500 border-t-transparent rounded-full animate-spin" />
               </div>
               <div>
-                <h4 className="text-lg font-semibold text-divino-500 mb-2">Processando Pagamento</h4>
-                <p className="text-sm text-divino-500/70">
+                <h4 className="text-lg font-semibold text-impacta-500 mb-2">Processando Pagamento</h4>
+                <p className="text-sm text-impacta-500/70">
                   Por favor, aguarde enquanto processamos seu pagamento. 
                   Não feche esta página ou recarregue o navegador.
                 </p>
               </div>
               <div className="flex justify-center space-x-2">
-                <div className="w-2 h-2 bg-divino-500 rounded-full animate-pulse" />
-                <div className="w-2 h-2 bg-divino-500 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
-                <div className="w-2 h-2 bg-divino-500 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
+                <div className="w-2 h-2 bg-impacta-500 rounded-full animate-pulse" />
+                <div className="w-2 h-2 bg-impacta-500 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
+                <div className="w-2 h-2 bg-impacta-500 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
               </div>
             </div>
           </Card>

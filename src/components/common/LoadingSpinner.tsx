@@ -24,15 +24,15 @@ export const LoadingSpinner = memo(({
     <div className="flex flex-col items-center justify-center space-y-4">
       {/* Main spinner */}
       <div className="relative">
-        <div className={`animate-spin rounded-full border-4 border-divino-500/20 border-t-divino-500 ${sizeClasses[size]}`}></div>
+        <div className={`animate-spin rounded-full border-4 border-impacta-500/20 border-t-impacta-500 ${sizeClasses[size]}`}></div>
         {/* Inner pulse animation */}
-        <div className={`absolute inset-0 rounded-full bg-divino-500/10 animate-pulse ${sizeClasses[size]}`}></div>
+        <div className={`absolute inset-0 rounded-full bg-impacta-500/10 animate-pulse ${sizeClasses[size]}`}></div>
       </div>
       
       {/* Loading message */}
       {message && (
         <div className="text-center">
-          <p className="text-divino-500/80 text-sm font-medium animate-pulse">
+          <p className="text-impacta-500/80 text-sm font-medium animate-pulse">
             {message}
           </p>
         </div>
@@ -44,7 +44,7 @@ export const LoadingSpinner = memo(({
   if (fullScreen || variant === 'overlay') {
     return (
       <div className="fixed inset-0 bg-white/95 backdrop-blur-sm flex items-center justify-center z-[9999] transition-all duration-300">
-        <div className="bg-white rounded-2xl shadow-xl border border-divino-500/20 p-8 max-w-sm w-full mx-4">
+        <div className="bg-white rounded-2xl shadow-xl border border-impacta-500/20 p-8 max-w-sm w-full mx-4">
           {spinnerElement}
         </div>
       </div>
@@ -55,7 +55,7 @@ export const LoadingSpinner = memo(({
   if (variant === 'page') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="bg-white rounded-2xl shadow-lg border border-divino-500/20 p-8 max-w-sm w-full mx-4">
+        <div className="bg-white rounded-2xl shadow-lg border border-impacta-500/20 p-8 max-w-sm w-full mx-4">
           {spinnerElement}
         </div>
       </div>
@@ -65,7 +65,7 @@ export const LoadingSpinner = memo(({
   // Minimal inline variant
   if (variant === 'minimal') {
     return (
-      <div className={`animate-spin rounded-full border-2 border-divino-500/20 border-t-divino-500 ${sizeClasses[size]}`}></div>
+      <div className={`animate-spin rounded-full border-2 border-impacta-500/20 border-t-impacta-500 ${sizeClasses[size]}`}></div>
     );
   }
 

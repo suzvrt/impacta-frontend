@@ -110,7 +110,7 @@ const Step5_Budget = memo(({ onNext, onBack }: Step5BudgetProps) => {
             type="checkbox"
             checked={formData.has_other_funding_sources || false}
             onChange={(e) => handleCheckboxChange('has_other_funding_sources', e.target.checked)}
-            className="w-4 h-4 text-divino-500 rounded focus:ring-divino-500"
+            className="w-4 h-4 text-impacta-500 rounded focus:ring-impacta-500"
           />
           <span className="text-sm font-medium text-gray-700">
             Possui outras fontes de financiamento?

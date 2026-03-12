@@ -10,7 +10,7 @@ interface CheckboxProps {
   className?: string;
   labelClassName?: string;
   size?: 'sm' | 'md' | 'lg';
-  variant?: 'default' | 'divino' | 'navy';
+  variant?: 'default' | 'impacta' | 'navy';
 }
 
 export const Checkbox: React.FC<CheckboxProps> = ({

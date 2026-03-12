@@ -158,7 +158,7 @@ const Step9_Video = memo(({ onNext, onBack }: Step9VideoProps) => {
               href={formData.promotional_video_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 text-sm text-divino-600 hover:text-divino-700"
+              className="flex items-center gap-1 text-sm text-impacta-600 hover:text-impacta-700"
             >
               <ExternalLink className="w-4 h-4" />
               Ver vídeo

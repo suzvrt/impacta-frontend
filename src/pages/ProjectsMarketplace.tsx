@@ -274,7 +274,7 @@ export const ProjectsMarketplace = () => {
                   size="default"
                   className="flex items-center gap-2"
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                   </svg>
                   Tentar Novamente
@@ -330,7 +330,7 @@ export const ProjectsMarketplace = () => {
                 {/* Mobile Filter Button */}
                 {isMobile ? (
                   <button
-                    className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 min-h-[48px] bg-divino-blue text-white rounded-xl font-medium shadow-md sm:hidden"
+                    className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 min-h-[48px] bg-impacta-blue text-white rounded-xl font-medium shadow-md sm:hidden"
                     onClick={() => setIsMobileFilterOpen(true)}
                     aria-label="Abrir filtros"
                   >
@@ -338,7 +338,7 @@ export const ProjectsMarketplace = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707l-6.414 6.414A1 1 0 0013 14.414V19a1 1 0 01-1.447.894l-4-2A1 1 0 017 17v-2.586a1 1 0 00-.293-.707L3.293 6.707A1 1 0 013 6V4z" />
                     </svg>
                     Filtrar{activeFiltersCount > 0 && (
-                      <span className="ml-1 bg-white text-divino-blue rounded-full px-2 py-0.5 text-xs font-bold">{activeFiltersCount}</span>
+                      <span className="ml-1 bg-white text-impacta-blue rounded-full px-2 py-0.5 text-xs font-bold">{activeFiltersCount}</span>
                     )}
                   </button>
                 ) : (
@@ -348,7 +348,7 @@ export const ProjectsMarketplace = () => {
                     className="flex-shrink-0 h-[38px] w-12 bg-white/50 backdrop-blur-sm border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 flex items-center justify-center relative"
                   >
                     <svg
-                      className="h-5 w-5 text-divino-blue/60"
+                      className="h-5 w-5 text-impacta-blue/60"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -361,7 +361,7 @@ export const ProjectsMarketplace = () => {
                       />
                     </svg>
                     {activeFiltersCount > 0 && (
-                      <span className="absolute -top-2 -right-2 bg-divino-blue text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                      <span className="absolute -top-2 -right-2 bg-impacta-blue text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
                         {activeFiltersCount}
                       </span>
                     )}
@@ -407,14 +407,14 @@ export const ProjectsMarketplace = () => {
               {/* Sidebar from bottom with animation */}
               <div className="fixed inset-0 z-[9999] flex items-end sm:hidden">
                 <div className="w-full bg-white rounded-t-2xl shadow-2xl max-h-[90vh] overflow-hidden transition-transform duration-300 ease-in-out transform relative flex flex-col">
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-divino-blue/10 flex-shrink-0">
-                    <span className="text-lg font-semibold text-divino-blue">Filtros</span>
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-impacta-blue/10 flex-shrink-0">
+                    <span className="text-lg font-semibold text-impacta-blue">Filtros</span>
                     <button
-                      className="p-2 rounded-full hover:bg-divino-blue/5"
+                      className="p-2 rounded-full hover:bg-impacta-blue/5"
                       onClick={() => setIsMobileFilterOpen(false)}
                       aria-label="Fechar filtros"
                     >
-                      <svg className="w-6 h-6 text-divino-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-6 h-6 text-impacta-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                       </svg>
                     </button>
@@ -453,7 +453,7 @@ export const ProjectsMarketplace = () => {
                       Limpar
                     </button>
                     <button
-                                                  className="flex-1 py-3 rounded-lg bg-divino-blue text-white font-semibold shadow-md"
+                                                  className="flex-1 py-3 rounded-lg bg-impacta-blue text-white font-semibold shadow-md"
                       onClick={() => setIsMobileFilterOpen(false)}
                     >
                       Aplicar filtros

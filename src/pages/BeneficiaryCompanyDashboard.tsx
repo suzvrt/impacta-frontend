@@ -241,7 +241,7 @@ export const BeneficiaryCompanyDashboard = () => {
                 {projects.map((project) => (
                   <tr key={project.id} className={designSystem.table.row}>
                     <td className={designSystem.table.cell}>
-                      <div className="font-medium text-divino-700">
+                      <div className="font-medium text-impacta-700">
                         {project.name}
                       </div>
                     </td>
@@ -249,7 +249,7 @@ export const BeneficiaryCompanyDashboard = () => {
                       <div className="font-semibold text-green-600">
                         {formatCurrency(project.totalReceived)}
                       </div>
-                      <div className="text-sm text-divino-500/70">
+                      <div className="text-sm text-impacta-500/70">
                         {messages.common.of} {formatCurrency(project.targetAmount)}
                       </div>
                     </td>
@@ -334,12 +334,12 @@ export const BeneficiaryCompanyDashboard = () => {
                 {recentInvestments.map((investment) => (
                   <tr key={investment.id} className={designSystem.table.row}>
                     <td className={designSystem.table.cell}>
-                      <div className="font-medium text-divino-700">
+                      <div className="font-medium text-impacta-700">
                         {investment.projectName}
                       </div>
                     </td>
                     <td className={designSystem.table.cell}>
-                      <div className="font-medium text-divino-700">
+                      <div className="font-medium text-impacta-700">
                         {investment.investorCompanyName}
                       </div>
                     </td>

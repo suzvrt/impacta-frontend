@@ -55,7 +55,22 @@ This directory implements a clear separation of concerns by organizing component
 **Form Components**
 - `BeneficiaryCompanyRegistrationForm.tsx` - Registration form for beneficiary companies
 - `InvestorCompanyRegistrationForm.tsx` - Registration form for investor companies
-- `project-registration/` - Project registration form components
+- `project-registration/` - Standalone project registration step components (controlled form API: formData, errors, onInputChange). See "Project registration: two step sets" below.
+
+### 📋 `project-form/`
+**Project registration wizard (active flow)**
+- Steps `Step0_CompanySelection` through `Step9_Video` used by the `/project-registration` page.
+- Each step uses `useProjectFormStore()` and receives `onNext` / `onBack`. This is the single source of truth for the project registration wizard.
+- Do not confuse with `forms/project-registration/` (different API and currently only used for preload; see below).
+
+## Project registration: two step sets
+
+| Location | Purpose | Used by |
+|----------|--------|--------|
+| **`project-form/`** (Step0–Step9) | Main wizard on `/project-registration`. Uses Zustand store, step validation, drafts. | `ProjectRegistration.tsx` only |
+| **`forms/project-registration/`** (BasicInfoStep, BudgetStep, etc.) | Alternate step components with a controlled form API (formData, errors, getFieldProps). | Preloader only (DocumentStep, ImageUploadStep). Not used by any page route. |
+
+**Recommendation:** Use and extend only **`project-form/`** for the project registration wizard. The preloader has been updated to preload `project-form` steps when relevant. If `forms/project-registration/` is not needed for another flow, consider deprecating or unifying it with `project-form/` in a future refactor.
 
 ### 🎨 `ui/`
 **Base UI Components**

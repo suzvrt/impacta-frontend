@@ -1,7 +1,6 @@
 import axios from 'axios';
 import { API_CONFIG } from './api';
-
-// Tokens are now managed via HttpOnly cookies
+import { tokenManager } from '../services/authApi';
 
 // Create axios instance with base configuration
 export const apiClient = axios.create({
@@ -13,10 +12,13 @@ export const apiClient = axios.create({
   withCredentials: true, // Include cookies in all requests
 });
 
-// Request interceptor - tokens are now handled via HttpOnly cookies
+// Request interceptor - attach JWT Bearer token (backend expects it in Authorization header)
 apiClient.interceptors.request.use(
   (config) => {
-    // Cookies are included automatically due to withCredentials: true
+    const token = tokenManager.getToken();
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
     return config;
   },
   (error) => {
@@ -31,12 +33,8 @@ apiClient.interceptors.response.use(
   },
   (error) => {
     if (error.response?.status === 401) {
-      // Handle unauthorized access - clear localStorage data (tokens are now in HttpOnly cookies)
-      localStorage.removeItem('user_data');
-      localStorage.removeItem('company_data');
-      localStorage.removeItem('consent_status');
-      localStorage.removeItem('session_timeout');
-      localStorage.removeItem('last_activity');
+      // Handle unauthorized access - clear tokens and user data
+      tokenManager.removeTokens();
       // Redirect to login
       if (typeof window !== 'undefined') {
         window.location.href = '/login';

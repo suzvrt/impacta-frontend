@@ -456,9 +456,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.companyInfo.name} *
-          </label>
           <ValidatedInput
             value={formData.name}
             onChange={(e) => handleInputChange('name', e.target.value)}
@@ -470,9 +467,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.companyInfo.cnpj} *
-          </label>
           <ValidatedInput
             value={formData.cnpj}
             onChange={(e) => handleInputChange('cnpj', e.target.value)}
@@ -485,9 +479,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-primary-900 mb-2">
-          {messages.auth.registerInvestor.companyInfo.description} *
-        </label>
         <ValidatedInput
           value={formData.description}
           onChange={(e) => handleInputChange('description', e.target.value)}
@@ -505,9 +496,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.companyInfo.foundedAt} *
-          </label>
           <ValidatedInput
             type="date"
             value={formData.foundedAt}
@@ -519,9 +507,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.companyInfo.website}
-          </label>
           <ValidatedInput
             type="url"
             value={formData.website}
@@ -544,9 +529,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.institutionalDetails.legalStructure} *
-          </label>
           <ValidatedSelect
             value={formData.legalStructure}
             onChange={(e) => handleInputChange('legalStructure', e.target.value)}
@@ -559,9 +541,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.institutionalDetails.sector} *
-          </label>
           <ValidatedInput
             value={formData.sector}
             onChange={(e) => handleInputChange('sector', e.target.value)}
@@ -575,9 +554,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.institutionalDetails.phone} *
-          </label>
           <ValidatedInput
             value={formData.phone}
             onChange={(e) => handleInputChange('phone', e.target.value)}
@@ -589,9 +565,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.institutionalDetails.companyEmail} *
-          </label>
           <ValidatedInput
             type="email"
             value={formData.companyEmail}
@@ -606,9 +579,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.institutionalDetails.zipCode} *
-          </label>
           <ValidatedInput
             value={formData.zipCode}
             onChange={(e) => handleInputChange('zipCode', e.target.value)}
@@ -620,9 +590,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div className="md:col-span-2">
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.institutionalDetails.streetAddress} *
-          </label>
           <ValidatedInput
             value={formData.streetAddress}
             onChange={(e) => handleInputChange('streetAddress', e.target.value)}
@@ -636,9 +603,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.institutionalDetails.city} *
-          </label>
           <ValidatedInput
             value={formData.city}
             onChange={(e) => handleInputChange('city', e.target.value)}
@@ -650,9 +614,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.institutionalDetails.state} *
-          </label>
           <ValidatedSelect
             value={formData.state}
             onChange={(e) => handleInputChange('state', e.target.value)}
@@ -665,9 +626,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.institutionalDetails.country}
-          </label>
           <ValidatedInput
             value={formData.country}
             onChange={(e) => handleInputChange('country', e.target.value)}
@@ -688,9 +646,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.investmentPreferences.donationAreas}
-          </label>
           <ValidatedInput
             value={formData.donationAreas.join(', ')}
             onChange={(e) => handleInputChange('donationAreas', e.target.value.split(',').map(s => s.trim()).filter(s => s))}
@@ -701,9 +656,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.investmentPreferences.preferredSdgs} *
-          </label>
           <ValidatedInput
             value={formData.preferredSdgs.join(', ')}
             onChange={(e) => handleInputChange('preferredSdgs', e.target.value.split(',').map(s => s.trim()).filter(s => s))}
@@ -720,9 +672,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.investmentPreferences.preferredRegions}
-          </label>
           <ValidatedInput
             value={formData.preferredRegions.join(', ')}
             onChange={(e) => handleInputChange('preferredRegions', e.target.value.split(',').map(s => s.trim()).filter(s => s))}
@@ -733,9 +682,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.investmentPreferences.preferredStates}
-          </label>
           <ValidatedInput
             value={formData.preferredStates.join(', ')}
             onChange={(e) => handleInputChange('preferredStates', e.target.value.split(',').map(s => s.trim()).filter(s => s))}
@@ -747,9 +693,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-primary-900 mb-2">
-          {messages.auth.registerInvestor.investmentPreferences.preferredSectors}
-        </label>
         <ValidatedInput
           value={formData.preferredSectors.join(', ')}
           onChange={(e) => handleInputChange('preferredSectors', e.target.value.split(',').map(s => s.trim()).filter(s => s))}
@@ -761,9 +704,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.investmentPreferences.minimumDonationAmount}
-          </label>
           <ValidatedInput
             value={formData.minimumDonationAmount}
             onChange={(e) => handleInputChange('minimumDonationAmount', e.target.value)}
@@ -773,9 +713,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.investmentPreferences.maximumDonationAmount}
-          </label>
           <ValidatedInput
             value={formData.maximumDonationAmount}
             onChange={(e) => handleInputChange('maximumDonationAmount', e.target.value)}
@@ -786,9 +723,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.investmentPreferences.annualDonationBudget}
-          </label>
           <ValidatedInput
             value={formData.annualDonationBudget}
             onChange={(e) => handleInputChange('annualDonationBudget', e.target.value)}
@@ -800,9 +734,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.investmentPreferences.donationFrequency}
-          </label>
           <ValidatedSelect
             value={formData.donationFrequency}
             onChange={(e) => handleInputChange('donationFrequency', e.target.value)}
@@ -814,9 +745,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.investmentPreferences.profileVisibility}
-          </label>
           <ValidatedSelect
             value={formData.profileVisibility}
             onChange={(e) => handleInputChange('profileVisibility', e.target.value)}
@@ -849,9 +777,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.accountDetails.responsibleName} *
-          </label>
           <ValidatedInput
             value={formData.responsibleName}
             onChange={(e) => handleInputChange('responsibleName', e.target.value)}
@@ -863,9 +788,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.accountDetails.email} *
-          </label>
           <ValidatedInput
             type="email"
             value={formData.email}
@@ -880,9 +802,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.accountDetails.password} *
-          </label>
           <ValidatedInput
             type="password"
             value={formData.password}
@@ -895,9 +814,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.accountDetails.confirmPassword} *
-          </label>
           <ValidatedInput
             type="password"
             value={formData.confirmPassword}
@@ -912,9 +828,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.accountDetails.position}
-          </label>
           <ValidatedInput
             value={formData.position}
             onChange={(e) => handleInputChange('position', e.target.value)}
@@ -924,9 +837,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.accountDetails.department}
-          </label>
           <ValidatedInput
             value={formData.department}
             onChange={(e) => handleInputChange('department', e.target.value)}
@@ -936,9 +846,6 @@ export const InvestorCompanyRegistrationForm = ({ onSuccess }: Props) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-primary-900 mb-2">
-            {messages.auth.registerInvestor.accountDetails.responsiblePhone}
-          </label>
           <ValidatedInput
             value={formData.responsiblePhone}
             onChange={(e) => handleInputChange('responsiblePhone', e.target.value)}

@@ -96,7 +96,7 @@ const Step3_SDGSelection = memo(({ onNext, onBack }: Step3SDGSelectionProps) => 
                 key={sdg.value}
                 className={`p-3 border rounded-lg cursor-pointer transition-all duration-200 ${
                   isSelected
-                    ? 'border-divino-500 bg-divino-50 shadow-sm'
+                    ? 'border-impacta-500 bg-impacta-50 shadow-sm'
                     : 'border-gray-200 hover:border-gray-300 hover:shadow-sm'
                 } ${designSystem.microInteractions.buttonHover} ${designSystem.touchOptimization.touchMinimum}`}
                 onClick={() => handleSDGToggle(sdg.value)}
@@ -106,7 +106,7 @@ const Step3_SDGSelection = memo(({ onNext, onBack }: Step3SDGSelectionProps) => 
                     type="checkbox"
                     checked={isSelected}
                     onChange={() => handleSDGToggle(sdg.value)}
-                    className="mr-3 w-4 h-4 text-divino-500 rounded focus:ring-divino-500"
+                    className="mr-3 w-4 h-4 text-impacta-500 rounded focus:ring-impacta-500"
                   />
                   <span className="text-sm text-gray-700">{sdg.label}</span>
                 </div>

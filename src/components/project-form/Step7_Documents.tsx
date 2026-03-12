@@ -213,7 +213,7 @@ const Step7_Documents = memo(({ onNext, onBack }: Step7DocumentsProps) => {
                         type="radio"
                         checked={document.is_public === true}
                         onChange={() => handleDocumentFieldChange(documentIndex, 'is_public', true)}
-                        className="mr-2 w-4 h-4 text-divino-500"
+                        className="mr-2 w-4 h-4 text-impacta-500"
                       />
                       <Eye className="w-4 h-4 mr-1 text-green-600" />
                       <span className="text-sm">Público</span>
@@ -223,7 +223,7 @@ const Step7_Documents = memo(({ onNext, onBack }: Step7DocumentsProps) => {
                         type="radio"
                         checked={document.is_public === false}
                         onChange={() => handleDocumentFieldChange(documentIndex, 'is_public', false)}
-                        className="mr-2 w-4 h-4 text-divino-500"
+                        className="mr-2 w-4 h-4 text-impacta-500"
                       />
                       <EyeOff className="w-4 h-4 mr-1 text-gray-600" />
                       <span className="text-sm">Privado</span>
@@ -286,7 +286,7 @@ const Step7_Documents = memo(({ onNext, onBack }: Step7DocumentsProps) => {
           onClick={handleAddDocument}
           className="text-navy-600 hover:text-navy-700 border-navy-200 hover:border-navy-300"
         >
-          <Plus className="w-4 h-4 mr-2" />
+          <Plus className="w-4 h-4 shrink-0" />
           Adicionar Documento
         </Button>
       </div>

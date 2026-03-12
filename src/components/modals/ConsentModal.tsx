@@ -27,7 +27,7 @@ const CONSENT_LABELS = {
 };
 
 const CONSENT_DESCRIPTIONS = {
-  terms: 'Aceito os termos de uso da plataforma É Divino e concordo com as condições estabelecidas.',
+  terms: 'Aceito os termos de uso da plataforma Impacta Brasil e concordo com as condições estabelecidas.',
   privacy_policy: 'Aceito a política de privacidade e concordo com o tratamento dos meus dados pessoais conforme descrito.',
   data_processing: 'Autorizo o processamento dos meus dados pessoais para os fins descritos na política de privacidade.',
   marketing: 'Aceito receber comunicações de marketing, newsletters e atualizações sobre a plataforma (opcional).'

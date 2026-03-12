@@ -218,7 +218,7 @@ const Step8_Images = memo(({ onNext, onBack }: Step8ImagesProps) => {
                         type="radio"
                         checked={image.isPrimary === true}
                         onChange={() => handleSetPrimary(imageIndex)}
-                        className="mr-2 w-4 h-4 text-divino-500"
+                        className="mr-2 w-4 h-4 text-impacta-500"
                       />
                       <Star className="w-4 h-4 mr-1 text-navy-600" />
                       <span className="text-sm">Principal</span>
@@ -228,7 +228,7 @@ const Step8_Images = memo(({ onNext, onBack }: Step8ImagesProps) => {
                         type="radio"
                         checked={image.isPrimary === false}
                         onChange={() => handleImageFieldChange(imageIndex, 'isPrimary', false)}
-                        className="mr-2 w-4 h-4 text-divino-500"
+                        className="mr-2 w-4 h-4 text-impacta-500"
                       />
                       <StarOff className="w-4 h-4 mr-1 text-gray-400" />
                       <span className="text-sm">Secundária</span>
@@ -291,7 +291,7 @@ const Step8_Images = memo(({ onNext, onBack }: Step8ImagesProps) => {
           onClick={handleAddImage}
           className="text-navy-600 hover:text-navy-700 border-navy-200 hover:border-navy-300"
         >
-          <Plus className="w-4 h-4 mr-2" />
+          <Plus className="w-4 h-4 shrink-0" />
           Adicionar Imagem
         </Button>
       </div>

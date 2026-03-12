@@ -69,7 +69,7 @@ const meta: Meta<typeof Input> = {
     docs: {
       description: {
         component: `
-The Input component provides consistent form field styling across the É Divino platform. 
+The Input component provides consistent form field styling across the Impacta Brasil platform. 
 It supports multiple states for validation feedback and accessibility.
 
 ## Features

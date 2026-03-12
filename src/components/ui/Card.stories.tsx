@@ -63,7 +63,7 @@ const meta: Meta<typeof Card> = {
     docs: {
       description: {
         component: `
-The Card component provides flexible content containers with consistent styling across the É Divino platform. 
+The Card component provides flexible content containers with consistent styling across the Impacta Brasil platform. 
 Cards are used to group related information and actions in a visually distinct way.
 
 ## Features
@@ -179,7 +179,7 @@ export const Stats: Story = {
     variant: 'stats',
     children: (
       <div className="text-center">
-        <div className="text-3xl font-bold text-divino-500 mb-2">1,234</div>
+        <div className="text-3xl font-bold text-impacta-500 mb-2">1,234</div>
         <div className="text-sm text-gray-600">Active Projects</div>
       </div>
     ),
@@ -206,7 +206,7 @@ export const ProjectCard: Story = {
   render: () => (
     <Card variant="interactive" className="max-w-md">
       <div className="flex items-start space-x-4">
-        <div className="w-12 h-12 bg-divino-500 rounded-lg flex items-center justify-center text-white font-bold">
+        <div className="w-12 h-12 bg-impacta-500 rounded-lg flex items-center justify-center text-white font-bold">
           ÉD
         </div>
         <div className="flex-1">
@@ -241,7 +241,7 @@ export const DashboardCard: Story = {
   render: () => (
     <Card variant="elevated" className="max-w-sm">
       <div className="text-center">
-        <div className="text-4xl font-bold text-divino-500 mb-2">R$ 2.5M</div>
+        <div className="text-4xl font-bold text-impacta-500 mb-2">R$ 2.5M</div>
         <div className="text-sm text-gray-600 mb-4">Total Investment</div>
         <div className="flex justify-center space-x-4 text-sm">
           <div>
@@ -269,7 +269,7 @@ export const ProfileCard: Story = {
   render: () => (
     <Card variant="base" className="max-w-md">
       <div className="flex items-center space-x-4">
-        <div className="w-16 h-16 bg-gradient-to-br from-divino-500 to-cyan-accent-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+        <div className="w-16 h-16 bg-gradient-to-br from-impacta-500 to-cyan-accent-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
           JD
         </div>
         <div className="flex-1">
@@ -334,7 +334,7 @@ export const AllVariants: Story = {
       
       <Card variant="stats">
         <div className="text-center">
-          <div className="text-2xl font-bold text-divino-500">123</div>
+          <div className="text-2xl font-bold text-impacta-500">123</div>
           <div className="text-sm text-gray-600">Stats Card</div>
         </div>
       </Card>
@@ -364,7 +364,7 @@ export const CardGrid: Story = {
       {Array.from({ length: 6 }, (_, i) => (
         <Card key={i} variant="interactive">
           <div className="flex items-center space-x-3 mb-3">
-            <div className="w-8 h-8 bg-divino-500 rounded-lg flex items-center justify-center text-white font-bold text-sm">
+            <div className="w-8 h-8 bg-impacta-500 rounded-lg flex items-center justify-center text-white font-bold text-sm">
               {i + 1}
             </div>
             <h3 className={designSystem.heading.h4}>Project {i + 1}</h3>

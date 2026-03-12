@@ -31,10 +31,10 @@ export const DashboardStatsGrid: React.FC<DashboardStatsGridProps> = ({
       green: 'success' as const,
       red: 'danger' as const,
       yellow: 'warning' as const,
-      purple: 'divino' as const,
+      purple: 'impacta' as const,
       orange: 'warning' as const,
-      navy: 'divino' as const,
-      cyan: 'divino' as const
+      navy: 'impacta' as const,
+      cyan: 'impacta' as const
     };
     return colorMap[color];
   };

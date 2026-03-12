@@ -1,8 +1,8 @@
 /**
- * É Divino Design System ESLint Rules
+ * impacta Design System ESLint Rules
  * 
  * Custom ESLint rules for enforcing design system usage
- * and maintaining consistency across the É Divino platform.
+ * and maintaining consistency across the impacta platform.
  */
 
 import noHardcodedStyles from './no-hardcoded-styles.js';

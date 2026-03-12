@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
-import { authService } from './authApi'; // Import auth services for consistent token handling
+import { authService, tokenManager } from './authApi';
 import { csrfService, isMutatingMethod } from './csrf';
 import type { Investment, InvestmentWithDetails } from '../interfaces/Investment';
 import type { ProjectWithStats, ProjectWithLegacy, ProjectStatistics, ProjectImpactMetric } from '../interfaces/Project';
@@ -18,10 +18,14 @@ export const api = axios.create({
   withCredentials: true, // Include cookies in all requests
 });
 
-// Request interceptor - tokens are now handled via HttpOnly cookies
+// Request interceptor - attach JWT Bearer token and optionally CSRF
 api.interceptors.request.use(
   (config) => {
-    // Cookies are included automatically due to withCredentials: true
+    // Backend expects JWT in Authorization header (ExtractJwt.fromAuthHeaderAsBearerToken)
+    const token = tokenManager.getToken();
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
 
     // Attach CSRF token for mutating requests when CSRF is enforced server-side
     if (isMutatingMethod(config.method)) {

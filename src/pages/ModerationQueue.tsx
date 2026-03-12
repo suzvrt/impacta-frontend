@@ -514,12 +514,12 @@ export const ModerationQueue = () => {
 
         {/* Filters */}
         <div className={designSystem.moderation.filterPanel}>
-          <h3 className="font-semibold text-divino-500 mb-4">
+          <h3 className="font-semibold text-impacta-500 mb-4">
             {messages.moderation.queue.filters.title}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-              <label className="block text-sm font-medium text-divino-500 mb-2">
+              <label className="block text-sm font-medium text-impacta-500 mb-2">
                 {messages.moderation.queue.filters.status}
               </label>
               <Select
@@ -537,7 +537,7 @@ export const ModerationQueue = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-divino-500 mb-2">
+              <label className="block text-sm font-medium text-impacta-500 mb-2">
                 {messages.moderation.queue.filters.priority}
               </label>
               <Select
@@ -554,7 +554,7 @@ export const ModerationQueue = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-divino-500 mb-2">
+              <label className="block text-sm font-medium text-impacta-500 mb-2">
                 Ordenar por
               </label>
               <Select
@@ -570,7 +570,7 @@ export const ModerationQueue = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-divino-500 mb-2">
+              <label className="block text-sm font-medium text-impacta-500 mb-2">
                 Ordem
               </label>
               <Select
@@ -607,7 +607,7 @@ export const ModerationQueue = () => {
         {/* Empty State */}
         {!loading && projects.length === 0 && !error && (
           <div className={designSystem.empty.container}>
-            <h3 className="text-lg font-semibold text-divino-500 mb-2">
+            <h3 className="text-lg font-semibold text-impacta-500 mb-2">
               {messages.moderation.queue.empty}
             </h3>
             <p className="text-gray-600">

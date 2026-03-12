@@ -1,6 +1,6 @@
 # SDG Components Documentation
 
-This document provides comprehensive information about the Sustainable Development Goals (SDG) components implemented in the É Divino platform.
+This document provides comprehensive information about the Sustainable Development Goals (SDG) components implemented in the kojo platform.
 
 ## Overview
 

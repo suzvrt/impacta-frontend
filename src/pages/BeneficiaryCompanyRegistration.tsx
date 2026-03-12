@@ -34,13 +34,7 @@ export const BeneficiaryCompanyRegistration = () => {
   if (showSuccessMessage) {
     return (
       <div className="relative">
-        {/* Background decorative elements */}
-        <div className="fixed inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/4 -right-32 w-96 h-96 bg-success-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-          <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-accent-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob" style={{animationDelay: '2s'}}></div>
-          <div className="absolute top-1/3 left-1/4 w-96 h-96 bg-primary-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob" style={{animationDelay: '4s'}}></div>
-        </div>
-
+        {/* Background orbs are provided by Layout – no duplicate here */}
         <div className="relative z-10 flex flex-col justify-center py-12 px-4 min-h-[80vh]">
           <div className="max-w-2xl mx-auto text-center">
             <Card className="p-8 md:p-12">
@@ -77,13 +71,7 @@ export const BeneficiaryCompanyRegistration = () => {
 
   return (
     <div className="relative">
-      {/* Background decorative elements */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 -right-32 w-96 h-96 bg-primary-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-        <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-accent-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob" style={{animationDelay: '2s'}}></div>
-        <div className="absolute top-1/3 left-1/4 w-96 h-96 bg-success-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob" style={{animationDelay: '4s'}}></div>
-      </div>
-
+      {/* Background orbs are provided by Layout – avoid duplicate layer */}
       <div className="relative z-10 pt-6 sm:pt-10 pb-12 px-4">
         {/* Header */}
         <div className={`text-center mb-6 sm:mb-8 transition-all duration-1000 ${
@@ -96,7 +84,7 @@ export const BeneficiaryCompanyRegistration = () => {
               onClick={handleGoBack}
               className="flex items-center space-x-2 text-primary-600 hover:text-primary-700"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
               <span>Voltar</span>

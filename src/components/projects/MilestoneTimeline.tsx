@@ -64,7 +64,7 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ milestones
             return (
               <div key={m.id} className="flex items-center flex-shrink-0">
                 <div
-                  className={`${circleBase} ${circleState} ${isActive ? 'ring-2 ring-divino-cyan/50' : ''}`}
+                  className={`${circleBase} ${circleState} ${isActive ? 'ring-2 ring-impacta-cyan/50' : ''}`}
                   onClick={() => setActiveIndex(index)}
                   title={`Ir para: ${m.milestoneName}`}
                   role="button"
@@ -99,7 +99,7 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ milestones
             <h4 className={`${designSystem.heading.h4}`}>{sortedMilestones[activeIndex].milestoneName}</h4>
             <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium border ${
               getMilestoneStatus(sortedMilestones[activeIndex]) === 'completed' ? 'bg-green-50 text-green-700 border-green-200' :
-              getMilestoneStatus(sortedMilestones[activeIndex]) === 'current' ? 'bg-divino-50 text-divino-700 border-divino-200' :
+              getMilestoneStatus(sortedMilestones[activeIndex]) === 'current' ? 'bg-impacta-50 text-impacta-700 border-impacta-200' :
               'bg-gray-50 text-gray-700 border-gray-200'
             }`}>
               {getMilestoneStatus(sortedMilestones[activeIndex]) === 'completed' ? 'Concluído' :

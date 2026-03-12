@@ -38,7 +38,7 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
     
     if (variant === 'dashboard') {
       return isActive
-        ? `${baseStyles} bg-divino-blue text-white border-divino-blue shadow-sm`
+        ? `${baseStyles} bg-impacta-blue text-white border-impacta-blue shadow-sm`
         : `${baseStyles} bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300`;
     }
     

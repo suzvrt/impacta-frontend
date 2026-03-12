@@ -42,8 +42,8 @@ export const ValidatedChoiceGroup: React.FC<ValidatedChoiceGroupProps> = ({
             key={opt.value}
             className={`flex items-center p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 ${
               value === opt.value
-                ? 'border-divino-500 bg-divino-500/5'
-                : 'border-divino-500/20 hover:border-divino-500/40 hover:bg-divino-500/5'
+                ? 'border-impacta-500 bg-impacta-500/5'
+                : 'border-impacta-500/20 hover:border-impacta-500/40 hover:bg-impacta-500/5'
             }`}
           >
             <input
@@ -59,15 +59,15 @@ export const ValidatedChoiceGroup: React.FC<ValidatedChoiceGroupProps> = ({
             <div className="flex items-center space-x-3 flex-1">
               {opt.icon && <span className="text-2xl">{opt.icon}</span>}
               <div>
-                <div className="font-semibold text-divino-500">{opt.label}</div>
+                <div className="font-semibold text-impacta-500">{opt.label}</div>
                 {opt.description && (
-                  <div className="text-sm text-divino-500/70">{opt.description}</div>
+                  <div className="text-sm text-impacta-500/70">{opt.description}</div>
                 )}
               </div>
             </div>
             <div
               className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                value === opt.value ? 'border-divino-500 bg-divino-500' : 'border-divino-500/30'
+                value === opt.value ? 'border-impacta-500 bg-impacta-500' : 'border-impacta-500/30'
               }`}
               aria-hidden
             >
